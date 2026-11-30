@@ -1,0 +1,57 @@
+# Landing page starter (Next.js)
+
+The landing-page skill's Next.js starter: App Router, TypeScript, Tailwind 4, a working lead form (nodemailer over
+SMTP, or the PHP landing boilerplate's mail handler in a static export), the company's lead attribution, SEO files,
+security headers and a GitHub -> cPanel deploy. Placeholders only: the build fills `src/content/` from the task.
+
+## Use
+
+Copy this folder (without `node_modules/`, `.next/` or `out/`) as the project, or bring its pieces into a designer's
+Next.js app (the skill's `references/nextjs.md` says which). Node 20.9 or later.
+
+```
+npm ci
+cp .env.example .env.local     # local values; never committed
+npm run dev                    # without SMTP_HOST, emails go to .mail-dry-run/ (local only)
+```
+
+## Scripts
+
+| Script | Does |
+|---|---|
+| `npm run dev` | Local work |
+| `npm run build` / `npm start` | A normal build (local, Vercel) |
+| `npm run build:standalone` | cPanel Node app: `.next/standalone/` plus the package gate |
+| `npm run build:export` | Static files for any host, with `php/` (the PHP mail handler, `.htaccess`) in `out/` |
+| `npm run lint`, `npm run typecheck` | ESLint and TypeScript, clean at every gate |
+| `npm run test:lead` | The lead form end to end after `npm run build` (`standalone` after `build:standalone`) |
+
+## The lead form
+
+`src/components/LeadForm.tsx` posts `full_name`, `contact_number`, `email`, `notes`, the `honeypot` field, the
+reCAPTCHA v3 `token` and the 30 attribution fields (`src/lib/attribution.ts`), the same names as the PHP landing
+boilerplate's handler. Node: `src/app/api/lead/route.node.ts` checks the honeypot, reCAPTCHA, the fields (zod) and
+a per-IP limit, works out the eleven attribution fields (`src/lib/attribution-server.ts`), sends the lead email and
+the auto-reply (`src/lib/lead-email.ts`, `src/lib/mail.ts`), and answers JSON (the enhanced form) or a 303 to
+`/thankyou/` or `/form-error/` (no JavaScript). `/thankyou/` is noindex and pushes one `generate_lead`.
+
+Static export (`BUILD_MODE=export`): the API route is left out (`pageExtensions`), and the form posts to
+`/lead.php`, the PHP mail handler the skill's add-php-mail step copies into `php/`.
+
+## Environment
+
+`.env.example` lists every name; values live only in `.env.local` (local) or the host's settings (live). Server
+values (SMTP, `FORM_*_EMAIL`, `RECAPTCHA_SECRET_KEY`) never go in `NEXT_PUBLIC_*` names or into the repo.
+`MAIL_DRY_RUN=1` is for tests only.
+
+## Deploy
+
+`.github/workflows/deploy.yml`: build on the runner, the package gate, then SFTP with a pinned host key. Repository
+variable `DEPLOY_MODE` = `standalone` (cPanel "Setup Node.js App", startup file `app/server.js`) or `export` (any
+host with PHP). Steps, secrets and the first-deploy checks: the skill's `references/deploy.md`.
+
+## Without Tailwind
+
+Delete `@import 'tailwindcss'` and the `@theme`/`@utility` blocks from `src/app/globals.css`, remove
+`postcss.config.mjs`, `tailwindcss` and `@tailwindcss/postcss`, and style with CSS Modules or plain CSS on the same
+tokens (CSS variables).

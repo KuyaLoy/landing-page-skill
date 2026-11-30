@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+/* Design tokens: every colour, font and size the design uses gets a token here; no one-off values in components. */
+@theme {
+  --color-brand: #0f766e;
+  --color-brand-ink: #ffffff;
+  --color-ink: #1f2933;
+  --color-muted: #52606d;
+  --color-surface: #f5f7fa;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The form's honeypot: off screen, out of the tab order (the field has tabindex -1) and hidden from screen readers. */
+@utility honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

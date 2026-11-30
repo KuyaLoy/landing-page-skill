@@ -1,0 +1,86 @@
+name: deploy
+
+# GitHub -> cPanel over SFTP with a pinned host key (the landing-page skill, references/deploy.md). Run it from
+# Actions > deploy > Run workflow. It builds on the runner, checks the package, then uploads; nothing is deleted on
+# the server.
+#
+# Repository variables: DEPLOY_MODE (standalone | export), NEXT_PUBLIC_SITE_URL and the other NEXT_PUBLIC_* values
+# the build needs. Environment "production" secrets: SFTP_HOST, SFTP_PORT (optional, 22), SFTP_USER, SFTP_KEY (a
+# deploy key's private part), SFTP_HOST_KEY (the server's host key lines from ssh-keyscan, checked against cPanel's
+# SSH page) and REMOTE_PATH (absolute: the Node app's folder for standalone, the web root for export).
+# Server settings (SMTP, FORM_*_EMAIL, RECAPTCHA_SECRET_KEY) never come from here: the developer sets them on the host.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_MODE: ${{ vars.DEPLOY_MODE }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_RECAPTCHA_SITE_KEY }}
+      NEXT_PUBLIC_GTM_ID: ${{ vars.NEXT_PUBLIC_GTM_ID }}
+      NEXT_PUBLIC_GA4_ID: ${{ vars.NEXT_PUBLIC_GA4_ID }}
+      NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build and check the package
+        run: |
+          case "$DEPLOY_MODE" in
+            standalone|export) npm run "build:$DEPLOY_MODE" ;;
+            *) echo "::error::Set the repository variable DEPLOY_MODE to standalone or export."; exit 1 ;;
+          esac
+      - name: Pin the server's host key
+        env:
+          SFTP_HOST_KEY: ${{ secrets.SFTP_HOST_KEY }}
+          SFTP_KEY: ${{ secrets.SFTP_KEY }}
+        run: |
+          if [ -z "$SFTP_HOST_KEY" ]; then
+            echo "::error::SFTP_HOST_KEY is empty: pin the server's host key (references/deploy.md)."
+            exit 1
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SFTP_HOST_KEY" > ~/.ssh/known_hosts
+          printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/known_hosts ~/.ssh/deploy_key
+      - name: Upload over SFTP
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          REMOTE_PATH: ${{ secrets.REMOTE_PATH }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          port="${SFTP_PORT:-22}"
+          if [ "$DEPLOY_MODE" = standalone ]; then
+            # The build goes into app/ under the Node app's folder (startup file app/server.js): cPanel's Node.js
+            # selector keeps its own node_modules link in the app folder itself. tmp/restart.txt restarts the app.
+            src=.next/standalone; dest="$REMOTE_PATH/app"
+            mkdir -p restart/tmp && date -u > restart/tmp/restart.txt
+          else
+            src=out; dest="$REMOTE_PATH"
+          fi
+          ssh_cmd="ssh -a -x -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -p $port"
+          lftp -c "set sftp:connect-program '$ssh_cmd'; set net:max-retries 2; open -u '$SFTP_USER,' 'sftp://$SFTP_HOST'; \
+            mirror --reverse --verbose=1 --exclude-glob .env --exclude-glob '.env.*' '$src' '$dest'"
+          if [ "$DEPLOY_MODE" = standalone ]; then
+            lftp -c "set sftp:connect-program '$ssh_cmd'; open -u '$SFTP_USER,' 'sftp://$SFTP_HOST'; \
+              mirror --reverse --verbose=1 restart/tmp '$REMOTE_PATH/tmp'"
+          fi
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

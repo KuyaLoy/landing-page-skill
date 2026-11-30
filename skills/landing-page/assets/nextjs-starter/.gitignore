@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.mail-dry-run/
+_landing/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
