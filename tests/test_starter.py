@@ -73,11 +73,12 @@ class Starter(unittest.TestCase):
     def test_direct_tags_only_get_the_conversion(self):
         # A GA4 or Meta tag GTM loads must not get a second Lead: only the snippets this page loads set the flag.
         analytics = read('src/components/Analytics.tsx')
-        self.assertIn('window.kitwpDirect.gtag=true', analytics)
-        self.assertIn('window.kitwpDirect.fbq=true', analytics)
+        self.assertIn("window.kitwpDirect.gtag='${ga4Id}'", analytics)
+        self.assertIn("window.kitwpDirect.fbq='${pixelId}'", analytics)
         attribution = read('src/lib/attribution.ts')
         self.assertIn("direct.gtag && typeof window.gtag === 'function'", attribution)
-        self.assertIn("direct.fbq && typeof window.fbq === 'function'", attribution)
+        self.assertIn('send_to: direct.gtag', attribution)
+        self.assertIn("window.fbq('trackSingle', direct.fbq, 'Lead')", attribution)
 
     def test_form_names_match_the_php_boilerplate(self):
         form = read('src/components/LeadForm.tsx')

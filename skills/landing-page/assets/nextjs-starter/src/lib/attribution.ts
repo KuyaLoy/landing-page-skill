@@ -21,7 +21,7 @@ declare global {
     kitwpAttribution?: () => Record<string, string>;
     gtag?: (...args: unknown[]) => void;
     fbq?: (...args: unknown[]) => void;
-    kitwpDirect?: { gtag?: boolean; fbq?: boolean };
+    kitwpDirect?: { gtag?: string; fbq?: string };
   }
 }
 
@@ -233,20 +233,21 @@ export function pushLeadEvent(): void {
   const event = { form_name: lead.form, lead_source: lead.source, lead_medium: lead.medium };
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event: 'generate_lead', ...event });
-  // GA4 or the Meta Pixel loaded directly by this page (Analytics.tsx sets window.kitwpDirect) don't read a
-  // dataLayer event, so tell them too; tags inside GTM are left to GTM (no second Lead). Their scripts load after
-  // this page's own code, so wait for them (up to 10 seconds).
+  // The GA4 property and the Meta Pixel this page loads itself (Analytics.tsx puts their IDs in window.kitwpDirect)
+  // don't read a dataLayer event, so tell them too, by ID only: tags inside GTM, even another ID on the same
+  // platform, are left to GTM (no second Lead). Their scripts load after this page's own code, so wait for them (up
+  // to 10 seconds).
   let gtagDone = false;
   let fbqDone = false;
   const started = Date.now();
   const tell = () => {
     const direct = window.kitwpDirect || {};
     if (!gtagDone && direct.gtag && typeof window.gtag === 'function') {
-      window.gtag('event', 'generate_lead', event);
+      window.gtag('event', 'generate_lead', { ...event, send_to: direct.gtag });
       gtagDone = true;
     }
     if (!fbqDone && direct.fbq && typeof window.fbq === 'function') {
-      window.fbq('track', 'Lead');
+      window.fbq('trackSingle', direct.fbq, 'Lead');
       fbqDone = true;
     }
     if ((!gtagDone || !fbqDone) && Date.now() - started < 10_000) window.setTimeout(tell, 250);
