@@ -24,7 +24,8 @@ app (copy it without `node_modules/`, `.next/` or `out/`) and the sections are b
    - `src/app/`: `api/lead/route.node.ts`, `thankyou/page.tsx`, `form-error/page.tsx`, `sitemap.ts`, `robots.ts`,
      and `not-found.tsx` when the app has none.
    - `src/content/site.ts` (filled from the task and the profile), `next.config.ts` (merged into the app's own:
-     `pageExtensions`, `trailingSlash`, `poweredByHeader`, `images`, `headers`), `.env.example`, `.nvmrc`,
+     `output` (the `BUILD_MODE` switch: standalone and export builds need it), `pageExtensions`, `trailingSlash`,
+     `poweredByHeader`, `images`, `headers`), `.env.example`, `.nvmrc`,
      `.gitignore` lines, `scripts/build.mjs`, `scripts/lead-test.mjs`, `php/` (static export only),
      `.github/workflows/deploy.yml`, the `package.json` scripts and the packages it pins (`nodemailer`, `zod`,
      `server-only`, plus the dev ones the app lacks).
@@ -58,13 +59,19 @@ note the section's expected diff. Anything the task did not ask for and that is 
 
 ## Phase 3: the form, mail and attribution
 
-- `LeadForm` takes the design's form look: restyle its markup to the design, keep its field names, its honeypot,
-  its error region and its `data-lead-form`. A form shown in two places is the same component twice, each with its
-  `formName` (the `form_name` of the conversion event).
+- `LeadForm` takes the design's form look: restyle its markup to the design, keep its field names, its honeypot
+  (hidden by its own inline style), its error elements and its `data-lead-form`. Labels stay in the markup; when
+  the design shows none, they become `sr-only` and the design's placeholders stay. A form shown in two places is
+  the same component twice, each with its own `id` (it prefixes the field ids) and `formName` (the `form_name` of
+  the conversion event).
 - An extra field (a service, a suburb): in the form, in `lead-schema.ts`, in both emails' detail rows, and (a
   static export) in the PHP handler; the field list in the plan says which.
-- Mail: SMTP from the environment (`.env.example` names, the PHP boilerplate's own names). Locally without
-  `SMTP_HOST` the emails go to `.mail-dry-run/` (open the `.eml` in a mail client to see the branded template).
+- Mail: SMTP from the environment (`.env.example` names, the PHP boilerplate's own names; so are the limits
+  `FORM_RATE_LIMIT`, `FORM_RATE_ATTEMPTS`, `FORM_RATE_WINDOW` and `SITE_TIMEZONE`). Locally without `SMTP_HOST` the
+  emails go to `.mail-dry-run/` (open the `.eml` in a mail client to see the branded template).
+- Build-time values: `NEXT_PUBLIC_SITE_URL`, `RECAPTCHA_SITE_KEY`, `GTM_ID`, `GA4_ID` and `META_PIXEL_ID` are read
+  when the page is built (server components), so they are set where the build runs; the server's own values
+  (SMTP, `FORM_*_EMAIL`, `RECAPTCHA_SECRET_KEY`) at run time on the host.
 - Prove it: `npm run build && npm run test:lead > _landing/logs/lead-test.log 2>&1` (the server side: its result
   line and any FAIL in the report); then, with the site running locally and `MAIL_DRY_RUN=1`,
   `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the hidden
@@ -88,6 +95,7 @@ note the section's expected diff. Anything the task did not ask for and that is 
 
 ## Deploy builds
 
-`npm run build:standalone` (Node on cPanel) or `npm run build:export` (static export plus PHP mail); each ends with
-the package gate. The export needs the PHP mail handler in `php/` first (`references/php.md` > The mail handler
-behind a static export). Steps and secrets: `references/deploy.md`.
+`npm run build:standalone` (Node on cPanel; it stops when `.next/standalone/server.js` is missing) or
+`npm run build:export` (static export plus PHP mail); each ends with the package gate. The export needs the PHP
+mail handler in `php/` first (`scripts/add_php_mail.py`, `references/php.md` > The mail handler behind a static
+export). Steps and secrets: `references/deploy.md`.

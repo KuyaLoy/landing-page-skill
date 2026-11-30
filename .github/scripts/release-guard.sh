@@ -13,6 +13,15 @@ if [ -z "$changed" ]; then
   exit 0
 fi
 new=$(ver < .claude-plugin/plugin.json)
+if ! git cat-file -e "$base:.claude-plugin/plugin.json" 2>/dev/null; then
+  # The first release: the base has no plugin yet, so any version is new; it still needs its CHANGELOG section.
+  if ! grep -q "^## \[$new\]" CHANGELOG.md; then
+    echo "::error::CHANGELOG.md needs a \"## [$new] - YYYY-MM-DD\" section for this release."
+    exit 1
+  fi
+  echo "OK: first release $new, with its CHANGELOG section."
+  exit 0
+fi
 old=$(git show "$base:.claude-plugin/plugin.json" | ver)
 top=$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -n 1)
 if [ "$new" = "$old" ] || [ "$top" != "$new" ]; then

@@ -22,7 +22,7 @@ npm run dev                    # without SMTP_HOST, emails go to .mail-dry-run/ 
 | `npm run dev` | Local work |
 | `npm run build` / `npm start` | A normal build (local, Vercel) |
 | `npm run build:standalone` | cPanel Node app: `.next/standalone/` plus the package gate |
-| `npm run build:export` | Static files for any host, with `php/` (the PHP mail handler, `.htaccess`) in `out/` |
+| `npm run build:export` | Static files for any host, with `php/` (the PHP mail handler, `.htaccess`) in `out/`; stops without `php/partials/form.php` |
 | `npm run lint`, `npm run typecheck` | ESLint and TypeScript, clean at every gate |
 | `npm run test:lead` | The lead form end to end after `npm run build` (`standalone` after `build:standalone`) |
 
@@ -36,19 +36,24 @@ the auto-reply (`src/lib/lead-email.ts`, `src/lib/mail.ts`), and answers JSON (t
 `/thankyou/` or `/form-error/` (no JavaScript). `/thankyou/` is noindex and pushes one `generate_lead`.
 
 Static export (`BUILD_MODE=export`): the API route is left out (`pageExtensions`), and the form posts to
-`/lead.php`, the PHP mail handler the skill's add-php-mail step copies into `php/`.
+`/partials/form.php`, the PHP landing boilerplate's handler (v2.1.0 or later), which the skill's
+`scripts/add_php_mail.py` copies into `php/`. Both endpoints answer the same JSON (`ok`, `code`, `message`,
+`errors`) and the same limits (`FORM_RATE_LIMIT` sent leads, `FORM_RATE_ATTEMPTS` posts, per `FORM_RATE_WINDOW`).
 
 ## Environment
 
-`.env.example` lists every name; values live only in `.env.local` (local) or the host's settings (live). Server
-values (SMTP, `FORM_*_EMAIL`, `RECAPTCHA_SECRET_KEY`) never go in `NEXT_PUBLIC_*` names or into the repo.
-`MAIL_DRY_RUN=1` is for tests only.
+`.env.example` lists every name, the same as the PHP landing boilerplate's; values live only in `.env.local`
+(local) or the host's settings (live). `NEXT_PUBLIC_SITE_URL`, `RECAPTCHA_SITE_KEY`, `GTM_ID`, `GA4_ID` and
+`META_PIXEL_ID` are read when the page is built (set them where the build runs); server values (SMTP,
+`FORM_*_EMAIL`, `RECAPTCHA_SECRET_KEY`) are read at run time and never go in a `NEXT_PUBLIC_*` name or into the
+repo. `MAIL_DRY_RUN=1` is for tests only.
 
 ## Deploy
 
-`.github/workflows/deploy.yml`: build on the runner, the package gate, then SFTP with a pinned host key. Repository
-variable `DEPLOY_MODE` = `standalone` (cPanel "Setup Node.js App", startup file `app/server.js`) or `export` (any
-host with PHP). Steps, secrets and the first-deploy checks: the skill's `references/deploy.md`.
+`.github/workflows/deploy.yml`: build on the runner, the package gate, then SFTP with a pinned host key (its `ref`
+input redeploys an earlier commit: the rollback). Repository variable `DEPLOY_MODE` = `standalone` (cPanel "Setup
+Node.js App", startup file `app/server.js`) or `export` (any host with PHP). Steps, secrets and the first-deploy
+checks: the skill's `references/deploy.md`.
 
 ## Without Tailwind
 

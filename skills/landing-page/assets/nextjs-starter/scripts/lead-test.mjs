@@ -148,17 +148,23 @@ try {
   // D: validation.
   res = await post({ ...valid, email: 'not-an-email', contact_number: '12345' }, { ip: '10.0.0.4' });
   body = JSON.parse(res.body || '{}');
-  check(res.status === 422 && !!body.errors?.email && !!body.errors?.contact_number, 'D field errors', res.body);
+  check(res.status === 422 && body.code === 'invalid' && !!body.errors?.email && !!body.errors?.contact_number,
+    'D field errors with code invalid', res.body);
   check(mails().length === 0, 'D nothing sent');
 
   // E: only POST.
   res = await request('GET', '/api/lead/');
   check(res.status === 405, 'E GET is refused (405)', String(res.status));
 
-  // F: the rate limit (5 posts per 10 minutes per address).
+  // F: the rate limits: 5 sent leads, 30 posts, per address per 10 minutes; typos never lock a visitor out.
   const statuses = [];
-  for (let i = 0; i < 6; i += 1) statuses.push((await post({ ...valid, honeypot: 'x' }, { ip: '10.0.0.9' })).status);
-  check(statuses.slice(0, 5).every((s) => s === 200) && statuses[5] === 429, 'F sixth post in the window is 429', String(statuses));
+  for (let i = 0; i < 6; i += 1) statuses.push((await post(valid, { ip: '10.0.0.9' })).status);
+  check(statuses.slice(0, 5).every((s) => s === 200) && statuses[5] === 429, 'F the sixth lead in the window is 429',
+    String(statuses));
+  const typos = [];
+  for (let i = 0; i < 31; i += 1) typos.push((await post({ ...valid, email: 'typo' }, { ip: '10.0.0.10' })).status);
+  check(typos.slice(0, 30).every((s) => s === 422) && typos[30] === 429, 'F 30 posts with typos pass, the 31st is 429',
+    `${typos.filter((s) => s === 422).length} x 422, last ${typos[30]}`);
 
   // G: hostile attribution values are cleaned or dropped.
   rmSync(DRY, { recursive: true, force: true });

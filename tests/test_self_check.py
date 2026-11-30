@@ -41,6 +41,17 @@ class SelfCheck(unittest.TestCase):
                          'thank-you page is noindex'):
                 self.assertIn(f'FAIL {name}', out)
 
+    def test_double_quoted_labels_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = self.copy_starter_source(tmp)
+            fields = site / 'src' / 'lib' / 'attribution-fields.ts'
+            text = fields.read_text(encoding='utf-8')
+            fields.write_text(text.replace("'Lead Source'", '"Lead Source"').replace("'First Touch Referrer'",
+                                                                                   '"First Touch Referrer"'),
+                              encoding='utf-8')
+            code, out = run(site, '--type', 'nextjs')
+            self.assertIn('PASS attribution: the eleven labels in order', out)
+
     def test_public_secret_name_is_caught(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = self.copy_starter_source(tmp)

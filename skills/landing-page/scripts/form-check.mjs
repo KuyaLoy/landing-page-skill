@@ -1,7 +1,8 @@
 // form-check.mjs: the lead form in a real browser, on a LOCAL site only (emails captured or dry-run, never sent):
-// the page opened with campaign tags, the hidden attribution fields filled, a test lead sent, the thank-you page
-// reached, exactly one generate_lead in the dataLayer, and none after a refresh. Test leads on live are sent by hand
-// (references/qa.md > Live checks). Needs Playwright in the project (or globally), as baseline.mjs.
+// the page opened with every campaign tag and click id, the hidden attribution fields filled (all 28 a visit
+// without another site's referrer gives), a test lead sent, the thank-you page reached, exactly one generate_lead
+// in the dataLayer, and none after a refresh. Test leads on live are sent by hand (references/qa.md > Live checks).
+// Needs Playwright in the project (or globally), as baseline.mjs.
 //
 //   node form-check.mjs --base http://localhost:3000 [--route /] [--thankyou /thankyou/] [--out _landing/qa]
 //
@@ -10,6 +11,15 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+
+const TOUCH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid',
+  'wbraid', 'fbclid', 'msclkid', 'gad_campaignid'];
+// What the page is opened with; the hidden fields must carry each value back.
+const VALUES = { utm_source: 'qa', utm_medium: 'test', utm_campaign: 'launch', utm_term: 'term', utm_content: 'content',
+  utm_id: '456', gclid: 'TEST', gbraid: 'GB', wbraid: 'WB', fbclid: 'FB', msclkid: 'MS', gad_campaignid: '123' };
+// Every hidden name except referrer and first_referrer (they need a visit from another site).
+const EXPECTED = [...TOUCH, 'landing_page', 'last_seen', ...TOUCH.map((k) => `first_${k.replace('utm_', '')}`),
+  'first_landing_page', 'first_seen'];
 
 const unmangle = (p) => {
   // Git Bash turns "/thankyou/" into "C:/Program Files/Git/thankyou/": take it back.
@@ -51,45 +61,65 @@ const rows = [];
 const check = (ok, name, detail = '') => {
   rows.push({ status: ok ? 'PASS' : 'FAIL', check: name, detail });
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${!ok && detail ? `: ${detail}` : ''}`);
+  return ok;
 };
+const onThankYou = (url) => new URL(url).pathname.replace(/\/+$/, '') === a.thankyou.replace(/\/+$/, '');
+const leadEvents = (page) => page.evaluate(() => (window.dataLayer || []).filter((e) => e && e.event === 'generate_lead'));
 
-const browser = await pw.chromium.launch().catch(() => pw.chromium.launch({ channel: 'chrome' }));
+let browser;
+try {
+  browser = await pw.chromium.launch().catch(() => pw.chromium.launch({ channel: 'chrome' }));
+} catch {
+  console.log('ERROR: no browser for Playwright: npx playwright install chromium');
+  process.exit(2);
+}
+
 try {
   const page = await browser.newPage();
-  const tags = 'utm_source=qa&utm_medium=test&utm_campaign=launch&gclid=TEST&gad_campaignid=123';
   const start = new URL(a.route, a.base);
-  start.search = tags;
-  const res = await page.goto(start.href, { waitUntil: 'networkidle', timeout: 45000 });
-  check(!!res && res.status() === 200, 'page answers 200', String(res && res.status()));
-
+  start.search = new URLSearchParams(VALUES).toString();
+  const res = await page.goto(start.href, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => null);
   const form = page.locator('form[data-lead-form], form:has([name="full_name"])').first();
-  check((await form.count()) === 1, 'a lead form on the page');
-  await form.locator('[name="full_name"]').fill('QA Test');
-  await form.locator('[name="contact_number"]').fill('0400000000');
-  await form.locator('[name="email"]').fill('qa@example.com');
-  if (await form.locator('[name="notes"]').count()) await form.locator('[name="notes"]').fill('Form check, please ignore');
-  const hidden = await form.evaluate((f) =>
-    Object.fromEntries([...f.querySelectorAll('input[type="hidden"]')].map((i) => [i.name, i.value])),
-  );
-  check(hidden.utm_source === 'qa' && hidden.gclid === 'TEST' && hidden.gad_campaignid === '123',
-    'hidden fields carry the campaign tags', JSON.stringify(hidden).slice(0, 200));
-  check(!!hidden.first_seen && !!hidden.first_landing_page, 'hidden fields carry the first visit');
+  if (check(!!res && res.status() === 200, 'page answers 200', String(res && res.status()))
+    && check((await form.count()) === 1, 'a lead form on the page', 'no form with data-lead-form or full_name')) {
+    const entries = [['full_name', 'QA Test'], ['contact_number', '0400000000'], ['email', 'qa@example.com'],
+      ['notes', 'Form check, please ignore']];
+    const missing = [];
+    for (const [name, value] of entries) {
+      const field = form.locator(`[name="${name}"]`);
+      if ((await field.count()) === 0) {
+        if (name !== 'notes') missing.push(name);
+        continue;
+      }
+      await field.first().fill(value, { timeout: 5000 });
+    }
+    if (check(missing.length === 0, 'the form has the contract\'s fields', `missing ${missing.join(', ')}`)) {
+      const hidden = await form.evaluate((f) =>
+        Object.fromEntries([...f.querySelectorAll('input[type="hidden"]')].map((i) => [i.name, i.value])),
+      );
+      const absent = EXPECTED.filter((name) => !hidden[name]);
+      check(absent.length === 0, `hidden fields: all ${EXPECTED.length} attribution names filled`, `empty: ${absent.join(', ')}`);
+      const wrong = TOUCH.filter((k) => hidden[k] !== VALUES[k] || hidden[`first_${k.replace('utm_', '')}`] !== VALUES[k]);
+      check(wrong.length === 0, 'hidden fields carry the campaign tags back', `different: ${wrong.join(', ')}`);
 
-  await Promise.all([
-    page.waitForURL((u) => u.pathname.replace(/\/+$/, '') === a.thankyou.replace(/\/+$/, ''), { timeout: 30000 }),
-    form.locator('[type="submit"]').first().click(),
-  ]).catch((e) => check(false, 'the thank-you page is reached', e.message.split('\n')[0]));
-  if (new URL(page.url()).pathname.replace(/\/+$/, '') === a.thankyou.replace(/\/+$/, '')) {
-    check(true, 'the thank-you page is reached');
-    await page.waitForTimeout(1000);
-    const events = await page.evaluate(() => (window.dataLayer || []).filter((e) => e && e.event === 'generate_lead'));
-    check(events.length === 1 && events[0].lead_source === 'qa' && events[0].lead_medium === 'test',
-      'one generate_lead with source qa / test', JSON.stringify(events));
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForTimeout(1000);
-    const again = await page.evaluate(() => (window.dataLayer || []).filter((e) => e && e.event === 'generate_lead'));
-    check(again.length === 0, 'a refresh pushes no second generate_lead', String(again.length));
+      await Promise.all([
+        page.waitForURL((u) => onThankYou(u.href), { timeout: 30000 }),
+        form.locator('[type="submit"]').first().click(),
+      ]).catch(() => null);
+      if (check(onThankYou(page.url()), 'the thank-you page is reached', page.url())) {
+        await page.waitForTimeout(1000);
+        const events = await leadEvents(page);
+        check(events.length === 1 && events[0].lead_source === 'qa' && events[0].lead_medium === 'test',
+          'one generate_lead with source qa / test', JSON.stringify(events));
+        await page.reload({ waitUntil: 'networkidle' });
+        await page.waitForTimeout(1000);
+        const again = await leadEvents(page);
+        check(again.length === 0, 'a refresh pushes no second generate_lead', String(again.length));
+      }
+    }
   }
+} catch (error) {
+  check(false, 'the check ran to the end', error instanceof Error ? error.message.split('\n')[0] : String(error));
 } finally {
   await browser.close();
 }

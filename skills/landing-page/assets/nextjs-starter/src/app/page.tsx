@@ -35,7 +35,7 @@ export default function Home() {
               formName={leadForm.name}
               thankYouPath={site.thankYouPath}
               phone={site.phone}
-              siteKey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}
+              siteKey={process.env.RECAPTCHA_SITE_KEY}
             />
           </div>
         </section>

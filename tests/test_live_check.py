@@ -32,16 +32,20 @@ def make_handler(leaky):
         def do_GET(self):
             host = self.headers['Host']
             if self.path == '/':
+                # A made-up site key in the v3 shape (6L and 38 more characters); without it the check fails.
+                key = '' if leaky else '"siteKey":"6L' + 'x' * 38 + '"'
                 page = ('<html><head><title>Example service in Example City</title>'
                         '<meta name="description" content="An example landing page description long enough to pass.">'
                         f'<link rel="canonical" href="http://{host}/">'
-                        '<script type="application/ld+json">{}</script></head><body><h1>Hi</h1></body></html>')
+                        '<script type="application/ld+json">{}</script></head><body><h1>Hi</h1>'
+                        f'<script>{key}</script></body></html>')
                 headers = {} if leaky else dict(HEADERS)
                 if leaky:
                     headers['X-Powered-By'] = 'PHP/8.1'
                 return self.send(200, page, headers)
             if self.path == '/robots.txt':
-                return self.send(200, f'User-agent: *\nSitemap: http://{host}/sitemap.xml\n', ctype='text/plain')
+                block = 'Disallow: /\n' if leaky else 'Disallow: /api/\n'
+                return self.send(200, f'User-agent: *\n{block}Sitemap: http://{host}/sitemap.xml\n', ctype='text/plain')
             if self.path == '/sitemap.xml':
                 return self.send(200, f'<urlset><url><loc>http://{host}/</loc></url></urlset>', ctype='application/xml')
             if self.path == '/thankyou/':
@@ -59,6 +63,7 @@ class LiveCheck(unittest.TestCase):
     def serve(self, leaky):
         server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(leaky))
         threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         return f'http://127.0.0.1:{server.server_address[1]}/'
 
@@ -74,8 +79,16 @@ class LiveCheck(unittest.TestCase):
     def test_leaky_page_fails(self):
         code, out = self.run_check(self.serve(leaky=True))
         self.assertEqual(code, 1)
-        for name in ('not served: /.env', 'header strict-transport-security', 'no X-Powered-By header'):
+        for name in ('not served: /.env', 'header strict-transport-security', 'no X-Powered-By header',
+                     'robots.txt does not block the site', 'reCAPTCHA site key on the page'):
             self.assertIn(f'FAIL {name}', out)
+
+    def test_an_address_without_a_scheme_does_not_crash(self):
+        res = subprocess.run([sys.executable, str(SCRIPT), '127.0.0.1:9/', '--timeout', '2'],
+                             capture_output=True, text=True, timeout=120)
+        self.assertNotIn('Traceback', res.stderr)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn('FAIL page answers 200', res.stdout)
 
 
 if __name__ == '__main__':

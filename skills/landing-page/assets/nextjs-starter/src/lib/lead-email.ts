@@ -70,7 +70,8 @@ export function leadEmail(lead: Lead, attribution: Row[], page: string, received
     timeStyle: 'short',
   }).format(received);
   const freemail = isFreemail(lead.email);
-  const subject = headerSafe(leadForm.subject.replace('{name}', lead.full_name));
+  // A function replacer: "$&" or "$'" in a visitor's name stays text, never a replacement pattern.
+  const subject = headerSafe(leadForm.subject.replace('{name}', () => lead.full_name));
   const details: Array<[string, string]> = [
     ['Name', esc(lead.full_name)],
     ['Phone', `<a href="tel:${esc(lead.contact_number)}">${esc(lead.contact_number)}</a>`],

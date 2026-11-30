@@ -5,8 +5,11 @@ each re-checking what it changed, until a re-check finds 0. Every check is repor
 
 ## The look check (every section in phases 2 and 3, every phase end)
 
-figma-to-wordpress's `scripts/check.mjs` against the baseline renders in `_landing/qa/figma/` (written by this
-skill's `scripts/baseline.mjs` before any change, or Figma's renders for a Figma source):
+figma-to-wordpress's `scripts/check.mjs` against the renders in `_landing/qa/figma/`: written by this skill's
+`scripts/baseline.mjs` before any change, or for a Figma source exported from Figma by figma-to-wordpress's
+qa.md section 3 into this folder (not `_figma/`), named `<page>--<section>@<width>.png`, with spec lines in
+`_landing/spec/`. check.mjs skips a section without a render silently, so first count the files: one per section and
+width (`ls _landing/qa/figma | wc -l` against the inventory).
 
 ```
 node <figma-kit>/scripts/check.mjs --base <local url> --route / --page home --out _landing/qa --spec-dir _landing/spec
@@ -71,7 +74,8 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
 ## Live checks (phase 7)
 
 1. `python3 <skill>/scripts/live_check.py https://<domain>/ --endpoint /api/lead/` (a static export or type PHP:
-   `--endpoint /lead.php`, or the boilerplate's form address) with `--json _landing/qa/live-check.json`. 0 failed.
+   `--endpoint /partials/form.php`) with `--json _landing/qa/live-check.json`. 0 failed. A task with no reCAPTCHA
+   (recorded as a decision) adds `--no-recaptcha`.
 2. **Test leads**, after the developer agrees, by convert-to-wordpress's `references/qa-report.md` > Test leads: one
    from the page opened with `?utm_source=qa&utm_medium=test&utm_campaign=launch&gclid=TEST&gad_campaignid=123`
    (the email's Lead Attribution table shows them: Lead Source "Google Ads", Campaign ID 123, Click ID TEST) and

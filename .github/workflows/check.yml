@@ -30,6 +30,7 @@ jobs:
           python -m unittest discover -s tests -v
           node --check skills/landing-page/scripts/baseline.mjs
           node --check skills/landing-page/scripts/form-check.mjs
+          python -m py_compile skills/landing-page/scripts/self_check.py skills/landing-page/scripts/live_check.py skills/landing-page/scripts/add_php_mail.py
       - name: Release guard (a skill change needs a new version and its CHANGELOG section)
         run: sh .github/scripts/release-guard.sh "${{ github.event.pull_request.base.sha }}"
 
@@ -54,5 +55,5 @@ jobs:
         run: npm run build:standalone && node scripts/lead-test.mjs standalone
       - name: Static export (a stub stands in for the PHP mail handler the skill copies in per project)
         run: |
-          printf '<?php http_response_code(405);\n' > php/lead.php
+          mkdir -p php/partials && printf '<?php http_response_code(405);\n' > php/partials/form.php
           npm run build:export

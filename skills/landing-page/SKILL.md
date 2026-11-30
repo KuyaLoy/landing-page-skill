@@ -28,6 +28,7 @@ Paths are relative to this file's folder. Read a reference only when its step co
 | `scripts/form-check.mjs` | The lead form in a real browser, local only: campaign tags in, a test lead, one `generate_lead` | Phase 3 |
 | `scripts/self_check.py` | The local gate: secrets, env names, form names, attribution, noindex, SEO files, headers | Every gate |
 | `scripts/live_check.py` | Staging or live by HTTP: status, HTTPS, head, headers, private paths, robots, sitemap | Phase 7 |
+| `scripts/add_php_mail.py` | Copies the boilerplate's mail handler (at its tag) into a static export's `php/` | Static export |
 | `assets/nextjs-starter/` | The Next.js starter: lead route, attribution, emails, SEO files, headers, deploy workflow | Type Next.js |
 
 Shared kits, read there and never copied here (not installed: ask the developer once where, or clone with their OK):
@@ -52,7 +53,8 @@ Shared kits, read there and never copied here (not installed: ask the developer 
    the task asks for, or a fix the original needed (overflow, a broken layout), is logged as a decision.
 4. **One form contract, two endpoints.** Every lead form posts `full_name`, `contact_number`, `email`, `notes`,
    `honeypot`, the reCAPTCHA v3 `token` and the 30 attribution fields: to the starter's API route (Node), or to the
-   PHP boilerplate's mail handler (a static export, or type PHP). An extra field goes to both ends and the email.
+   PHP boilerplate's handler `partials/form.php` (a static export, or type PHP); both answer the same JSON and use
+   the same env names. An extra field goes to both ends and the email.
    Leads go by email only (the lead email and the visitor's auto-reply, one branded template with the agency
    badge), never to a file or a database of the build's own.
 5. **Every lead form, every page:** the company attribution standard (the eleven fields, labels and order of

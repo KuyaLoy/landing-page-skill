@@ -5,9 +5,11 @@
 
 Checks what a reader would otherwise check by hand: no secrets or .env files in git, .env.example with names only,
 no server secret in a NEXT_PUBLIC_ name or in the browser bundle, the lead form's field names and honeypot, the
-company attribution standard (the 30 hidden names, the 11 labels in order), a noindex thank-you page, robots and
-sitemap, JSON-LD, security headers, the private folder out of the web root, and `php -l` on PHP files. One line per
-check (PASS, FAIL or SKIP), then a summary line. Exit 1 when any check fails. Standard library only.
+company attribution standard in the source (the twelve campaign and click names and the visit fields present; the
+eleven labels in order wherever they are listed), a noindex thank-you page, robots and sitemap, JSON-LD, security
+headers, the private folder out of the web root, and `php -l` on PHP files. Presence checks only: the first-visit
+names are built in code, so scripts/form-check.mjs proves all of them in a browser. One line per check (PASS, FAIL
+or SKIP), then a summary line. Exit 1 when any check fails. Standard library only.
 """
 from __future__ import annotations
 
@@ -25,7 +27,9 @@ LABELS = ['Lead Source', 'Google Ads Campaign ID', 'Google Click ID', 'Landing P
           'Form Submitted From', 'First Touch Source', 'First Visit Date', 'First Touch Landing Page',
           'First Touch Referrer']
 FORM_FIELDS = ['full_name', 'contact_number', 'email', 'honeypot', 'token']
-ENV_DEFAULTS = {'SMTP_PORT', 'SMTP_ENCRYPTION', 'RECAPTCHA_MIN_SCORE'}  # values allowed in .env.example
+# Names whose default values may stand in .env.example (the PHP landing boilerplate's defaults, never secrets).
+ENV_DEFAULTS = {'SMTP_PORT', 'SMTP_ENCRYPTION', 'RECAPTCHA_MIN_SCORE', 'FORM_RATE_LIMIT', 'FORM_RATE_ATTEMPTS',
+                'FORM_RATE_WINDOW', 'SITE_TIMEZONE', 'ATTRIBUTION_DAYS', 'ATTRIBUTION_CONSENT', 'CSP_MODE'}
 SECRET_PATTERNS = [
     ('private key', re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----')),
     ('AWS key', re.compile(r'\bAKIA[0-9A-Z]{16}\b')),
@@ -149,9 +153,13 @@ def check_nextjs(root: Path, files: list[Path], r: Report) -> None:
     names = TOUCH + ['landing_page', 'referrer', 'last_seen', 'first_landing_page', 'first_referrer', 'first_seen']
     missing = [n for n in names if n not in every]
     r.check(not missing, 'attribution: the hidden field names', 'missing ' + ', '.join(missing))
-    # Every file that lists all eleven labels must list them in the standard's order.
-    listing = {f: [t.index(f"'{label}'") for label in LABELS] for f, t in code.items()
-               if all(f"'{label}'" in t for label in LABELS)}
+    # Every file that lists all eleven labels (in either quote style) must list them in the standard's order.
+    def where(text: str, label: str) -> int:
+        found = [i for i in (text.find(f"'{label}'"), text.find(f'"{label}"')) if i >= 0]
+        return min(found) if found else -1
+
+    listing = {f: [where(t, label) for label in LABELS] for f, t in code.items()
+               if all(where(t, label) >= 0 for label in LABELS)}
     wrong = [f.relative_to(root).as_posix() for f, pos in listing.items() if pos != sorted(pos)]
     r.check(bool(listing) and not wrong, 'attribution: the eleven labels in order',
             ('out of order in ' + ', '.join(wrong)) if wrong else 'no source file lists them')

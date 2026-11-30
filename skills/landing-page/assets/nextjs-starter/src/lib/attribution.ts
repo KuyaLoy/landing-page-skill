@@ -19,6 +19,8 @@ declare global {
     dataLayer?: DataLayerEntry[];
     kitwpConsent?: (accepted: unknown) => void;
     kitwpAttribution?: () => Record<string, string>;
+    gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
   }
 }
 
@@ -227,13 +229,12 @@ export function pushLeadEvent(): void {
   } catch {
     // blocked: the event may repeat on a refresh
   }
+  const event = { form_name: lead.form, lead_source: lead.source, lead_medium: lead.medium };
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: 'generate_lead',
-    form_name: lead.form,
-    lead_source: lead.source,
-    lead_medium: lead.medium,
-  });
+  window.dataLayer.push({ event: 'generate_lead', ...event });
+  // GA4 or the Meta Pixel loaded directly (no GTM): they don't read a dataLayer event, so tell them too.
+  if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', event);
+  if (typeof window.fbq === 'function') window.fbq('track', 'Lead');
 }
 
 /** Records this page view as a visit. Runs once per page load (the root layout's <Attribution />). */

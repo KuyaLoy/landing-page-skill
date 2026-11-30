@@ -5,7 +5,7 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.example.com').replace(/\/+$/, ''),
   locale: 'en_AU',
   lang: 'en-AU',
-  timeZone: 'Australia/Sydney',
+  timeZone: process.env.SITE_TIMEZONE || 'Australia/Sydney', // server side only (the lead email's dates)
   phone: '02 0000 0000',
   phoneHref: 'tel:+61200000000',
   email: 'hello@example.com',

@@ -1,17 +1,15 @@
 import Script from 'next/script';
 
-// Tracking from the environment, each part only when its ID is set (nothing loads while they are empty). GTM is the
-// default: GA4 and Meta can live inside it, then leave their IDs empty here. The thank-you page's generate_lead
-// goes to the dataLayer, which GTM reads.
-const gtm = process.env.NEXT_PUBLIC_GTM_ID;
-const ga4 = process.env.NEXT_PUBLIC_GA4_ID;
-const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+// Tracking from the environment, with the PHP landing boilerplate's names, each part only when its ID is set
+// (nothing loads while they are empty). Read on the server at build time: set them where the build runs. GTM is the
+// default: when GA4 or the Meta Pixel live inside the GTM container, leave their IDs empty here (else they count
+// twice). The thank-you page's generate_lead goes to the dataLayer (GTM), and to gtag and fbq when loaded here.
 const safeId = (id: string | undefined) => (id && /^[A-Za-z0-9-]+$/.test(id) ? id : '');
 
 export function AnalyticsHead() {
-  const gtmId = safeId(gtm);
-  const ga4Id = safeId(ga4);
-  const pixelId = safeId(pixel);
+  const gtmId = safeId(process.env.GTM_ID);
+  const ga4Id = safeId(process.env.GA4_ID);
+  const pixelId = safeId(process.env.META_PIXEL_ID);
   return (
     <>
       {gtmId && (
@@ -37,7 +35,7 @@ export function AnalyticsHead() {
 }
 
 export function AnalyticsNoScript() {
-  const gtmId = safeId(gtm);
+  const gtmId = safeId(process.env.GTM_ID);
   if (!gtmId) return null;
   return (
     <noscript>

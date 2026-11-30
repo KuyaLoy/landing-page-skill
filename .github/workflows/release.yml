@@ -20,7 +20,7 @@ permissions:
 
 env:
   # true: also attach <name>.zip (the skill folder at the zip root) for claude.ai and desktop app uploads.
-  RELEASE_ZIP: 'false'
+  RELEASE_ZIP: 'true'
   DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
 
 jobs:

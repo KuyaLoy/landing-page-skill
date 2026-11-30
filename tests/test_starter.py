@@ -51,6 +51,25 @@ class Starter(unittest.TestCase):
         self.assertTrue((STARTER / 'src/app/api/lead/route.node.ts').is_file())
         self.assertFalse((STARTER / 'src/app/api/lead/route.ts').exists())
 
+    def test_export_posts_to_the_boilerplate_handler(self):
+        self.assertIn("'/partials/form.php'", read('src/lib/lead-endpoint.ts'))
+        htaccess = read('php/.htaccess')
+        self.assertIn('RewriteRule "^(config|lib|data|storage|vendor)(/|$)" - [F,L,NC]', htaccess)
+        self.assertIn('RewriteRule "^partials/(?!form\\.php$)" - [F,L,NC]', htaccess)
+        self.assertIn('RewriteCond %{REQUEST_METHOD} !=POST', htaccess)
+        self.assertIn("existsSync('out/partials/form.php')", read('scripts/build.mjs'))
+
+    def test_env_names_match_the_php_boilerplate(self):
+        names = re.findall(r'(?m)^([A-Z0-9_]+)=', read('.env.example'))
+        for name in ('SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASS', 'SMTP_ENCRYPTION', 'SMTP_FROM_NAME',
+                     'FORM_ADMIN_EMAIL', 'FORM_CC_EMAIL', 'FORM_BCC_EMAIL', 'RECAPTCHA_SITE_KEY', 'RECAPTCHA_SECRET_KEY',
+                     'GTM_ID', 'GA4_ID', 'META_PIXEL_ID', 'FORM_RATE_LIMIT', 'FORM_RATE_ATTEMPTS', 'FORM_RATE_WINDOW',
+                     'SITE_TIMEZONE', 'MAIL_DRY_RUN'):
+            self.assertIn(name, names)
+        self.assertEqual([n for n in names if n.startswith('NEXT_PUBLIC_')], ['NEXT_PUBLIC_SITE_URL'])
+        source = '\n'.join(p.read_text(encoding='utf-8') for p in (STARTER / 'src').rglob('*.ts*'))
+        self.assertEqual(sorted(set(re.findall(r'NEXT_PUBLIC_[A-Z0-9_]+', source))), ['NEXT_PUBLIC_SITE_URL'])
+
     def test_form_names_match_the_php_boilerplate(self):
         form = read('src/components/LeadForm.tsx')
         for name in ('full_name', 'contact_number', 'email', 'notes', 'honeypot', 'token'):
@@ -61,6 +80,8 @@ class Starter(unittest.TestCase):
         self.assertIn('StrictHostKeyChecking=yes', workflow)
         self.assertIn('SFTP_HOST_KEY is empty', workflow)
         self.assertNotIn('--delete', workflow)
+        self.assertIn('ref: ${{ inputs.ref || github.ref }}', workflow)
+        self.assertIn('apt-get update', workflow)
 
 
 if __name__ == '__main__':

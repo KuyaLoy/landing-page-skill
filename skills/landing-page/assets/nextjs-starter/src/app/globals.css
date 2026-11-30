@@ -10,15 +10,6 @@
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* The form's honeypot: off screen, out of the tab order (the field has tabindex -1) and hidden from screen readers. */
-@utility honeypot {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
