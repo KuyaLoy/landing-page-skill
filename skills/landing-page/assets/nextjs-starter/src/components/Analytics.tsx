@@ -4,8 +4,8 @@ import Script from 'next/script';
 // (nothing loads while they are empty). Read on the server at build time: set them where the build runs. GTM is the
 // default: when GA4 or the Meta Pixel live inside the GTM container, leave their IDs empty here (else they count
 // twice). The thank-you page's generate_lead goes to the dataLayer (GTM), and to the GA4 property and the pixel
-// loaded here, by their own IDs (each snippet puts its ID in window.kitwpDirect): a tag GTM loads, even one with
-// another ID on the same platform, never gets a second Lead from this page.
+// loaded here, by their own IDs (each snippet puts its ID in window.kitwpDirect). GA4 loaded here keeps its own data
+// layer, so GTM never sees its events: a tag GTM loads, even another ID on the same platform, gets no second Lead.
 const safeId = (id: string | undefined) => (id && /^[A-Za-z0-9-]+$/.test(id) ? id : '');
 
 export function AnalyticsHead() {
@@ -21,9 +21,10 @@ export function AnalyticsHead() {
       )}
       {ga4Id && (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} strategy="afterInteractive" />
+          {/* Its own data layer (l=kitwpGtag): GTM reads window.dataLayer and must never see this tag's events. */}
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}&l=kitwpGtag`} strategy="afterInteractive" />
           <Script id="ga4" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${ga4Id}');window.kitwpDirect=window.kitwpDirect||{};window.kitwpDirect.gtag='${ga4Id}';`}
+            {`window.kitwpGtag=window.kitwpGtag||[];function gtag(){kitwpGtag.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${ga4Id}');window.kitwpDirect=window.kitwpDirect||{};window.kitwpDirect.gtag='${ga4Id}';`}
           </Script>
         </>
       )}

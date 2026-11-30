@@ -74,6 +74,10 @@ class Starter(unittest.TestCase):
         # A GA4 or Meta tag GTM loads must not get a second Lead: only the snippets this page loads set the flag.
         analytics = read('src/components/Analytics.tsx')
         self.assertIn("window.kitwpDirect.gtag='${ga4Id}'", analytics)
+        # GA4 loaded here has its own data layer: its events never reach GTM's dataLayer (no second trigger).
+        self.assertIn('gtag/js?id=${ga4Id}&l=kitwpGtag', analytics)
+        self.assertIn('function gtag(){kitwpGtag.push(arguments);}', analytics)
+        self.assertNotIn('dataLayer.push(arguments)', analytics)
         self.assertIn("window.kitwpDirect.fbq='${pixelId}'", analytics)
         attribution = read('src/lib/attribution.ts')
         self.assertIn("direct.gtag && typeof window.gtag === 'function'", attribution)
