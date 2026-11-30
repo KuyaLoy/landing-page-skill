@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 
 const standalone = process.argv[2] === 'standalone';
 const PORT = Number(process.env.LEAD_TEST_PORT || 3210);
-const BASE = `http://localhost:${PORT}`;
+let BASE = `http://localhost:${PORT}`; // each server below gets its own port
 // The standalone server changes into its own folder, so its dry-run mail lands there.
 const DRY = standalone ? '.next/standalone/.mail-dry-run' : '.mail-dry-run';
 const LABELS = [
@@ -81,18 +81,36 @@ async function waitForServer(child) {
   throw new Error('the server did not answer within 30 seconds');
 }
 
-rmSync(DRY, { recursive: true, force: true });
-const env = { ...process.env, MAIL_DRY_RUN: '1', FORM_ADMIN_EMAIL: 'leads@example.com', RECAPTCHA_SECRET_KEY: '' };
-const args = standalone
-  ? ['.next/standalone/server.js']
-  : [createRequire(import.meta.url).resolve('next/dist/bin/next'), 'start', '-p', String(PORT)];
-const server = spawn(process.execPath, args, {
-  env: { ...env, PORT: String(PORT), HOSTNAME: '127.0.0.1' },
-  stdio: ['ignore', 'ignore', 'inherit'],
-});
+// Runs one set of checks against a fresh server with its own environment.
+async function withServer(extra, port, run) {
+  BASE = `http://localhost:${port}`;
+  const args = standalone
+    ? ['.next/standalone/server.js']
+    : [createRequire(import.meta.url).resolve('next/dist/bin/next'), 'start', '-p', String(port)];
+  const child = spawn(process.execPath, args, {
+    env: {
+      ...process.env,
+      FORM_ADMIN_EMAIL: 'leads@example.com',
+      RECAPTCHA_SECRET_KEY: '',
+      ...extra,
+      PORT: String(port),
+      HOSTNAME: '127.0.0.1',
+    },
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+  try {
+    await waitForServer(child);
+    await run();
+  } catch (error) {
+    check(false, 'the test ran', error instanceof Error ? error.message : String(error));
+  } finally {
+    child.kill();
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
 
-try {
-  await waitForServer(server);
+rmSync(DRY, { recursive: true, force: true });
+await withServer({ MAIL_DRY_RUN: '1' }, PORT, async () => {
 
   // A: enhanced form, no hidden fields, UTM and click ids only in the Referer (as without JavaScript).
   const referer = `${BASE}/?utm_source=google&utm_medium=cpc&gclid=TEST&gad_campaignid=123&email=a@b.com`;
@@ -192,11 +210,24 @@ try {
   check(/application\/ld\+json/.test(res.body) && /rel="canonical"/.test(res.body), 'H JSON-LD and canonical on /');
   res = await request('GET', '/thankyou/');
   check(/noindex/.test(res.body) && /noindex/.test(String(res.headers['x-robots-tag'])), 'H thank-you is noindex');
-} catch (error) {
-  check(false, 'the test ran', error instanceof Error ? error.message : String(error));
-} finally {
-  server.kill();
-}
+});
+
+// I: live (no dry run) without the reCAPTCHA secret: every lead is refused, as the PHP boilerplate's handler does.
+await withServer({ MAIL_DRY_RUN: '', SMTP_HOST: 'smtp.invalid' }, PORT + 1, async () => {
+  const res = await post(valid, { ip: '10.0.1.1' });
+  const body = JSON.parse(res.body || '{}');
+  check(res.status === 500 && body.code === 'not_configured', 'I live without RECAPTCHA_SECRET_KEY refuses the lead',
+    res.body);
+});
+
+// J: a wrong SITE_TIMEZONE falls back to UTC instead of breaking every lead.
+await withServer({ MAIL_DRY_RUN: '1', SITE_TIMEZONE: 'Not/AZone' }, PORT + 2, async () => {
+  rmSync(DRY, { recursive: true, force: true });
+  const res = await post({ ...valid, utm_source: 'news', last_seen: '2026-11-29 22:30' }, { ip: '10.0.2.1' });
+  const leadJ = mails().find((m) => m.to === 'leads@example.com');
+  check(res.status === 200 && (leadJ?.text || '').includes('Lead Source Date: 2026-11-29'),
+    'J a wrong SITE_TIMEZONE falls back to UTC', `${res.status} ${(leadJ?.text || '').match(/Lead Source Date: .*/)}`);
+});
 
 console.log(failed ? `lead-test: ${failed} check(s) failed` : 'lead-test: all checks passed');
 process.exit(failed ? 1 : 0);

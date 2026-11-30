@@ -1,11 +1,23 @@
 // One place for the brand, the contact details and the form's copy. Placeholders only: the build fills them from
 // the task, and the agency badge from the developer's profile (`branding`).
+
+/** SITE_TIMEZONE when it is a real IANA zone; a wrong value falls back to UTC, as the PHP boilerplate does. */
+function timeZone(value: string | undefined, fallback: string): string {
+  if (!value) return fallback;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return value;
+  } catch {
+    return 'UTC';
+  }
+}
+
 export const site = {
   name: 'Example Business',
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.example.com').replace(/\/+$/, ''),
   locale: 'en_AU',
   lang: 'en-AU',
-  timeZone: process.env.SITE_TIMEZONE || 'Australia/Sydney', // server side only (the lead email's dates)
+  timeZone: timeZone(process.env.SITE_TIMEZONE, 'Australia/Sydney'), // server side only (the lead email's dates)
   phone: '02 0000 0000',
   phoneHref: 'tel:+61200000000',
   email: 'hello@example.com',

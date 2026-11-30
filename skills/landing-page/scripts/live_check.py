@@ -4,7 +4,7 @@
     python3 live_check.py <https://site/> [--thankyou /thankyou/] [--endpoint /api/lead/] [--json <file>]
 
 The page answers 200 over HTTPS, HTTP redirects to it in one hop, the head has a title, description, canonical and
-JSON-LD and is indexable, and a reCAPTCHA site key is on it (--no-recaptcha when the task has none); the security
+JSON-LD and is indexable, and a reCAPTCHA site key is on it (required: without it no lead can send); the security
 headers are set and X-Powered-By is hidden; private paths (.env, .git, the private folder, package and config
 files) are not served; robots.txt blocks no crawler from the whole site and names this site's sitemap, which lists
 the page; the thank-you page is noindex; the form endpoint refuses a GET. It never posts a lead: test leads are
@@ -95,10 +95,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('url')
     ap.add_argument('--thankyou', default='/thankyou/')
-    ap.add_argument('--endpoint', default='', help='the form endpoint, e.g. /api/lead/ or /lead.php')
+    ap.add_argument('--endpoint', default='',
+                    help='the form endpoint: /api/lead/ (Node), /partials/form.php (static export), /partials/form (PHP)')
     ap.add_argument('--timeout', type=float, default=15)
     ap.add_argument('--allow-http', action='store_true', help='a local test server without HTTPS')
-    ap.add_argument('--no-recaptcha', action='store_true', help='the task has no reCAPTCHA (recorded as a decision)')
     ap.add_argument('--json', help='write every row to this file')
     a = ap.parse_args()
     url = a.url if '://' in a.url else 'https://' + a.url
@@ -121,10 +121,10 @@ def main() -> int:
     r.check('application/ld+json' in html, 'JSON-LD', 'no application/ld+json')
     robots_meta = meta(html, 'robots') + ' ' + headers.get('x-robots-tag', '')
     r.check('noindex' not in robots_meta.lower(), 'page is indexable', robots_meta.strip())
-    if not a.no_recaptcha:
-        # A v3 site key in the page (a script URL or the form's props): without one the form has no spam check.
-        r.check(bool(re.search(r'6L[0-9A-Za-z_-]{38}', html)), 'reCAPTCHA site key on the page',
-                'none found: set RECAPTCHA_SITE_KEY (and the secret on the host), or pass --no-recaptcha')
+    # A v3 site key in the page (a script URL or the form's props). Both endpoints refuse every lead on live without
+    # the secret, so a page without the key has a form that cannot send (the secret itself: the live test lead).
+    r.check(bool(re.search(r'6L[0-9A-Za-z_-]{38}', html)), 'reCAPTCHA site key on the page',
+            'none found: set RECAPTCHA_SITE_KEY where the page is built (and the secret on the host)')
 
     for name, test in [
         ('strict-transport-security', lambda v: 'max-age=' in v),

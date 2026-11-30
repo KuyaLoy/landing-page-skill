@@ -6,9 +6,10 @@ static export whose lead form posts to it (references/php.md > The mail handler 
 
 With --ref the files are read at that tag (or commit) with `git archive`: the clone's working tree and branch are
 never touched. Without it, the clone's files as they are. Copies the handler and the files it includes, keeping
-their paths under <app>/php/; `npm run build:export` then puts them in out/. A php/data/global-content.php that
-already exists (the site's own name and contact details) is kept unless --force. Runs `php -l` on every copied PHP
-file when php is on PATH. Standard library only.
+their paths under <app>/php/; `npm run build:export` then puts them in out/. php/config/config.php and
+php/data/global-content.php that already exist (the site's own values) are kept unless --force (after a boilerplate
+upgrade: --force, then set the site's values again). Runs `php -l` on every copied PHP file when php is on PATH.
+Standard library only.
 """
 from __future__ import annotations
 
@@ -32,7 +33,8 @@ FILES = [
     'data/global-content.php',
 ]
 FOLDERS = ['lib/PHPMailer']
-SITE_DATA = 'data/global-content.php'
+# The site's own values live here ($site, the contact details): kept on a re-run unless --force.
+SITE_FILES = ('config/config.php', 'data/global-content.php')
 
 
 def from_git(clone: Path, ref: str) -> dict[str, bytes]:
@@ -68,7 +70,8 @@ def main() -> int:
     ap.add_argument('boilerplate')
     ap.add_argument('app')
     ap.add_argument('--ref', help='a tag or commit of the boilerplate (read with git archive)')
-    ap.add_argument('--force', action='store_true', help=f'also replace an existing php/{SITE_DATA}')
+    ap.add_argument('--force', action='store_true',
+                    help='also replace an existing php/config/config.php and php/data/global-content.php')
     a = ap.parse_args()
     clone, app = Path(a.boilerplate).resolve(), Path(a.app).resolve()
     if not (app / 'package.json').is_file():
@@ -83,7 +86,7 @@ def main() -> int:
     written, kept = [], []
     for rel, data in sorted(files.items()):
         target = php / rel
-        if rel == SITE_DATA and target.exists() and not a.force:
+        if rel in SITE_FILES and target.exists() and not a.force:
             kept.append(rel)
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -100,8 +103,8 @@ def main() -> int:
             return 1
     else:
         print('SKIP php -l: php not on PATH')
-    print(f'Next: fill php/{SITE_DATA} (site name, phone, email) as site.ts says; the handler\'s .env goes on the '
-          'server (references/deploy.md); then npm run build:export.')
+    print('Next: set $site (the site name) in php/config/config.php; put the email logo at public/assets/images/logo.png; '
+          'the handler\'s .env goes on the server (references/php.md); then npm run build:export.')
     return 0
 
 

@@ -40,6 +40,9 @@ SECRET_PATTERNS = [
         r'^[ \t]*(SMTP_PASS|RECAPTCHA_SECRET_KEY|[A-Z_]*(SECRET|PASSWORD|API_KEY|PRIVATE_KEY))[ \t]*=[ \t]*["\']?[^\s"\'#]+',
         re.M)),
 ]
+# Documentation placeholders in an env line are not secrets: your-..., xxx, <...>, ..., changeme, example...
+PLACEHOLDER = re.compile(r'=[ \t]*["\']?(your[-_][^\s"\']*|x{3,}|<[^>]*>|\.{3}|…|changeme|example[^\s"\']*|'
+                         r'placeholder[^\s"\']*|\*{3,})["\']?[ \t]*$', re.I)
 TEXT_SUFFIXES = {'.ts', '.tsx', '.js', '.mjs', '.cjs', '.jsx', '.json', '.php', '.html', '.css', '.md', '.txt',
                  '.yml', '.yaml', '.env', '.example', '.htaccess', '.ini', '.xml', '.svg', ''}
 SKIP_PARTS = {'node_modules', '.next', 'out', 'vendor', '.git', '_landing', '.mail-dry-run'}
@@ -114,7 +117,7 @@ def check_git_and_env(root: Path, files: list[Path], r: Report) -> None:
             continue
         text = read(f)
         for label, pattern in SECRET_PATTERNS:
-            if pattern.search(text):
+            if any(not PLACEHOLDER.search(m.group(0)) for m in pattern.finditer(text)):
                 hits.append(f'{f.relative_to(root).as_posix()} ({label})')
     r.check(not hits, 'no secret in tracked files', '; '.join(hits[:5]))
     dry = [f.relative_to(root).as_posix() for f in files
@@ -202,7 +205,8 @@ def check_php(root: Path, files: list[Path], r: Report) -> None:
     thanks = [f for f in php_files if f.stem in {'thankyou', 'thank-you'}]
     r.check(bool(thanks) and all('noindex' in read(f) for f in thanks), 'thank-you page is noindex',
             'missing, or no noindex')
-    r.check((root / 'robots.txt').is_file(), 'robots.txt', 'add robots.txt with the Sitemap line')
+    r.check((root / 'robots.txt').is_file() or (root / 'robots.php').is_file(), 'robots.txt (or the boilerplate\'s robots.php)',
+            'add robots.txt with the Sitemap line')
     r.check('ld+json' in every, 'JSON-LD on the page', 'no ld+json in the PHP or JS files')
     htaccess = read(root / '.htaccess')
     r.check('(^|/)\\.' in htaccess, '.htaccess blocks dot files with a rewrite rule', 'RewriteRule "(^|/)\\." - [F,L]')

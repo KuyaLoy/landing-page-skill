@@ -59,6 +59,16 @@ async function readForm(request: NextRequest): Promise<FormData | 'too_large' | 
 const text = (value: FormDataEntryValue | null) => (typeof value === 'string' ? value : '');
 
 export async function POST(request: NextRequest) {
+  try {
+    return await handle(request);
+  } catch (error) {
+    // Anything unexpected still answers in the contract's shape (JSON, or the no-JavaScript 303).
+    console.error(`lead: ${error instanceof Error ? error.message : 'unknown error'}`);
+    return reply(request, 500, { ok: false, code: 'server_error', message: `Sorry, your enquiry could not be sent. ${CALL_US}` });
+  }
+}
+
+async function handle(request: NextRequest): Promise<NextResponse> {
   const ip = clientIp(request.headers);
   if (tooManyAttempts(ip)) {
     return reply(request, 429, { ok: false, code: 'rate_limited', message: `Too many attempts. ${CALL_US}` });
@@ -73,6 +83,10 @@ export async function POST(request: NextRequest) {
   }
 
   const human = await verifyRecaptcha(text(form.get('token')), ip);
+  if (human.reason === 'not_configured') {
+    console.error('lead: RECAPTCHA_SECRET_KEY is empty on live, so every lead is refused until it is set');
+    return reply(request, 500, { ok: false, code: 'not_configured', message: `This form is not set up yet. ${CALL_US}` });
+  }
   if (!human.ok) {
     console.warn(`lead: reCAPTCHA ${human.reason}`);
     return reply(request, 400, {

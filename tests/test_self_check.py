@@ -68,7 +68,11 @@ class SelfCheck(unittest.TestCase):
             (site / '.gitignore').write_text('.env\n_landing/\n', encoding='utf-8')
             (site / 'index.php').write_text('<?php echo "ok";\n', encoding='utf-8')
             (site / 'thankyou.php').write_text('<meta name="robots" content="noindex">\n', encoding='utf-8')
-            (site / 'robots.txt').write_text('Sitemap: https://www.example.com/sitemap.xml\n', encoding='utf-8')
+            # As the boilerplate ships: robots from robots.php, placeholder env lines in its README.
+            (site / 'robots.php').write_text('<?php echo "Sitemap: https://www.example.com/sitemap.xml";\n',
+                                             encoding='utf-8')
+            (site / 'README.md').write_text('RECAPTCHA_SECRET_KEY=your-secret-key\nSMTP_PASS=your-app-password\n',
+                                            encoding='utf-8')
             (site / '.htaccess').write_text('RewriteRule "(^|/)\\." - [F,L]\n', encoding='utf-8')
             names = ' '.join(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
                               'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'gad_campaignid', 'landing_page',

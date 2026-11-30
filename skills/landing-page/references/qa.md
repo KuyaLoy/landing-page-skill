@@ -47,8 +47,9 @@ what, the evidence, blocker or major or minor).
   starter's files present as shipped (or each change listed).
 - Phase 2: the look check per section; no page-level `'use client'`; images, fonts, tokens and content as
   `references/nextjs.md` (or `references/php.md`) says; nothing left from the old form.
-- Phase 3: the form contract (rule 4), inline errors, honeypot, reCAPTCHA, the lead test's PASS lines, both emails
-  with the badge and the eleven rows, the thank-you event once.
+- Phase 3: the form contract (rule 4), inline errors, honeypot, reCAPTCHA, the lead test's PASS lines, the lead
+  email with the eleven rows (Node route: and the auto-reply, both with the badge; the boilerplate's handler: the
+  gap recorded), the thank-you event once.
 - Phase 4: metadata, JSON-LD, sitemap, robots, noindex pages, headers, no server value in client code, the build
   without warnings, `self_check.py` with no FAIL.
 
@@ -73,14 +74,16 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
 
 ## Live checks (phase 7)
 
-1. `python3 <skill>/scripts/live_check.py https://<domain>/ --endpoint /api/lead/` (a static export or type PHP:
-   `--endpoint /partials/form.php`) with `--json _landing/qa/live-check.json`. 0 failed. A task with no reCAPTCHA
-   (recorded as a decision) adds `--no-recaptcha`.
+1. `python3 <skill>/scripts/live_check.py https://<domain>/ --endpoint /api/lead/` (a static export:
+   `--endpoint /partials/form.php`; type PHP: `--endpoint /partials/form --thankyou /thankyou`) with
+   `--json _landing/qa/live-check.json`. 0 failed. reCAPTCHA is required on live: both endpoints refuse every lead
+   without the secret, and the check fails a page without the site key.
 2. **Test leads**, after the developer agrees, by convert-to-wordpress's `references/qa-report.md` > Test leads: one
    from the page opened with `?utm_source=qa&utm_medium=test&utm_campaign=launch&gclid=TEST&gad_campaignid=123`
    (the email's Lead Attribution table shows them: Lead Source "Google Ads", Campaign ID 123, Click ID TEST) and
-   one from a plain visit (Lead Source "Direct", "none" rows). Both emails arrive with the badge; the auto-reply
-   too; `generate_lead` shows once in the dataLayer (GTM preview or the browser console) and not on a refresh.
+   one from a plain visit (Lead Source "Direct", "none" rows). The lead email arrives; on the Node route the
+   auto-reply too, both with the badge (the boilerplate's handler: its recorded gap); `generate_lead` shows once in
+   the dataLayer (GTM preview or the browser console) and not on a refresh.
 3. **Speed:** PageSpeed Insights on the live address, mobile and desktop, by its `references/qa-report.md` > Speed;
    the scores and the LCP element in the report.
 4. **The report** (`_landing/report.md`) by its `references/qa-report.md` > The report: DONE first, what changed,

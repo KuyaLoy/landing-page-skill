@@ -39,21 +39,23 @@ deletes anything on the server. The boilerplate ships the same shape for type PH
      The deploy replaces the server's `.htaccess` with `php/.htaccess`: before the first deploy, copy any block the
      host wrote into the server's file (MultiPHP's "cPanel-generated handler" lines, for one) to the end of
      `php/.htaccess`, and commit it. The mail handler's `.env` goes in the web root, created on the server by the
-     developer (the dot-file rule keeps it unserved); its `storage/` folder must be writable by PHP (created on the
-     first lead; blocked by the same file).
+     developer with the keys `references/php.md` > The mail handler behind a static export lists (`ALLOWED_HOSTS`
+     and `RECAPTCHA_SECRET_KEY` included); the dot-file rule keeps it unserved. Its `storage/` folder must be
+     writable by PHP (created on the first lead; blocked by the same file).
    - Both: SSL active (AutoSSL); the domain's SPF, DKIM and DMARC let the site's sending address deliver (the
      client's DNS: say exactly what to add when it is theirs to change).
 
 ## Each deploy
 
-Actions > deploy > Run workflow, on `main`, after the go. Its log is the evidence: the commit it deployed, the
-package gate's OK line and the upload summary. Node mode restarts the app by uploading `tmp/restart.txt`; cPanel's
-Restart button does the same. Note the deployed commit in the task notes: it is the next rollback's target.
+Actions > deploy > Run workflow, on `main`, after the go. Its log is the evidence: the commit it deployed (the full
+hash), the package gate's OK line and the upload summary. Node mode restarts the app by uploading
+`tmp/restart.txt`; cPanel's Restart button does the same. Note the deployed commit's full hash in the task notes: it
+is the next rollback's target.
 
 ## Rollback
 
-Run the workflow again with its `ref` input set to the previous release's commit (from the task notes or the
-previous run's log): the same build comes back. The deploy never deletes, so files only the bad release added stay
+Run the workflow again with its `ref` input set to the previous release's full 40-character commit hash (from the
+task notes or the previous run's log; a short hash is not accepted by checkout) or a tag: the same build comes back. The deploy never deletes, so files only the bad release added stay
 on the server; they are unused (hashed build files) unless a route was added, which then is removed by hand. A
 first deploy has no previous release: the rollback is the site's previous files, backed up by the developer before
 the first upload (named in the plan).

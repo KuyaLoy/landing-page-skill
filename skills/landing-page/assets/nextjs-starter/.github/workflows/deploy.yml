@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: A commit, tag or branch to deploy instead of the one the run starts on (a rollback)
+        description: A full 40-character commit hash, a tag or a branch to deploy instead (a rollback)
         required: false
         default: ''
 
@@ -48,7 +48,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Build and check the package
         run: |
-          echo "Deploying $(git rev-parse --short HEAD)"
+          echo "Deploying commit $(git rev-parse HEAD)"
           case "$DEPLOY_MODE" in
             standalone|export) npm run "build:$DEPLOY_MODE" ;;
             *) echo "::error::Set the repository variable DEPLOY_MODE to standalone or export."; exit 1 ;;

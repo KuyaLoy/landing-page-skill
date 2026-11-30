@@ -48,14 +48,19 @@ class AddPhpMail(unittest.TestCase):
         self.assertEqual((self.app / 'php' / 'partials' / 'form.php').read_text(encoding='utf-8'),
                          '<?php // partials/form.php\n')
 
-    def test_keeps_the_sites_own_data_file(self):
+    def test_keeps_the_sites_own_files_unless_forced(self):
         self.run_script('--ref', 'v9.9.9')
-        data = self.app / 'php' / 'data' / 'global-content.php'
-        data.write_text('<?php // the site\n', encoding='utf-8')
+        site_files = [self.app / 'php' / 'data' / 'global-content.php', self.app / 'php' / 'config' / 'config.php']
+        for path in site_files:
+            path.write_text('<?php // the site\n', encoding='utf-8')
         code, out = self.run_script('--ref', 'v9.9.9')
         self.assertEqual(code, 0, out)
         self.assertIn('kept the site', out)
-        self.assertEqual(data.read_text(encoding='utf-8'), '<?php // the site\n')
+        for path in site_files:
+            self.assertEqual(path.read_text(encoding='utf-8'), '<?php // the site\n')
+        code, out = self.run_script('--ref', 'v9.9.9', '--force')
+        self.assertEqual(code, 0, out)
+        self.assertNotEqual(site_files[1].read_text(encoding='utf-8'), '<?php // the site\n')
 
     def test_refuses_a_boilerplate_without_the_handler_and_a_folder_without_an_app(self):
         (self.bp / 'config' / 'forms.php').unlink()

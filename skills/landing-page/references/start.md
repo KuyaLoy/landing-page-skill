@@ -13,8 +13,8 @@ numbered list), the default in brackets so "defaults" is a full answer.
    sending address)? [no Node or no SMTP: static export plus PHP mail; type PHP: the boilerplate's own deploy]
 4. **Address:** the domain and the live URL; a staging step first? [the task's domain; no staging]
 5. **Leads:** which inbox gets them (FORM_ADMIN_EMAIL, CC, BCC). The developer types them on the host. [the task's]
-6. **reCAPTCHA v3:** keys for the domain? [the developer creates them in Google's console; without the secret the
-   spam check is off, which the server logs and the live check fails]
+6. **reCAPTCHA v3:** keys for the domain? [required on live: the developer creates them in Google's console; without
+   the secret both endpoints refuse every live lead, and the live check fails a page without the site key]
 7. **Tracking:** a GTM container, GA4 or Meta Pixel ID? [GTM only, when the task gives one; nothing loads without]
 8. **Consent banner:** is there one, and does it set Google Consent Mode? [none: attribution consent "auto"]
 9. **Agency badge:** from the developer's profile `branding`, shown in the footer and both emails. [shown; hidden only

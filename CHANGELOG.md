@@ -29,19 +29,22 @@ figma-to-wordpress 0.6.0, and one form contract with the PHP landing boilerplate
   figma-to-wordpress's `check.mjs` reads), `form-check.mjs` (the lead form in a real browser on a local site: every
   campaign tag and click id in, all 28 hidden attribution fields filled and carried back, a test lead, the thank-you
   page, one `generate_lead`, none after a refresh), `add_php_mail.py` (the boilerplate's handler and its includes,
-  read at a tag with `git archive`, into a static export's `php/`), `self_check.py` (the local gate),
+  read at a tag with `git archive`, into a static export's `php/`, keeping the site's `config.php` and data file), `self_check.py` (the local gate; passes the boilerplate as shipped: `robots.php`, placeholder env lines),
   `live_check.py` (HTTP checks on live, including a reCAPTCHA site key and a robots.txt that blocks nothing).
 - The Next.js starter (`assets/nextjs-starter/`): Next 16, React 19, TypeScript, Tailwind 4, exact versions and a
   lock file; the lead API route (zod, honeypot, reCAPTCHA v3, a size-capped body, nodemailer over SMTP, a dry-run
   mode) with the boilerplate's field names, env names, JSON answers and codes, and limits (5 sent leads and 30 posts
-  per address per 10 minutes); the company attribution standard ported from convert-to-wordpress (same storage keys,
+  per address per 10 minutes); reCAPTCHA required on live (no secret: every lead refused, as the boilerplate);
+  `SITE_TIMEZONE` checked (a wrong zone falls back to UTC); every error in the contract's shape; the company
+  attribution standard ported from convert-to-wordpress (same storage keys,
   same eleven fields and order, the email table); the branded lead email and auto-reply with the agency badge; a
-  noindex `/thankyou/` with `generate_lead` (also to gtag and fbq when loaded directly); `/form-error/` for posts
+  noindex `/thankyou/` with `generate_lead` (also to gtag and fbq when loaded directly, waiting for them up to
+  10 seconds); `/form-error/` for posts
   without JavaScript, and the boilerplate's `?form_error` answer shown when the page loads; Metadata API,
   `sitemap.ts`, `robots.ts`, JSON-LD; GTM, GA4 and Meta Pixel from the environment; security headers with HSTS and
   a CSP in Report-Only; three build modes (`next start`, a cPanel Node app, a static export posting to the
   boilerplate's `partials/form.php`, with its `.htaccess`); a package gate that also checks `server.js` and every
-  lead form's target; an end-to-end lead test (29 checks); a GitHub to cPanel workflow (SFTP, pinned host key, a
+  lead form's target; an end-to-end lead test (31 checks, three server set-ups); a GitHub to cPanel workflow (SFTP, pinned host key, a
   `ref` input for rollbacks, nothing deleted on the server).
 - Tests for the skill's shape, the starter, `self_check.py`, `live_check.py` and `add_php_mail.py`; the `check`
   workflow also lints, type-checks, builds and lead-tests the starter in all three modes; the `release` workflow
