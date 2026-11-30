@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""self_check.py: the landing-page skill's local gate, run at every phase gate and before DONE.
+
+    python3 self_check.py <project> [--type nextjs|php] [--json <file>]
+
+Checks what a reader would otherwise check by hand: no secrets or .env files in git, .env.example with names only,
+no server secret in a NEXT_PUBLIC_ name or in the browser bundle, the lead form's field names and honeypot, the
+company attribution standard (the 30 hidden names, the 11 labels in order), a noindex thank-you page, robots and
+sitemap, JSON-LD, security headers, the private folder out of the web root, and `php -l` on PHP files. One line per
+check (PASS, FAIL or SKIP), then a summary line. Exit 1 when any check fails. Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+TOUCH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
+         'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'gad_campaignid']
+LABELS = ['Lead Source', 'Google Ads Campaign ID', 'Google Click ID', 'Landing Page', 'Referrer', 'Lead Source Date',
+          'Form Submitted From', 'First Touch Source', 'First Visit Date', 'First Touch Landing Page',
+          'First Touch Referrer']
+FORM_FIELDS = ['full_name', 'contact_number', 'email', 'honeypot', 'token']
+ENV_DEFAULTS = {'SMTP_PORT', 'SMTP_ENCRYPTION', 'RECAPTCHA_MIN_SCORE'}  # values allowed in .env.example
+SECRET_PATTERNS = [
+    ('private key', re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----')),
+    ('AWS key', re.compile(r'\bAKIA[0-9A-Z]{16}\b')),
+    ('Stripe live key', re.compile(r'\b[sr]k_live_[0-9A-Za-z]{10,}')),
+    ('GitHub token', re.compile(r'\bgh[pousr]_[0-9A-Za-z]{30,}')),
+    ('Slack token', re.compile(r'\bxox[abprs]-[0-9A-Za-z-]{10,}')),
+    ('a secret value in an env line', re.compile(
+        r'^[ \t]*(SMTP_PASS|RECAPTCHA_SECRET_KEY|[A-Z_]*(SECRET|PASSWORD|API_KEY|PRIVATE_KEY))[ \t]*=[ \t]*["\']?[^\s"\'#]+',
+        re.M)),
+]
+TEXT_SUFFIXES = {'.ts', '.tsx', '.js', '.mjs', '.cjs', '.jsx', '.json', '.php', '.html', '.css', '.md', '.txt',
+                 '.yml', '.yaml', '.env', '.example', '.htaccess', '.ini', '.xml', '.svg', ''}
+SKIP_PARTS = {'node_modules', '.next', 'out', 'vendor', '.git', '_landing', '.mail-dry-run'}
+
+
+class Report:
+    def __init__(self) -> None:
+        self.rows: list[dict] = []
+
+    def add(self, status: str, name: str, detail: str = '') -> None:
+        self.rows.append({'status': status, 'check': name, 'detail': detail})
+        print(f'{status} {name}' + (f': {detail}' if detail else ''))
+
+    def check(self, ok: bool, name: str, detail: str = '') -> None:
+        self.add('PASS' if ok else 'FAIL', name, '' if ok else detail)
+
+    def failed(self) -> int:
+        return sum(r['status'] == 'FAIL' for r in self.rows)
+
+
+def tracked_files(root: Path) -> list[Path]:
+    """Files git tracks (or would add: untracked, not ignored); every file outside the skipped folders if no git."""
+    try:
+        out = subprocess.run(['git', '-C', str(root), 'ls-files', '--cached', '--others', '--exclude-standard'],
+                             capture_output=True, text=True, check=True).stdout
+        files = [root / line for line in out.splitlines() if line]
+        if files:
+            return [f for f in files if f.is_file()]
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return [p for p in root.rglob('*') if p.is_file() and not SKIP_PARTS & set(p.relative_to(root).parts)]
+
+
+def read(path: Path) -> str:
+    try:
+        return path.read_text(encoding='utf-8', errors='replace')
+    except OSError:
+        return ''
+
+
+def is_text(path: Path) -> bool:
+    name = path.name.lower()
+    return path.suffix.lower() in TEXT_SUFFIXES or name.startswith('.env') and not name.endswith('.lock')
+
+
+def detect_type(root: Path) -> str:
+    pkg = root / 'package.json'
+    if pkg.is_file() and '"next"' in read(pkg):
+        return 'nextjs'
+    if (root / 'index.php').is_file():
+        return 'php'
+    return ''
+
+
+def check_git_and_env(root: Path, files: list[Path], r: Report) -> None:
+    rel = [f.relative_to(root).as_posix() for f in files]
+    envs = [p for p in rel if re.search(r'(^|/)\.env(\.(?!example$)[^/]*)?$', p)]
+    r.check(not envs, 'no .env file in git', ', '.join(envs[:5]))
+    ignore = read(root / '.gitignore')
+    r.check('.env' in ignore and '_landing' in ignore, '.gitignore covers .env and _landing/',
+            'add .env, .env.* (keep !.env.example) and _landing/ to .gitignore')
+    example = root / '.env.example'
+    if example.is_file():
+        valued = [m.group(1) for m in re.finditer(r'^[ \t]*([A-Z0-9_]+)[ \t]*=[ \t]*([^\s#]+)', read(example), re.M)
+                  if m.group(1) not in ENV_DEFAULTS]
+        r.check(not valued, '.env.example has names only', ', '.join(valued[:8]))
+    else:
+        r.add('SKIP', '.env.example has names only', 'no .env.example')
+    hits = []
+    for f in files:
+        if not is_text(f) or f.name == '.env.example' or f.stat().st_size > 2_000_000:
+            continue
+        text = read(f)
+        for label, pattern in SECRET_PATTERNS:
+            if pattern.search(text):
+                hits.append(f'{f.relative_to(root).as_posix()} ({label})')
+    r.check(not hits, 'no secret in tracked files', '; '.join(hits[:5]))
+    dry = [f.relative_to(root).as_posix() for f in files
+           if is_text(f) and f.name != '.env.example' and re.search(r'^[ \t]*MAIL_DRY_RUN[ \t]*=[ \t]*1', read(f), re.M)]
+    r.check(not dry, 'MAIL_DRY_RUN is not switched on in any tracked file', ', '.join(dry))
+
+
+def check_nextjs(root: Path, files: list[Path], r: Report) -> None:
+    src = [f for f in files if f.suffix in {'.ts', '.tsx', '.js', '.jsx', '.mjs'}
+           and not SKIP_PARTS & set(f.relative_to(root).parts)]
+    code = {f: read(f) for f in src}
+    every = '\n'.join(code.values()) + read(root / '.env.example')
+    bad_public = sorted(set(re.findall(r'NEXT_PUBLIC_[A-Z0-9_]*(?:SECRET|PASS|PRIVATE|SMTP)[A-Z0-9_]*', every)))
+    r.check(not bad_public, 'no server secret in a NEXT_PUBLIC_ name', ', '.join(bad_public))
+
+    bundles = [d for d in (root / '.next' / 'static', root / 'out' / '_next' / 'static') if d.is_dir()]
+    if bundles:
+        leaks = []
+        for d in bundles:
+            for js in d.rglob('*.js'):
+                text = read(js)
+                for word in ('SMTP_PASS', 'RECAPTCHA_SECRET_KEY', 'nodemailer'):
+                    if word in text:
+                        leaks.append(f'{js.name} ({word})')
+        r.check(not leaks, 'browser bundle holds no mail or secret code', '; '.join(leaks[:5]))
+    else:
+        r.add('SKIP', 'browser bundle holds no mail or secret code', 'not built yet')
+
+    forms = [f for f, t in code.items() if 'data-lead-form' in t]
+    r.check(bool(forms), 'a lead form (data-lead-form)', 'no form with data-lead-form in the source')
+    if forms:
+        text = '\n'.join(code[f] for f in forms)
+        missing = [n for n in FORM_FIELDS if f"'{n}'" not in text and f'"{n}"' not in text]
+        r.check(not missing, 'lead form field names (full_name, contact_number, email, honeypot, token)',
+                'missing ' + ', '.join(missing))
+    names = TOUCH + ['landing_page', 'referrer', 'last_seen', 'first_landing_page', 'first_referrer', 'first_seen']
+    missing = [n for n in names if n not in every]
+    r.check(not missing, 'attribution: the hidden field names', 'missing ' + ', '.join(missing))
+    in_order = [f for f, t in code.items() if all(f"'{label}'" in t for label in LABELS)
+                and [t.index(f"'{label}'") for label in LABELS] == sorted(t.index(f"'{label}'") for label in LABELS)]
+    r.check(bool(in_order), 'attribution: the eleven labels in order', 'no source file lists them in order')
+    thanks = [f for f in src if re.search(r'(^|/)app/thankyou/page\.(t|j)sx?$', f.relative_to(root).as_posix())]
+    r.check(bool(thanks) and all(re.search(r'index:\s*false', code[f]) for f in thanks),
+            'thank-you page is noindex (app/thankyou/page)', 'missing, or robots index not false')
+    built = root / 'out' / 'thankyou' / 'index.html'
+    if built.is_file():
+        r.check('noindex' in read(built), 'built thank-you page carries noindex', str(built))
+    app = {f.relative_to(root).as_posix() for f in src}
+    r.check(any(p.endswith('app/robots.ts') for p in app) and any(p.endswith('app/sitemap.ts') for p in app),
+            'robots.ts and sitemap.ts', 'add app/robots.ts and app/sitemap.ts')
+    r.check('application/ld+json' in every, 'JSON-LD on the page', 'no application/ld+json in the source')
+    config = read(next(iter(sorted(root.glob('next.config.*'))), root / 'missing'))
+    headers = all(h in config for h in ('Strict-Transport-Security', 'X-Content-Type-Options', 'Referrer-Policy'))
+    r.check(headers and 'poweredByHeader: false' in config, 'security headers in next.config',
+            'HSTS, nosniff, Referrer-Policy and poweredByHeader: false')
+    htaccess = root / 'php' / '.htaccess'
+    if htaccess.is_file():
+        r.check('(^|/)\\.' in read(htaccess), 'static export .htaccess blocks dot files', 'php/.htaccess')
+    r.check(not (root / 'public' / '_landing').exists(), 'the private folder is not in public/', 'public/_landing')
+
+
+def check_php(root: Path, files: list[Path], r: Report) -> None:
+    php_files = [f for f in files if f.suffix == '.php']
+    exe = shutil.which('php')
+    if not exe:
+        r.add('SKIP', 'php -l on every PHP file', 'php not on PATH')
+    else:
+        broken = []
+        for f in php_files:
+            res = subprocess.run([exe, '-l', str(f)], capture_output=True, text=True)
+            if res.returncode != 0:
+                broken.append(f.relative_to(root).as_posix())
+        r.check(not broken, f'php -l on every PHP file ({len(php_files)})', ', '.join(broken[:5]))
+    every = '\n'.join(read(f) for f in files if f.suffix in {'.php', '.js'} and 'vendor' not in f.parts)
+    missing = [n for n in TOUCH + ['landing_page', 'referrer', 'last_seen'] if n not in every]
+    r.check(not missing, 'attribution: the hidden field names', 'missing ' + ', '.join(missing))
+    r.check(all(label in every for label in LABELS), 'attribution: the eleven labels', 'labels missing')
+    thanks = [f for f in php_files if f.stem in {'thankyou', 'thank-you'}]
+    r.check(bool(thanks) and all('noindex' in read(f) for f in thanks), 'thank-you page is noindex',
+            'missing, or no noindex')
+    r.check((root / 'robots.txt').is_file(), 'robots.txt', 'add robots.txt with the Sitemap line')
+    r.check('ld+json' in every, 'JSON-LD on the page', 'no ld+json in the PHP or JS files')
+    htaccess = read(root / '.htaccess')
+    r.check('(^|/)\\.' in htaccess, '.htaccess blocks dot files with a rewrite rule', 'RewriteRule "(^|/)\\." - [F,L]')
+    r.check(not (root / '_landing').exists() or 'Require all denied' in read(root / '_landing' / '.htaccess'),
+            'the private folder is not served', '_landing/.htaccess with Require all denied')
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('project')
+    ap.add_argument('--type', choices=['nextjs', 'php'])
+    ap.add_argument('--json', help='write every row to this file')
+    a = ap.parse_args()
+    root = Path(a.project).resolve()
+    if not root.is_dir():
+        print(f'ERROR: {root} is not a folder')
+        return 2
+    kind = a.type or detect_type(root)
+    if not kind:
+        print('ERROR: not a Next.js app or a PHP landing page: pass --type')
+        return 2
+    r = Report()
+    files = tracked_files(root)
+    check_git_and_env(root, files, r)
+    (check_nextjs if kind == 'nextjs' else check_php)(root, files, r)
+    if a.json:
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps({'project': str(root), 'type': kind, 'rows': r.rows}, indent=2),
+                                encoding='utf-8')
+    counts = {s: sum(x['status'] == s for x in r.rows) for s in ('PASS', 'FAIL', 'SKIP')}
+    print(f"self-check ({kind}): {counts['PASS']} passed, {counts['FAIL']} failed, {counts['SKIP']} skipped")
+    return 1 if r.failed() else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

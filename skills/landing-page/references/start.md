@@ -1,0 +1,57 @@
+# Start: intake, inventory and the plan
+
+Read once at the start (SKILL.md > Start, steps 3 to 5). Nothing in the project changes before the developer's go.
+
+## Intake: one batch of questions, defaults first
+
+Ask only what the task and the developer's profile don't answer, in one message (the tool's question tool, else a
+numbered list), the default in brackets so "defaults" is a full answer.
+
+1. **Source:** the designer's repo or zip, a URL, or the Figma link and its frames. [the task's link]
+2. **Type:** Next.js or the PHP boilerplate. [by source: SKILL.md > The two types]
+3. **Hosting and mail:** cPanel with "Setup Node.js App"? An SMTP account for the site's domain (host, port, a
+   sending address)? [no Node or no SMTP: static export plus PHP mail; type PHP: the boilerplate's own deploy]
+4. **Address:** the domain and the live URL; a staging step first? [the task's domain; no staging]
+5. **Leads:** which inbox gets them (FORM_ADMIN_EMAIL, CC, BCC). The developer types them on the host. [the task's]
+6. **reCAPTCHA v3:** keys for the domain? [the developer creates them in Google's console; without them the form
+   runs locally only]
+7. **Tracking:** a GTM container, GA4 or Meta Pixel ID? [GTM only, when the task gives one; nothing loads without]
+8. **Consent banner:** is there one, and does it set Google Consent Mode? [none: attribution consent "auto"]
+9. **Agency badge:** from the developer's profile `branding`, shown in the footer and both emails. [shown; hidden only
+   with the client's recorded request]
+10. **Keep:** anything of the designer's build that must stay (an animation library, an embed, a chat widget).
+
+A blocker (no access to the source, no domain decision for the deploy) stops the plan; everything else gets its
+default and is logged as a decision.
+
+## Inventory: once, from the source, read-only
+
+In `_landing/plan.md`, short:
+- **Sections** in page order: slug (the `data-section` value), what it holds, its interactive parts.
+- **Forms:** fields, labels, where each posts today (often nowhere: `console.log`, a timed fake success, `mailto:`,
+  or EmailJS or Formspree with a key in the browser), extra fields beyond the contract (SKILL.md rule 4).
+- **Assets:** fonts and how they load; images (sizes, formats, which one is the LCP); videos.
+- **Code:** the framework and its version, the router, packages (heavy, unused, duplicated), page-level
+  `'use client'`, secrets in `NEXT_PUBLIC_` names or client code, inline styles and one-off values.
+- **Broken or missing:** the build (its result line), console errors, overflow at 375, links to `#`, buttons that do
+  nothing, metadata, alt text, labels, focus states, heading order, a thank-you page.
+
+A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first, then one node per call).
+
+## The plan: `_landing/plan.md`
+
+- What and where (the project folder, the repo), the type and the deploy mode.
+- Sections and their order; the form contract and any extra field (both ends and the email).
+- The checks: the task's own done-when lines, plus one per plan item, as pass or fail lines.
+- Decisions taken (defaults chosen) and blockers only.
+- **Recommended additions** in five areas, one line each (what the page lacks, what we recommend): form
+  attribution (built by default), SEO, site speed, testing, tracking. Built only on the developer's OK, except the
+  attribution standard.
+- Backup and rollback (a new repo: none needed; a live site: the previous release), and the risks.
+
+## The plan-ready report (in the chat)
+
+At most 8 lines: what, where, type and deploy mode, the checks, rollback, Recommended additions, blockers. Then the
+options as a numbered list (1 go as planned, then one or two real alternatives, last "change something") and the
+plan's path. Ask for the go and end the turn. An answer that is not a go (a question, a change) gets a re-plan, not
+a build.

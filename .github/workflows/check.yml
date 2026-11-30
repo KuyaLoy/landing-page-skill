@@ -1,0 +1,57 @@
+name: check
+
+# Every pull request to main: the plugin and marketplace manifests must validate, the scripts' tests must pass, the
+# Next.js starter must lint, type-check, build in all three modes and pass its lead test, and a change to the skill
+# must come with a new version (see .github/scripts/release-guard.sh). Merging to main then releases it (release.yml).
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate the plugin and the marketplace
+        run: npx -y @anthropic-ai/claude-code@2.1.323 plugin validate . --strict
+      - name: Script tests
+        run: |
+          python -m unittest discover -s tests -v
+          node --check skills/landing-page/scripts/baseline.mjs
+      - name: Release guard (a skill change needs a new version and its CHANGELOG section)
+        run: sh .github/scripts/release-guard.sh "${{ github.event.pull_request.base.sha }}"
+
+  starter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: skills/landing-page/assets/nextjs-starter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: skills/landing-page/assets/nextjs-starter/.nvmrc
+          cache: npm
+          cache-dependency-path: skills/landing-page/assets/nextjs-starter/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Build and the lead test (next start)
+        run: npm run build && npm run test:lead
+      - name: Standalone build and the lead test (cPanel Node app)
+        run: npm run build:standalone && node scripts/lead-test.mjs standalone
+      - name: Static export (a stub stands in for the PHP mail handler the skill copies in per project)
+        run: |
+          printf '<?php http_response_code(405);\n' > php/lead.php
+          npm run build:export
