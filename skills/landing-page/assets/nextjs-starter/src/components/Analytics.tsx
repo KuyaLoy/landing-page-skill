@@ -3,9 +3,10 @@ import Script from 'next/script';
 // Tracking from the environment, with the PHP landing boilerplate's names, each part only when its ID is set
 // (nothing loads while they are empty). Read on the server at build time: set them where the build runs. GTM is the
 // default: when GA4 or the Meta Pixel live inside the GTM container, leave their IDs empty here (else they count
-// twice). The thank-you page's generate_lead goes to the dataLayer (GTM), and to the GA4 property and the pixel
-// loaded here, by their own IDs (each snippet puts its ID in window.kitwpDirect). GA4 loaded here keeps its own data
-// layer, so GTM never sees its events: a tag GTM loads, even another ID on the same platform, gets no second Lead.
+// twice). One standard dataLayer, so Google Consent Mode works as Google documents it. The thank-you page's
+// generate_lead goes to the dataLayer once (GTM's trigger); with GTM on the page that is all for Google (set the GA4
+// conversion up in GTM), else it also goes to the GA4 property loaded here. The pixel loaded here gets
+// fbq('trackSingle', its ID, 'Lead'), which no tag in GTM sees. Each snippet notes itself in window.kitwpDirect.
 const safeId = (id: string | undefined) => (id && /^[A-Za-z0-9-]+$/.test(id) ? id : '');
 
 export function AnalyticsHead() {
@@ -16,15 +17,14 @@ export function AnalyticsHead() {
     <>
       {gtmId && (
         <Script id="gtm" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');window.kitwpDirect=window.kitwpDirect||{};window.kitwpDirect.gtm=true;`}
         </Script>
       )}
       {ga4Id && (
         <>
-          {/* Its own data layer (l=kitwpGtag): GTM reads window.dataLayer and must never see this tag's events. */}
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}&l=kitwpGtag`} strategy="afterInteractive" />
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} strategy="afterInteractive" />
           <Script id="ga4" strategy="afterInteractive">
-            {`window.kitwpGtag=window.kitwpGtag||[];function gtag(){kitwpGtag.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${ga4Id}');window.kitwpDirect=window.kitwpDirect||{};window.kitwpDirect.gtag='${ga4Id}';`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${ga4Id}');window.kitwpDirect=window.kitwpDirect||{};window.kitwpDirect.gtag='${ga4Id}';`}
           </Script>
         </>
       )}

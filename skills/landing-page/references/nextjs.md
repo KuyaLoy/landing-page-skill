@@ -69,6 +69,9 @@ note the section's expected diff. Anything the task did not ask for and that is 
 - Mail: SMTP from the environment (`.env.example` names, the PHP boilerplate's own names; so are the limits
   `FORM_RATE_LIMIT`, `FORM_RATE_ATTEMPTS`, `FORM_RATE_WINDOW` and `SITE_TIMEZONE`). Locally without `SMTP_HOST` the
   emails go to `.mail-dry-run/` (open the `.eml` in a mail client to see the branded template).
+- Conversions: the thank-you page pushes one `generate_lead` to the dataLayer. With `GTM_ID` set, set the GA4 and
+  Meta conversions up in GTM on that event (leave `GA4_ID` empty); `GA4_ID` is for a page without GTM, and a Meta
+  pixel kept outside GTM (`META_PIXEL_ID`) gets its own `Lead` by ID.
 - Build-time values: `NEXT_PUBLIC_SITE_URL`, `RECAPTCHA_SITE_KEY`, `GTM_ID`, `GA4_ID` and `META_PIXEL_ID` are read
   when the page is built (server components), so they are set where the build runs; the server's own values
   (SMTP, `FORM_*_EMAIL`, `RECAPTCHA_SECRET_KEY`) at run time on the host.

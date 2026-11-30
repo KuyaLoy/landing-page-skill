@@ -21,7 +21,8 @@ declare global {
     kitwpAttribution?: () => Record<string, string>;
     gtag?: (...args: unknown[]) => void;
     fbq?: (...args: unknown[]) => void;
-    kitwpDirect?: { gtag?: string; fbq?: string };
+    kitwpDirect?: { gtag?: string; fbq?: string; gtm?: boolean };
+    google_tag_manager?: unknown;
   }
 }
 
@@ -233,15 +234,16 @@ export function pushLeadEvent(): void {
   const event = { form_name: lead.form, lead_source: lead.source, lead_medium: lead.medium };
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ event: 'generate_lead', ...event });
-  // The GA4 property and the Meta Pixel this page loads itself (Analytics.tsx puts their IDs in window.kitwpDirect)
-  // don't read a dataLayer event, so tell them too, by ID only: tags inside GTM, even another ID on the same
-  // platform, are left to GTM (no second Lead). Their scripts load after this page's own code, so wait for them (up
-  // to 10 seconds).
+  // The GA4 property and the Meta Pixel this page loads itself (Analytics.tsx notes them in window.kitwpDirect) don't
+  // read a dataLayer event, so tell them too, by ID only. With GTM on the page, gtag is left out: a gtag event lands
+  // in the same dataLayer and would fire GTM's trigger a second time (the PHP boilerplate does the same). The pixel's
+  // trackSingle never reaches GTM. Their scripts load after this page's own code, so wait for them (up to 10 s).
   let gtagDone = false;
   let fbqDone = false;
   const started = Date.now();
   const tell = () => {
     const direct = window.kitwpDirect || {};
+    if (!gtagDone && (direct.gtm || window.google_tag_manager)) gtagDone = true;
     if (!gtagDone && direct.gtag && typeof window.gtag === 'function') {
       window.gtag('event', 'generate_lead', { ...event, send_to: direct.gtag });
       gtagDone = true;
