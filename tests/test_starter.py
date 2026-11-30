@@ -81,7 +81,9 @@ class Starter(unittest.TestCase):
         self.assertIn("window.kitwpDirect.fbq='${pixelId}'", analytics)
         attribution = read('src/lib/attribution.ts')
         self.assertIn("direct.gtag && typeof window.gtag === 'function'", attribution)
-        self.assertIn('direct.gtm || window.google_tag_manager', attribution)
+        # gtag.js creates window.google_tag_manager too: only a "GTM-" container key (or GTM's own flag) means GTM.
+        self.assertIn("key.startsWith('GTM-')", attribution)
+        self.assertIn('!!direct.gtm ||', attribution)
         self.assertIn('send_to: direct.gtag', attribution)
         self.assertIn("window.fbq('trackSingle', direct.fbq, 'Lead')", attribution)
 

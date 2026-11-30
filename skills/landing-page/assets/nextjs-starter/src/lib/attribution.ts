@@ -22,7 +22,7 @@ declare global {
     gtag?: (...args: unknown[]) => void;
     fbq?: (...args: unknown[]) => void;
     kitwpDirect?: { gtag?: string; fbq?: string; gtm?: boolean };
-    google_tag_manager?: unknown;
+    google_tag_manager?: Record<string, unknown>;
   }
 }
 
@@ -241,9 +241,13 @@ export function pushLeadEvent(): void {
   let gtagDone = false;
   let fbqDone = false;
   const started = Date.now();
+  // GTM is on the page: this page's GTM snippet ran, or a container ("GTM-...") registered itself. gtag.js creates
+  // window.google_tag_manager too, with its "G-..." keys, so that object alone does not mean GTM.
+  const gtmOnPage = (direct: { gtm?: boolean }) =>
+    !!direct.gtm || Object.keys(window.google_tag_manager || {}).some((key) => key.startsWith('GTM-'));
   const tell = () => {
     const direct = window.kitwpDirect || {};
-    if (!gtagDone && (direct.gtm || window.google_tag_manager)) gtagDone = true;
+    if (!gtagDone && gtmOnPage(direct)) gtagDone = true;
     if (!gtagDone && direct.gtag && typeof window.gtag === 'function') {
       window.gtag('event', 'generate_lead', { ...event, send_to: direct.gtag });
       gtagDone = true;
