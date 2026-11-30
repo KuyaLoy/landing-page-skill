@@ -5,6 +5,38 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
+The deploy the way the team does it: Next.js to Vercel; without Vercel, and for type PHP, GitHub to cPanel over
+FTPS with the `.env` uploaded by hand.
+
+### Changed
+
+- The Next.js default deploy is Vercel: the GitHub repo imported into a Vercel project, the env values in its
+  settings (Production; Preview only when asked), no GitHub deploy workflow (the starter's is deleted there), the
+  domain and DNS step, the lead route checked on the Node runtime, Instant Rollback. `references/deploy.md`
+  rewritten around the four modes.
+- Next.js without Vercel goes to the client's cPanel as a static export plus PHP mail by default (Node on cPanel
+  only when the host has it and it is picked); type PHP keeps the boilerplate's workflow. Every cPanel deploy goes
+  over FTPS (FTP over TLS, a cPanel FTP account for the site's folder); SFTP with a pinned host key stays an
+  option; plain FTP stays refused (no TLS: stop and ask the lead).
+- The `.env` of the PHP mail handler and of type PHP is uploaded by hand once; the deploy never uploads or removes
+  it, and the skill gives its names and checks it on live.
+- The starter's `deploy.yml`: `DEPLOY_PROTOCOL` `ftps` (default) or `sftp`, `DEPLOY_MODE` `export` (default) or
+  `standalone`, and the PHP landing boilerplate's names (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PASSWORD`,
+  `DEPLOY_PATH`, `DEPLOY_PORT`, `DEPLOY_SSH_KEY`, `DEPLOY_HOST_KEY`) instead of `SFTP_*` and `REMOTE_PATH`; still
+  run by hand, never deleting on the server, never uploading a `.env`.
+- Intake asks once: Next.js on Vercel (default) or not; for a cPanel deploy, whether the FTP account and folder
+  exist. The plan names where the env values live. SKILL.md (not larger), `start.md`, `nextjs.md`, `php.md`, the
+  README and the starter's README follow.
+- `live_check.py`: `/.env` must answer 401, 403, 404 or 410 after any redirect (a redirect to the file fails).
+
+### Added
+
+- `tests/test_deploy.py`: the Next.js default is Vercel with no workflow, the lead route on Node, FTPS the default
+  with plain FTP refused, the boilerplate's names, and no `.env` in the upload; a live-check test for `/.env` behind
+  a redirect.
+
 ## [0.1.0] - 2026-11-30
 
 The first release: a designer's landing page (vibe-coded Next.js, plain HTML or a Figma design) to a production page

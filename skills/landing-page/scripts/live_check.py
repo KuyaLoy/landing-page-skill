@@ -6,7 +6,7 @@
 The page answers 200 over HTTPS, HTTP redirects to it in one hop, the head has a title, description, canonical and
 JSON-LD and is indexable, and a reCAPTCHA site key is on it (required: without it no lead can send); the security
 headers are set and X-Powered-By is hidden; private paths (.env, .git, the private folder, package and config
-files) are not served; robots.txt blocks no crawler from the whole site and names this site's sitemap, which lists
+files) are not served, and /.env answers 401, 403, 404 or 410 even after a redirect; robots.txt blocks no crawler from the whole site and names this site's sitemap, which lists
 the page; the thank-you page is noindex; the form endpoint refuses a GET. It never posts a lead: test leads are
 sent by hand (references/qa.md > Live checks). One line per check, a summary line, exit 1 when any check fails.
 Standard library only.
@@ -140,6 +140,9 @@ def main() -> int:
     for path in PRIVATE:
         s, _, _, _ = fetch(urljoin(base, path.lstrip('/')), a.timeout, follow=False)
         r.check(s in (301, 302, 303, 307, 308, 401, 403, 404, 405, 410), f'not served: {path}', f'HTTP {s}')
+    # The .env holds the live secrets (uploaded by hand on cPanel): after any redirect it must be refused outright.
+    s, _, _, final = fetch(urljoin(base, '.env'), a.timeout)
+    r.check(s in (401, 403, 404, 410), '/.env answers 403 or 404 (after redirects)', f'HTTP {s} at {final}')
 
     host = urlparse(base).netloc
     s, _, robots, _ = fetch(urljoin(base, 'robots.txt'), a.timeout)

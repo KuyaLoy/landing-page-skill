@@ -27,8 +27,8 @@ app (copy it without `node_modules/`, `.next/` or `out/`) and the sections are b
      `output` (the `BUILD_MODE` switch: standalone and export builds need it), `pageExtensions`, `trailingSlash`,
      `poweredByHeader`, `images`, `headers`), `.env.example`, `.nvmrc`,
      `.gitignore` lines, `scripts/build.mjs`, `scripts/lead-test.mjs`, `php/` (static export only),
-     `.github/workflows/deploy.yml`, the `package.json` scripts and the packages it pins (`nodemailer`, `zod`,
-     `server-only`, plus the dev ones the app lacks).
+     `.github/workflows/deploy.yml` (cPanel modes only: not on Vercel), the `package.json` scripts and the
+     packages it pins (`nodemailer`, `zod`, `server-only`, plus the dev ones the app lacks).
    - An app without the `src/` folder or the `@/` alias: the same files at its own paths, imports adjusted.
    - The root layout gets `<Attribution />` and the analytics parts; the app's own fonts and metadata stay until
      phase 4.
@@ -98,7 +98,8 @@ note the section's expected diff. Anything the task did not ask for and that is 
 
 ## Deploy builds
 
-`npm run build:standalone` (Node on cPanel; it stops when `.next/standalone/server.js` is missing) or
-`npm run build:export` (static export plus PHP mail); each ends with the package gate. The export needs the PHP
+Vercel (the default) builds with `npm run build` itself; the env values live in its settings. Without Vercel:
+`npm run build:export` (static export plus PHP mail, the cPanel default) or `npm run build:standalone` (Node on
+cPanel; it stops when `.next/standalone/server.js` is missing); each ends with the package gate. The export needs the PHP
 mail handler in `php/` first (`scripts/add_php_mail.py`, `references/php.md` > The mail handler behind a static
 export). Steps and secrets: `references/deploy.md`.

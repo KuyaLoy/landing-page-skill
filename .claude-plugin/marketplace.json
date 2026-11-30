@@ -1,12 +1,12 @@
 {
   "name": "landing-page",
   "owner": { "name": "KuyaLoy", "url": "https://github.com/KuyaLoy" },
-  "description": "The landing-page plugin: a designer's landing page to a production page with working lead email, attribution, SEO and a cPanel deploy.",
+  "description": "The landing-page plugin: a designer's landing page to a production page with working lead email, attribution, SEO and a Vercel or cPanel deploy.",
   "plugins": [
     {
       "name": "landing-page",
       "source": "./",
-      "description": "Designer landing page (Next.js, HTML, Figma) to a production page: lead email, attribution, SEO, speed, security, GitHub to cPanel.",
+      "description": "Designer landing page (Next.js, HTML, Figma) to a production page: lead email, attribution, SEO, speed, security, Vercel or GitHub to cPanel.",
       "category": "development"
     }
   ]

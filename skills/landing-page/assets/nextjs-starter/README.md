@@ -2,7 +2,7 @@
 
 The landing-page skill's Next.js starter: App Router, TypeScript, Tailwind 4, a working lead form (nodemailer over
 SMTP, or the PHP landing boilerplate's mail handler in a static export), the company's lead attribution, SEO files,
-security headers and a GitHub -> cPanel deploy. Placeholders only: the build fills `src/content/` from the task.
+security headers, and a deploy to Vercel or GitHub -> cPanel. Placeholders only: the build fills `src/content/` from the task.
 
 ## Use
 
@@ -20,7 +20,7 @@ npm run dev                    # without SMTP_HOST, emails go to .mail-dry-run/ 
 | Script | Does |
 |---|---|
 | `npm run dev` | Local work |
-| `npm run build` / `npm start` | A normal build (local, Vercel) |
+| `npm run build` / `npm start` | A normal build (local; Vercel runs it itself) |
 | `npm run build:standalone` | cPanel Node app: `.next/standalone/` plus the package gate |
 | `npm run build:export` | Static files for any host, with `php/` (the PHP mail handler, `.htaccess`) in `out/`; stops without `php/partials/form.php` |
 | `npm run lint`, `npm run typecheck` | ESLint and TypeScript, clean at every gate |
@@ -50,10 +50,16 @@ repo. `MAIL_DRY_RUN=1` is for tests only.
 
 ## Deploy
 
-`.github/workflows/deploy.yml`: build on the runner, the package gate, then SFTP with a pinned host key (its `ref`
-input redeploys an earlier commit: the rollback). Repository variable `DEPLOY_MODE` = `standalone` (cPanel "Setup
-Node.js App", startup file `app/server.js`) or `export` (any host with PHP). Steps, secrets and the first-deploy
-checks: the skill's `references/deploy.md`.
+**Vercel (the default):** the GitHub repo imported into a Vercel project, which builds every push with
+`npm run build`; the env values go in its project settings. No workflow: delete `.github/workflows/deploy.yml`.
+
+**cPanel (no Vercel):** `.github/workflows/deploy.yml`, run by hand: build on the runner, the package gate, then
+an upload over FTPS (FTP over TLS, the default) or SFTP with a pinned host key; plain FTP is refused, nothing is
+deleted on the server and a `.env` is never uploaded (its `ref` input redeploys an earlier commit: the rollback).
+Repository variable `DEPLOY_MODE` = `export` (the default: static files plus the PHP mail handler, whose `.env` the
+developer uploads by hand) or `standalone` (cPanel "Setup Node.js App", startup file `app/server.js`). The same
+`DEPLOY_*` names as the PHP landing boilerplate. Steps, secrets and the first-deploy checks: the skill's
+`references/deploy.md`.
 
 ## Without Tailwind
 

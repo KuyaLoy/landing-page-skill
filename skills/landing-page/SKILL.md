@@ -1,6 +1,6 @@
 ---
 name: landing-page
-description: Turns a designer's landing page into a production page with the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HTML or a Figma design. There are two types, Next.js (the designer's app cleaned up, a lead form that sends with nodemailer over SMTP) or the PHP landing boilerplate (sections moved into its partials, its mail handler). Every page gets a lead form that really sends, the company's lead attribution and tracking, a noindex thank-you page with the conversion event, SEO, speed and security best practice, QA until 0, and a GitHub to cPanel deploy with live checks. Use for requests like "make this landing page work", "finish this Next.js landing page", "the designer's landing page needs a working form", "landing page from the PHP boilerplate", "vibe-coded landing page to production" or "deploy this landing page to cPanel". Not for multi-page sites (figma-to-wordpress or convert-to-wordpress).
+description: Turns a designer's landing page into a production page with the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HTML or a Figma design. There are two types, Next.js (the designer's app cleaned up, a lead form that sends with nodemailer over SMTP) or the PHP landing boilerplate (sections moved into its partials, its mail handler). Every page gets a lead form that really sends, the company's lead attribution and tracking, a noindex thank-you page with the conversion event, SEO, speed and security best practice, QA until 0, and a deploy to Vercel or cPanel with live checks. Use for requests like "make this landing page work", "finish this Next.js landing page", "the designer's landing page needs a working form", "landing page from the PHP boilerplate", "vibe-coded landing page to production" or "deploy this landing page to cPanel". Not for multi-page sites (figma-to-wordpress or convert-to-wordpress).
 license: MIT
 ---
 
@@ -8,7 +8,7 @@ license: MIT
 
 A designer hands over a landing page: a vibe-coded Next.js app most of the time, sometimes plain HTML or a Figma
 design. It leaves this skill as a production page with the same look: a lead form that really sends, the company's
-lead attribution and tracking, SEO, speed and security done right, deployed from GitHub to cPanel and checked live.
+lead attribution and tracking, SEO, speed and security done right, deployed to Vercel or cPanel and checked live.
 
 **The yardstick:** the designer's look, kept to the pixel; the engineering a senior developer would sign off.
 
@@ -21,7 +21,7 @@ Paths are relative to this file's folder. Read a reference only when its step co
 | `references/start.md` | Intake questions, the type and deploy choice, the inventory, the plan and its report | Start, once |
 | `references/nextjs.md` | Type Next.js: setup, the starter's pieces, clean-up rules that keep the look, the form | Type Next.js |
 | `references/php.md` | Type PHP: the boilerplate, sections into partials, its form and mail | Type PHP |
-| `references/deploy.md` | GitHub to cPanel: Node app, static export with PHP mail, the boilerplate; secrets; rollback | Phase 6 |
+| `references/deploy.md` | Vercel, or cPanel over FTPS (export, Node, PHP); the `.env`; rollback | Phase 6 |
 | `references/qa.md` | The look check, code gates, the fresh reader, the fix loop, phase proof, live checks | Every phase end |
 | `references/other-tools.md` | This skill's steps in Codex, Antigravity and other tools | Not in Claude Code |
 | `scripts/baseline.mjs` | Renders the designer's original sections at 1440 and 375 before any change | Phase 1 |
@@ -108,7 +108,7 @@ and every report get the command, its result line, the failures and the log path
    server answers, git status of the files it names) and continue from its next step.
 2. **The task**, read in full and saved verbatim to `_landing/brief.md` (rule 2).
 3. **Intake, once** (`references/start.md`): one batch of questions, defaults first, only what the task doesn't
-   answer: the source, the type, hosting and SMTP (the deploy mode), the domain, tracking IDs, reCAPTCHA keys, a
+   answer: the source, the type, hosting (Vercel or cPanel) and SMTP, the domain, tracking IDs, reCAPTCHA keys, a
    consent banner, the agency badge.
 4. **Inventory and plan** in `_landing/plan.md`: the sections, the form, fonts, images, scripts, what is broken or
    missing in the source; the type and deploy mode; the checks; the Recommended additions (form attribution, SEO,
@@ -124,9 +124,10 @@ and every report get the command, its result line, the failures and the log path
 | Plain HTML | PHP (`references/php.md`) | The boilerplate's partials take the HTML as it is |
 | A Figma design | PHP; Next.js when the task asks | figma-to-wordpress's figma.md for the values, then the type's build |
 
-The deploy mode, asked at intake (`references/deploy.md`): **Node on cPanel** (Next.js; needs "Setup Node.js App"
-and SMTP), **static export plus PHP mail** (Next.js on a host without Node or without SMTP: the form posts to the
-boilerplate's mail handler), **the boilerplate's own deploy** (type PHP), **Vercel** only when the task names it.
+The deploy mode, asked at intake (`references/deploy.md`): Next.js goes to **Vercel** (env values in its
+settings, no workflow); without Vercel, to cPanel as a **static export plus PHP mail** (**Node on cPanel** only
+when picked). Type PHP: **the boilerplate's workflow**. cPanel: FTPS, never plain FTP; the `.env` uploaded by
+hand.
 
 ## The phases
 
@@ -139,7 +140,7 @@ boilerplate's mail handler), **the boilerplate's own deploy** (type PHP), **Verc
 | Fix | One full QA run, then every finding fixed | Same |
 | QA until 0 | Each fix pass re-checked until a fresh reader finds 0 | Same |
 | Gate: go-live | The developer's go | Same |
-| 6 Deploy | GitHub to cPanel (`references/deploy.md`) | Same, with the boilerplate's workflow |
+| 6 Deploy | Vercel, or cPanel over FTPS (`references/deploy.md`) | cPanel over FTPS, the boilerplate's workflow |
 | 7 Live | `scripts/live_check.py`, test leads, PageSpeed, the report | Same |
 
 Only a **blocker** is fixed during a phase (the page breaks, or the next phase can't start); everything else waits

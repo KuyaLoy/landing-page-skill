@@ -16,7 +16,7 @@ HEADERS = {
 }
 
 
-def make_handler(leaky):
+def make_handler(leaky, env_redirect=None):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -54,14 +54,19 @@ def make_handler(leaky):
                 return self.send(405)
             if self.path == '/.env' and leaky:
                 return self.send(200, 'SMTP_HOST=x', ctype='text/plain')
+            # A trailing-slash redirect (Next.js on Vercel answers /.env with a 308 to /.env/).
+            if self.path == '/.env' and env_redirect:
+                return self.send(308, headers={'Location': '/.env/'})
+            if self.path == '/.env/' and env_redirect == 'leak':
+                return self.send(200, 'SMTP_HOST=x', ctype='text/plain')
             return self.send(404)
 
     return Handler
 
 
 class LiveCheck(unittest.TestCase):
-    def serve(self, leaky):
-        server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(leaky))
+    def serve(self, leaky, env_redirect=None):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(leaky, env_redirect))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -79,9 +84,19 @@ class LiveCheck(unittest.TestCase):
     def test_leaky_page_fails(self):
         code, out = self.run_check(self.serve(leaky=True))
         self.assertEqual(code, 1)
-        for name in ('not served: /.env', 'header strict-transport-security', 'no X-Powered-By header',
+        for name in ('not served: /.env', 'header strict-transport-security', 'no X-Powered-By header', '/.env answers 403 or 404',
                      'robots.txt does not block the site', 'reCAPTCHA site key on the page'):
             self.assertIn(f'FAIL {name}', out)
+
+    def test_env_is_followed_through_a_redirect(self):
+        # A redirect to a 404 (Vercel) passes; a redirect to the file itself fails, though the first answer is a 308.
+        code, out = self.run_check(self.serve(leaky=False, env_redirect='404'))
+        self.assertEqual(code, 0, out)
+        self.assertIn('PASS /.env answers 403 or 404 (after redirects)', out)
+        code, out = self.run_check(self.serve(leaky=False, env_redirect='leak'))
+        self.assertEqual(code, 1)
+        self.assertIn('PASS not served: /.env', out)
+        self.assertIn('FAIL /.env answers 403 or 404 (after redirects)', out)
 
     def test_an_address_without_a_scheme_does_not_crash(self):
         res = subprocess.run([sys.executable, str(SCRIPT), '127.0.0.1:9/', '--timeout', '2'],

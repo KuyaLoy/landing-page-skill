@@ -92,10 +92,12 @@ class Starter(unittest.TestCase):
         for name in ('full_name', 'contact_number', 'email', 'notes', 'honeypot', 'token'):
             self.assertRegex(form, rf"""name(=|: )["']{name}["']""")
 
-    def test_deploy_pins_the_host_key(self):
+    def test_deploy_verifies_the_server(self):
+        # FTPS checks the certificate; SFTP refuses to run without the pinned host key.
         workflow = read('.github/workflows/deploy.yml')
+        self.assertIn('set ssl:verify-certificate true', workflow)
         self.assertIn('StrictHostKeyChecking=yes', workflow)
-        self.assertIn('SFTP_HOST_KEY is empty', workflow)
+        self.assertIn('DEPLOY_HOST_KEY is required for sftp', workflow)
         self.assertNotIn('--delete', workflow)
         self.assertIn('ref: ${{ inputs.ref || github.ref }}', workflow)
         self.assertIn('apt-get update', workflow)

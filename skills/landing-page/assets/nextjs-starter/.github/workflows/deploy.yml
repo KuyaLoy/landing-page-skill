@@ -1,15 +1,20 @@
 name: deploy
 
-# GitHub -> cPanel over SFTP with a pinned host key (the landing-page skill, references/deploy.md). Run it from
-# Actions > deploy > Run workflow: on a branch or tag, or with `ref` set to an earlier release's commit for a
-# rollback. It builds on the runner, checks the package, then uploads; nothing is deleted on the server.
+# GitHub -> cPanel, for a site NOT on Vercel (on Vercel this file is not used: delete it; the landing-page skill,
+# references/deploy.md). Run it from Actions > deploy > Run workflow: on a branch or tag, or with `ref` set to an
+# earlier release's commit for a rollback. It builds on the runner, checks the package, then uploads over FTPS (FTP
+# over TLS, the default) or SFTP with a pinned host key; plain FTP is refused (it sends the password in clear).
+# Nothing is deleted on the server, and a .env is never uploaded: the developer puts it on the server by hand.
 #
-# Repository variables (read when the page is built): DEPLOY_MODE (standalone | export), NEXT_PUBLIC_SITE_URL,
-# RECAPTCHA_SITE_KEY, GTM_ID, GA4_ID, META_PIXEL_ID. Environment "production" secrets: SFTP_HOST, SFTP_PORT
-# (optional, 22), SFTP_USER, SFTP_KEY (a deploy key's private part), SFTP_HOST_KEY (the server's host key lines from
-# ssh-keyscan, checked against the host's own fingerprint) and REMOTE_PATH (absolute: the Node app's folder for
-# standalone, the web root for export). Server settings (SMTP, FORM_*_EMAIL, RECAPTCHA_SECRET_KEY) never come from
-# here: the developer sets them on the host.
+# Repository variables: DEPLOY_MODE (export, the default: static files with the PHP mail handler | standalone: a
+# cPanel Node app), DEPLOY_PROTOCOL (ftps, the default | sftp), DEPLOY_PORT (21 ftps, 22 sftp), DEPLOY_PATH (the
+# folder as the account sees it, no trailing /: `.` when an FTP account's own folder is the site's web root; for
+# standalone the Node app's folder), and the values read when the page is built: NEXT_PUBLIC_SITE_URL,
+# RECAPTCHA_SITE_KEY, GTM_ID, GA4_ID, META_PIXEL_ID. Environment "production" secrets: DEPLOY_HOST, DEPLOY_USER,
+# DEPLOY_PASSWORD (ftps: the FTP account's password); sftp: DEPLOY_SSH_KEY (a deploy key's private part, or
+# DEPLOY_PASSWORD) and DEPLOY_HOST_KEY (the server's host key lines from ssh-keyscan, checked against the host's own
+# fingerprint). Server settings (SMTP, FORM_*_EMAIL, RECAPTCHA_SECRET_KEY) never come from here: they live in the
+# .env on the server (export) or the Node app's settings (standalone). The same names as the PHP landing boilerplate.
 
 on:
   workflow_dispatch:
@@ -31,13 +36,37 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     env:
-      DEPLOY_MODE: ${{ vars.DEPLOY_MODE }}
+      DEPLOY_MODE: ${{ vars.DEPLOY_MODE || 'export' }}
+      DEPLOY_PROTOCOL: ${{ vars.DEPLOY_PROTOCOL || 'ftps' }}
+      DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
       NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
       RECAPTCHA_SITE_KEY: ${{ vars.RECAPTCHA_SITE_KEY }}
       GTM_ID: ${{ vars.GTM_ID }}
       GA4_ID: ${{ vars.GA4_ID }}
       META_PIXEL_ID: ${{ vars.META_PIXEL_ID }}
     steps:
+      - name: Check settings
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+        run: |
+          set -eu
+          case "$DEPLOY_MODE" in
+            standalone|export) ;;
+            *) echo "::error::DEPLOY_MODE must be export or standalone."; exit 1 ;;
+          esac
+          [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_USER" ] || { echo "::error::Set DEPLOY_HOST and DEPLOY_USER."; exit 1; }
+          case "$DEPLOY_PATH" in /|""|*..*) echo "::error::DEPLOY_PATH looks wrong: '$DEPLOY_PATH'"; exit 1 ;; esac
+          case "$DEPLOY_PROTOCOL" in
+            ftps) [ -n "$DEPLOY_PASSWORD" ] || { echo "::error::DEPLOY_PASSWORD is required for ftps"; exit 1; } ;;
+            sftp) [ -n "$DEPLOY_HOST_KEY" ] || { echo "::error::DEPLOY_HOST_KEY is required for sftp"; exit 1; }
+                  [ -n "$DEPLOY_SSH_KEY$DEPLOY_PASSWORD" ] || { echo "::error::Set DEPLOY_SSH_KEY or DEPLOY_PASSWORD"; exit 1; } ;;
+            *)    echo "::error::DEPLOY_PROTOCOL must be ftps or sftp (plain FTP sends the password in clear)"; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || github.ref }}
@@ -49,47 +78,58 @@ jobs:
       - name: Build and check the package
         run: |
           echo "Deploying commit $(git rev-parse HEAD)"
-          case "$DEPLOY_MODE" in
-            standalone|export) npm run "build:$DEPLOY_MODE" ;;
-            *) echo "::error::Set the repository variable DEPLOY_MODE to standalone or export."; exit 1 ;;
-          esac
-      - name: Pin the server's host key
+          npm run "build:$DEPLOY_MODE"
+      - name: Upload
         env:
-          SFTP_HOST_KEY: ${{ secrets.SFTP_HOST_KEY }}
-          SFTP_KEY: ${{ secrets.SFTP_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+          LFTP_PASSWORD: ${{ secrets.DEPLOY_PASSWORD }}
         run: |
-          if [ -z "$SFTP_HOST_KEY" ]; then
-            echo "::error::SFTP_HOST_KEY is empty: pin the server's host key (references/deploy.md)."
-            exit 1
-          fi
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SFTP_HOST_KEY" > ~/.ssh/known_hosts
-          printf '%s\n' "$SFTP_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/known_hosts ~/.ssh/deploy_key
-      - name: Upload over SFTP
-        env:
-          SFTP_HOST: ${{ secrets.SFTP_HOST }}
-          SFTP_PORT: ${{ secrets.SFTP_PORT }}
-          SFTP_USER: ${{ secrets.SFTP_USER }}
-          REMOTE_PATH: ${{ secrets.REMOTE_PATH }}
-        run: |
+          set -euo pipefail
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp > /dev/null
-          port="${SFTP_PORT:-22}"
+          OPEN="$RUNNER_TEMP/lftp-open"
+          { echo "set cmd:fail-exit true"; echo "set net:max-retries 2"; echo "set net:timeout 30"; } > "$OPEN"
+          if [ "$DEPLOY_PROTOCOL" = sftp ]; then
+            install -m 700 -d ~/.ssh
+            printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
+            chmod 600 ~/.ssh/known_hosts
+            SSH="ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+            if [ -n "$DEPLOY_SSH_KEY" ]; then
+              printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+              chmod 600 ~/.ssh/deploy_key
+              SSH="$SSH -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes"
+            fi
+            echo "set sftp:connect-program \"$SSH\"" >> "$OPEN"
+            if [ -n "$DEPLOY_SSH_KEY" ]; then
+              echo "open -u \"$DEPLOY_USER,\" -p ${DEPLOY_PORT:-22} sftp://$DEPLOY_HOST" >> "$OPEN"
+            else
+              echo "open --env-password -u \"$DEPLOY_USER\" -p ${DEPLOY_PORT:-22} sftp://$DEPLOY_HOST" >> "$OPEN"
+            fi
+          else
+            {
+              echo "set ftp:ssl-force true"
+              echo "set ftp:ssl-protect-data true"
+              echo "set ssl:verify-certificate true"
+              echo "set ftp:passive-mode true"
+              echo "open --env-password -u \"$DEPLOY_USER\" -p ${DEPLOY_PORT:-21} ftp://$DEPLOY_HOST"
+            } >> "$OPEN"
+          fi
           if [ "$DEPLOY_MODE" = standalone ]; then
             # The build goes into app/ under the Node app's folder (startup file app/server.js): cPanel's Node.js
             # selector keeps its own node_modules link in the app folder itself. tmp/restart.txt restarts the app.
-            src=.next/standalone; dest="$REMOTE_PATH/app"
+            src=.next/standalone; dest="$DEPLOY_PATH/app"
             mkdir -p restart/tmp && date -u > restart/tmp/restart.txt
           else
-            src=out; dest="$REMOTE_PATH"
+            src=out; dest="$DEPLOY_PATH"
           fi
-          ssh_cmd="ssh -a -x -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -p $port"
-          lftp -c "set sftp:connect-program '$ssh_cmd'; set net:max-retries 2; open -u '$SFTP_USER,' 'sftp://$SFTP_HOST'; \
-            mirror --reverse --verbose=1 --exclude-glob .env --exclude-glob '.env.*' '$src' '$dest'"
+          # Never deletes on the server; never uploads a .env (the package gate has already refused one).
+          lftp -c "source $OPEN; mirror --reverse --verbose=1 --exclude-glob .env --exclude-glob '.env.*' '$src' '$dest'"
           if [ "$DEPLOY_MODE" = standalone ]; then
-            lftp -c "set sftp:connect-program '$ssh_cmd'; open -u '$SFTP_USER,' 'sftp://$SFTP_HOST'; \
-              mirror --reverse --verbose=1 restart/tmp '$REMOTE_PATH/tmp'"
+            lftp -c "source $OPEN; mirror --reverse --verbose=1 restart/tmp '$DEPLOY_PATH/tmp'"
           fi
+          echo "Uploaded $src over $DEPLOY_PROTOCOL to $DEPLOY_PATH"
       - name: Remove the key
         if: always()
-        run: rm -f ~/.ssh/deploy_key
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts "$RUNNER_TEMP/lftp-open"

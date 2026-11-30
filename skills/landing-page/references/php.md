@@ -5,7 +5,8 @@ partials, a data file for the copy, Tailwind optional (`npm run build -- --no-ta
 its form partial `partials/lead-form.php` and handler `partials/form.php` (`mail()` by default, PHPMailer over SMTP
 when `SMTP_HOST` is set, `MAIL_DRY_RUN` locally), the attribution standard, GTM, GA4 and Meta from `.env` with
 `generate_lead` on the thank-you page, `$page_title`, JSON-LD, robots (`robots.php`), sitemap.xml, security
-headers, a per-IP limit, PHP 8.1 or later, and a GitHub to cPanel workflow. Its README and CHANGELOG are the manual;
+headers, a per-IP limit, PHP 8.1 or later, and a GitHub to cPanel workflow (FTPS by default from v2.2.0; the
+`.env` is uploaded by hand, `references/deploy.md`). Its README and CHANGELOG are the manual;
 this file says the order and what this skill adds. Its `.claude/` kit (agents and recipes: section extraction, Figma
 frames, merging mobile and desktop) stays in the boilerplate for now: read the one recipe a step needs, there.
 
@@ -73,8 +74,8 @@ Then:
 - **The site name:** `$site` in `php/config/config.php` (the email's From name, signature and footer).
 - **The email logo:** the handler links `assets/images/logo.png` from the web root: put the logo (a PNG) at
   `public/assets/images/logo.png` in the app, so the export has it.
-- **Its `.env`** on the server, in the web root (`out/`, kept unserved by the dot-file rule in `php/.htaccess`),
-  created by the developer with the boilerplate's names (its `.env.example` at the tag): `FORM_ADMIN_EMAIL`
+- **Its `.env`** on the server, in the web root (kept unserved by the dot-file rule in `php/.htaccess`), uploaded
+  by hand once by the developer (`references/deploy.md` > cPanel over FTPS, step 2), with the boilerplate's names (its `.env.example` at the tag): `FORM_ADMIN_EMAIL`
   (`FORM_CC_EMAIL`, `FORM_BCC_EMAIL`), `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` (without it every live lead is
   refused), `ALLOWED_HOSTS` (every host the site answers on, for example `example.com, www.example.com`: a host
   missing from it gets a 400, so its visitors cannot send a lead; left empty, the Host header reaches the email's

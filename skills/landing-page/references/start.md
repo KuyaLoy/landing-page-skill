@@ -9,8 +9,12 @@ numbered list), the default in brackets so "defaults" is a full answer.
 
 1. **Source:** the designer's repo or zip, a URL, or the Figma link and its frames. [the task's link]
 2. **Type:** Next.js or the PHP boilerplate. [by source: SKILL.md > The two types]
-3. **Hosting and mail:** cPanel with "Setup Node.js App"? An SMTP account for the site's domain (host, port, a
-   sending address)? [no Node or no SMTP: static export plus PHP mail; type PHP: the boilerplate's own deploy]
+3. **Hosting (`references/deploy.md`):** Next.js: Vercel, or no Vercel (the client's cPanel)? [Vercel; no Vercel:
+   static export plus PHP mail over FTPS, Node on cPanel only when the host has it and the developer picks it]
+   A cPanel deploy (Next.js without Vercel, or type PHP): does an FTP account for the site's folder exist, and
+   which folder? [no: the developer creates one in cPanel > FTP Accounts; FTPS, plain FTP never] An SMTP account
+   for the site's domain (host, port, a sending address)? [Vercel and a Node app need one; PHP mail can use
+   `mail()`]
 4. **Address:** the domain and the live URL; a staging step first? [the task's domain; no staging]
 5. **Leads:** which inbox gets them (FORM_ADMIN_EMAIL, CC, BCC). The developer types them on the host. [the task's]
 6. **reCAPTCHA v3:** keys for the domain? [required on live: the developer creates them in Google's console; without
@@ -41,7 +45,8 @@ A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first
 
 ## The plan: `_landing/plan.md`
 
-- What and where (the project folder, the repo), the type and the deploy mode.
+- What and where (the project folder, the repo), the type and the deploy mode (with where the env values live:
+  Vercel's settings, or a `.env` the developer uploads by hand).
 - Sections and their order; the form contract and any extra field (both ends and the email).
 - The checks: the task's own done-when lines, plus one per plan item, as pass or fail lines.
 - Decisions taken (defaults chosen) and blockers only.

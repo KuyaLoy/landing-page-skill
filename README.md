@@ -17,8 +17,9 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
   ids, landing page, referrer, dates) in the lead email.
 - **SEO, speed and security** by default: metadata, JSON-LD, sitemap, robots, sized images, self-hosted fonts,
   security headers, private files blocked, no secret in the browser.
-- **GitHub to cPanel:** a workflow that builds on the runner, checks the package and uploads over SFTP with a pinned
-  host key (a Node app or a static export); then live checks over HTTP.
+- **Deploy the way the team does it:** Next.js to Vercel (env values in its settings, no workflow); without Vercel
+  and for PHP, GitHub to cPanel over FTPS (a static export with PHP mail, or a Node app), with the `.env` uploaded
+  by hand once and checked unserved; then live checks over HTTP.
 - **A small Next.js starter** inside the skill (`skills/landing-page/assets/nextjs-starter/`) with all of the above,
   tested end to end.
 - **Lean flow:** one chat per page, a plan in the chat and your go first, QA after each phase by a fresh reader,
@@ -31,7 +32,8 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
   `npx playwright install chromium`.
 - The [figma-to-wordpress](https://github.com/KuyaLoy/figma-to-wordpress-skill) skill (its check script) and the
   [convert-to-wordpress](https://github.com/KuyaLoy/convert-wordpress-skill) skill (the attribution standard, test
-  leads, the report). Type PHP: the PHP landing boilerplate, v2.1.0 or later.
+  leads, the report). Type PHP: the PHP landing boilerplate, v2.1.0 or later
+  (v2.2.0 for FTPS by default).
 
 ## Install
 
