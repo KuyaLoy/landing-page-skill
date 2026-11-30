@@ -76,7 +76,9 @@ Then:
 - **Its `.env`** on the server, in the web root (`out/`, kept unserved by the dot-file rule in `php/.htaccess`),
   created by the developer with the boilerplate's names (its `.env.example` at the tag): `FORM_ADMIN_EMAIL`
   (`FORM_CC_EMAIL`, `FORM_BCC_EMAIL`), `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` (without it every live lead is
-  refused), `ALLOWED_HOSTS` (the live domain: without it the Host header reaches the email's From and links),
+  refused), `ALLOWED_HOSTS` (every host the site answers on, for example `example.com, www.example.com`: a host
+  missing from it gets a 400, so its visitors cannot send a lead; left empty, the Host header reaches the email's
+  From and links),
   `SMTP_*` when sending over SMTP, `SITE_TIMEZONE`, `FORM_RATE_*`. It sends from `no-reply@<domain>` with a 0.5
   reCAPTCHA score (the Next.js app's `SMTP_FROM_EMAIL` and `RECAPTCHA_MIN_SCORE` are not its settings).
 - **`storage/`** must be writable by PHP (rate limit, dry-run mail); `php/.htaccess` blocks it and the includes.

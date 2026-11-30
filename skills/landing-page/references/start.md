@@ -17,8 +17,9 @@ numbered list), the default in brackets so "defaults" is a full answer.
    the secret both endpoints refuse every live lead, and the live check fails a page without the site key]
 7. **Tracking:** a GTM container, GA4 or Meta Pixel ID? [GTM only, when the task gives one; nothing loads without]
 8. **Consent banner:** is there one, and does it set Google Consent Mode? [none: attribution consent "auto"]
-9. **Agency badge:** from the developer's profile `branding`, shown in the footer and both emails. [shown; hidden only
-   with the client's recorded request]
+9. **Agency badge:** from the developer's profile `branding`, shown in the footer, and in both emails on the
+   Next.js route (the boilerplate's handler sends the lead email only, without it: a recorded gap). [shown; hidden
+   only with the client's recorded request]
 10. **Keep:** anything of the designer's build that must stay (an animation library, an embed, a chat widget).
 
 A blocker (no access to the source, no domain decision for the deploy) stops the plan; everything else gets its

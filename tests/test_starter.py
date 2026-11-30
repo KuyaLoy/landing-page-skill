@@ -70,6 +70,15 @@ class Starter(unittest.TestCase):
         source = '\n'.join(p.read_text(encoding='utf-8') for p in (STARTER / 'src').rglob('*.ts*'))
         self.assertEqual(sorted(set(re.findall(r'NEXT_PUBLIC_[A-Z0-9_]+', source))), ['NEXT_PUBLIC_SITE_URL'])
 
+    def test_direct_tags_only_get_the_conversion(self):
+        # A GA4 or Meta tag GTM loads must not get a second Lead: only the snippets this page loads set the flag.
+        analytics = read('src/components/Analytics.tsx')
+        self.assertIn('window.kitwpDirect.gtag=true', analytics)
+        self.assertIn('window.kitwpDirect.fbq=true', analytics)
+        attribution = read('src/lib/attribution.ts')
+        self.assertIn("direct.gtag && typeof window.gtag === 'function'", attribution)
+        self.assertIn("direct.fbq && typeof window.fbq === 'function'", attribution)
+
     def test_form_names_match_the_php_boilerplate(self):
         form = read('src/components/LeadForm.tsx')
         for name in ('full_name', 'contact_number', 'email', 'notes', 'honeypot', 'token'):

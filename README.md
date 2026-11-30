@@ -10,8 +10,9 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
   export whose form posts to the boilerplate's PHP mail handler.
 - **The same look, by numbers.** The designer's original sections are rendered at 1440 and 375 before any change,
   and every section is pixel-checked against them after.
-- **A form that really sends:** honeypot, reCAPTCHA v3, a per-IP limit, inline errors, a branded lead email and
-  auto-reply, a noindex thank-you page with one `generate_lead` event.
+- **A form that really sends:** honeypot, reCAPTCHA v3, a per-IP limit, inline errors, a branded lead email (and,
+  on the Next.js route, an auto-reply with the agency badge; the PHP boilerplate's handler sends the lead email), a
+  noindex thank-you page with one `generate_lead` event.
 - **The company's lead attribution** on every lead form: eleven fields (first and latest touch, campaign and click
   ids, landing page, referrer, dates) in the lead email.
 - **SEO, speed and security** by default: metadata, JSON-LD, sitemap, robots, sized images, self-hosted fonts,

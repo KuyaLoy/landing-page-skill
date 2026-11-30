@@ -3,7 +3,8 @@ import Script from 'next/script';
 // Tracking from the environment, with the PHP landing boilerplate's names, each part only when its ID is set
 // (nothing loads while they are empty). Read on the server at build time: set them where the build runs. GTM is the
 // default: when GA4 or the Meta Pixel live inside the GTM container, leave their IDs empty here (else they count
-// twice). The thank-you page's generate_lead goes to the dataLayer (GTM), and to gtag and fbq when loaded here.
+// twice). The thank-you page's generate_lead goes to the dataLayer (GTM), and to gtag and fbq only when loaded here
+// (each snippet sets window.kitwpDirect, so a pixel GTM loads never gets a second Lead).
 const safeId = (id: string | undefined) => (id && /^[A-Za-z0-9-]+$/.test(id) ? id : '');
 
 export function AnalyticsHead() {
@@ -21,13 +22,13 @@ export function AnalyticsHead() {
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} strategy="afterInteractive" />
           <Script id="ga4" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${ga4Id}');`}
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${ga4Id}');window.kitwpDirect=window.kitwpDirect||{};window.kitwpDirect.gtag=true;`}
           </Script>
         </>
       )}
       {pixelId && (
         <Script id="meta-pixel" strategy="afterInteractive">
-          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');`}
+          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId}');fbq('track','PageView');window.kitwpDirect=window.kitwpDirect||{};window.kitwpDirect.fbq=true;`}
         </Script>
       )}
     </>
