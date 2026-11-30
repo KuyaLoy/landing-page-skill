@@ -25,6 +25,7 @@ Paths are relative to this file's folder. Read a reference only when its step co
 | `references/qa.md` | The look check, code gates, the fresh reader, the fix loop, phase proof, live checks | Every phase end |
 | `references/other-tools.md` | This skill's steps in Codex, Antigravity and other tools | Not in Claude Code |
 | `scripts/baseline.mjs` | Renders the designer's original sections at 1440 and 375 before any change | Phase 1 |
+| `scripts/form-check.mjs` | The lead form in a real browser, local only: campaign tags in, a test lead, one `generate_lead` | Phase 3 |
 | `scripts/self_check.py` | The local gate: secrets, env names, form names, attribution, noindex, SEO files, headers | Every gate |
 | `scripts/live_check.py` | Staging or live by HTTP: status, HTTPS, head, headers, private paths, robots, sitemap | Phase 7 |
 | `assets/nextjs-starter/` | The Next.js starter: lead route, attribution, emails, SEO files, headers, deploy workflow | Type Next.js |
@@ -130,7 +131,7 @@ boilerplate's mail handler), **the boilerplate's own deploy** (type PHP), **Verc
 |---|---|---|
 | 1 Setup | The designer's app in git as received; `data-section` markers; baseline renders; the starter's pieces in | The boilerplate at its tag; `.env` names; tokens; Tailwind on or off; baseline renders of an HTML source |
 | 2 Sections | Cleaned up section by section, the look kept (`check.mjs` per section) | One partial per section, the look kept (`check.mjs` per section) |
-| 3 Form, mail, attribution | The starter's form and API route, styled to the design; `npm run test:lead` | The boilerplate's form and handler; a local test lead |
+| 3 Form, mail, attribution | The starter's form and API route, styled to the design; `npm run test:lead`, `scripts/form-check.mjs` | The boilerplate's form and handler; `scripts/form-check.mjs` |
 | 4 SEO, speed, security | Metadata, JSON-LD, sitemap, robots, headers, images, fonts | The boilerplate's SEO pack and headers, filled in |
 | Fix | One full QA run, then every finding fixed | Same |
 | QA until 0 | Each fix pass re-checked until a fresh reader finds 0 | Same |

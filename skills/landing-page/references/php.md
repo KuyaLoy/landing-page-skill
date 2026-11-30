@@ -32,8 +32,9 @@ with `className` as `class` and the expressions as PHP echoes, escaped. `check.m
 The boilerplate's form partial and handler as shipped: the field names of SKILL.md rule 4, honeypot, reCAPTCHA v3,
 its rate limit, the attribution hidden fields and the email table, inline errors, the thank-you page's
 `generate_lead`. An extra field goes into the form, the handler's checks and the email. A local test lead with
-mail off or captured (Laragon's mail catcher, or the handler's dry-run mode when the README names one), from a UTM
-address: the email shows the eleven rows.
+mail off or captured (Laragon's mail catcher, or the handler's dry-run mode when the README names one), sent by
+`node <skill>/scripts/form-check.mjs --base http://<site>.test` (campaign tags in, the thank-you page, one
+`generate_lead`): the email shows the eleven rows.
 
 ## Phase 4: SEO, speed, security
 

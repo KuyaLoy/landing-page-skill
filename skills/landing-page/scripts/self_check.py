@@ -149,9 +149,12 @@ def check_nextjs(root: Path, files: list[Path], r: Report) -> None:
     names = TOUCH + ['landing_page', 'referrer', 'last_seen', 'first_landing_page', 'first_referrer', 'first_seen']
     missing = [n for n in names if n not in every]
     r.check(not missing, 'attribution: the hidden field names', 'missing ' + ', '.join(missing))
-    in_order = [f for f, t in code.items() if all(f"'{label}'" in t for label in LABELS)
-                and [t.index(f"'{label}'") for label in LABELS] == sorted(t.index(f"'{label}'") for label in LABELS)]
-    r.check(bool(in_order), 'attribution: the eleven labels in order', 'no source file lists them in order')
+    # Every file that lists all eleven labels must list them in the standard's order.
+    listing = {f: [t.index(f"'{label}'") for label in LABELS] for f, t in code.items()
+               if all(f"'{label}'" in t for label in LABELS)}
+    wrong = [f.relative_to(root).as_posix() for f, pos in listing.items() if pos != sorted(pos)]
+    r.check(bool(listing) and not wrong, 'attribution: the eleven labels in order',
+            ('out of order in ' + ', '.join(wrong)) if wrong else 'no source file lists them')
     thanks = [f for f in src if re.search(r'(^|/)app/thankyou/page\.(t|j)sx?$', f.relative_to(root).as_posix())]
     r.check(bool(thanks) and all(re.search(r'index:\s*false', code[f]) for f in thanks),
             'thank-you page is noindex (app/thankyou/page)', 'missing, or robots index not false')

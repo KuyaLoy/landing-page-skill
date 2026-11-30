@@ -25,7 +25,9 @@ figma-to-wordpress 0.6.0.
   deploy key and pinned host key, host settings, rollback), `qa.md` (the look check, code gates, the fresh reader,
   findings, phase proof, live checks), `other-tools.md`.
 - Scripts: `baseline.mjs` (the designer's original sections rendered at 1440 and 375, in the file names
-  figma-to-wordpress's `check.mjs` reads), `self_check.py` (the local gate), `live_check.py` (HTTP checks on live).
+  figma-to-wordpress's `check.mjs` reads), `form-check.mjs` (the lead form in a real browser on a local site: campaign
+  tags in the hidden fields, a test lead, the thank-you page, one `generate_lead`, none after a refresh),
+  `self_check.py` (the local gate), `live_check.py` (HTTP checks on live).
 - The Next.js starter (`assets/nextjs-starter/`): Next 16, React 19, TypeScript, Tailwind 4, exact versions and a
   lock file; the lead API route (zod, honeypot, reCAPTCHA v3, per-IP limit, nodemailer over SMTP from the PHP
   boilerplate's env names, a dry-run mode), the company attribution standard ported from convert-to-wordpress (same

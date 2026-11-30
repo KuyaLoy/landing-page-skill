@@ -65,8 +65,11 @@ note the section's expected diff. Anything the task did not ask for and that is 
   static export) in the PHP handler; the field list in the plan says which.
 - Mail: SMTP from the environment (`.env.example` names, the PHP boilerplate's own names). Locally without
   `SMTP_HOST` the emails go to `.mail-dry-run/` (open the `.eml` in a mail client to see the branded template).
-- Prove it: `npm run build && npm run test:lead > _landing/logs/lead-test.log 2>&1` (its result line and any FAIL in
-  the report), then one look at the lead email and the auto-reply from `.mail-dry-run/`.
+- Prove it: `npm run build && npm run test:lead > _landing/logs/lead-test.log 2>&1` (the server side: its result
+  line and any FAIL in the report); then, with the site running locally and `MAIL_DRY_RUN=1`,
+  `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the hidden
+  fields, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then one look at the lead
+  email and the auto-reply in `.mail-dry-run/`.
 - The attribution follows figma-to-wordpress's `references/nextjs.md` > Phase 3 and convert-to-wordpress's standard;
   the starter implements it. Never rename its fields or storage keys.
 

@@ -71,8 +71,8 @@ names only, and you type every live value on the host. Nothing goes live before 
 .claude-plugin/marketplace.json       this repo as a one-plugin marketplace
 skills/landing-page/SKILL.md          the workflow and its rules
 skills/landing-page/references/       start, nextjs, php, deploy, qa, other-tools
-skills/landing-page/scripts/          baseline.mjs (original renders), self_check.py (local gate),
-                                      live_check.py (live checks over HTTP)
+skills/landing-page/scripts/          baseline.mjs (original renders), form-check.mjs (the form in a browser,
+                                      local only), self_check.py (local gate), live_check.py (live checks)
 skills/landing-page/assets/nextjs-starter/   the Next.js starter
 tests/                                tests for the scripts, the skill's shape and the starter
 CHANGELOG.md                          what changed in each version

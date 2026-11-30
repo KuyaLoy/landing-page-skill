@@ -16,16 +16,19 @@ node <figma-kit>/scripts/check.mjs --base <local url> --route / --page home --se
 It measures each `data-section` at 1440 and 375 against its render (the pixel diff and its pass marks: its
 `references/qa.md` sections 1 to 4), plus the page checks (status, console errors, overflow, clipped text, one H1,
 alt text, lazy images above the fold, title, description, canonical, `lang`) and an overflow sweep at 320 to 1920.
-Exit 0 means no issues. A section with an expected diff (a fix the original needed, a decision in the plan) is
-listed with its number and the decision; nothing else is accepted. Full results stay on disk; the chat gets the
-summary line.
+Exit 0 means no issues. A section with an expected diff (a fix the original needed, the agency badge the design
+lacked, a decision in the plan) is listed with its number and the decision; nothing else is accepted. Full results
+stay on disk; the chat gets the summary line. Its "soft at DPR 2" line reads `naturalWidth`, which browsers report
+already divided by the srcset density: for a `next/image` or `srcset` image, confirm the served file's width (the
+`w=` of `currentSrc`) before calling it a finding.
 
 ## Code gates (every phase end, and before DONE)
 
 | Type | Gates |
 |---|---|
 | Next.js | `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:lead`; the deploy build of the chosen mode |
-| PHP | `php -l` on every PHP file, the boilerplate's build, a local test lead |
+| PHP | `php -l` on every PHP file, the boilerplate's build |
+| Both, from phase 3 | `node <skill>/scripts/form-check.mjs --base <local url>` (local only; emails dry-run or captured) |
 | Both | `python3 <skill>/scripts/self_check.py <project> --json _landing/qa/self-check.json` |
 
 Long output to `_landing/logs/`; each gate's result line goes in the phase report.
@@ -59,7 +62,7 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
 | Plan | brief saved verbatim; intake answered or defaulted; Recommended additions in five areas; the go quoted |
 | 1 | original commit hash; markers commit; `baseline.mjs` OK line; the build's result line |
 | 2 | `check.mjs` summary per section (0 issues or a listed decision); lint and types clean |
-| 3 | `npm run test:lead` result line (or the PHP test lead's email); the eleven rows seen in the email |
+| 3 | `npm run test:lead` result line (Next.js); `form-check.mjs` summary with 0 failed; the eleven rows seen in the email |
 | 4 | the build without warnings; `self_check.py` summary with 0 failed |
 | QA until 0 | the fresh reader's last list: 0 findings |
 | 6 | the workflow run: the package gate's OK line and the upload summary |

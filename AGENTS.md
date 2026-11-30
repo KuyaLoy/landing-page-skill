@@ -21,7 +21,8 @@ starter in `skills/landing-page/assets/nextjs-starter/`.
   example.com. No password, key or token anywhere in the repo, examples included.
 - Before a change is done:
   - `claude plugin validate . --strict` passes;
-  - `python -m unittest discover -s tests` and `node --check skills/landing-page/scripts/baseline.mjs` pass;
+  - `python -m unittest discover -s tests`, and `node --check` on `skills/landing-page/scripts/baseline.mjs` and
+    `form-check.mjs`, pass;
   - in `skills/landing-page/assets/nextjs-starter/`: `npm ci`, `npm run lint`, `npm run typecheck`,
     `npm run build && npm run test:lead`, `npm run build:standalone && node scripts/lead-test.mjs standalone` pass
     (the `check` workflow runs them all, and the export build with a stub handler);
