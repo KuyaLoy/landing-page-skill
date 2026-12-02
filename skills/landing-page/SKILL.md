@@ -6,9 +6,9 @@ license: MIT
 
 # Landing page: designer code to a production page
 
-A designer hands over a landing page: a vibe-coded Next.js app most of the time, sometimes plain HTML or a Figma
-design. It leaves this skill as a production page with the same look: a lead form that really sends, the company's
-lead attribution and tracking, SEO, speed and security done right, deployed to Vercel or cPanel and checked live.
+A designer's landing page (mostly a vibe-coded Next.js app, sometimes plain HTML or a Figma design) leaves this
+skill as a production page with the same look: a lead form that really sends, the company's lead attribution and
+tracking, SEO, speed and security done right, deployed to Vercel or cPanel and checked live.
 
 **The yardstick:** the designer's look, kept to the pixel; the engineering a senior developer would sign off.
 
@@ -44,7 +44,7 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 ## Rules (always)
 
 1. **One chat builds the page.** No builder or QA chats; the only other agent is the read-only QA reader at each
-   phase end (a subagent with no history).
+   phase end.
 2. **The task first.** The task's instructions (Zoho or any tracker) win over this skill's defaults. Read all of it
    and save it verbatim to `_landing/brief.md`. Copy, icons and words stay verbatim; no rewording.
 3. **The same look, by numbers.** Before any change, `scripts/baseline.mjs` renders the designer's original
@@ -74,8 +74,8 @@ Shared kits, read there and never copied here (not installed: ask the developer 
    new look.
 9. **Live only after the developer's go.** The previous release or a backup named before any live change; one
    change at a time.
-10. **Spend less.** Scripts write big output to disk and print a summary; never read `node_modules`, lock, build or
-    minified files; open an image only for a failing check.
+10. **Spend less.** Never read `node_modules`, lock, build or minified files; open an image only for a failing
+    check.
 11. **Never stop silently.** Every turn that ends without the work going on ends with a short stop report: what was
     done, the state, decisions taken, and last `Next: <step> — waiting on <who>`. A turn that ends while its own
     work runs starts its last message with `RUNNING, not stopped: <what>, started HH:MM; I continue by myself when
@@ -93,6 +93,8 @@ Shared kits, read there and never copied here (not installed: ask the developer 
     (Next.js) or the data file (PHP); comments say why; no dead code, demo files, unused packages or `console.log`;
     one job per file. Kit files go in as shipped; a change to one is listed in the notes with its reason. A check is
     reported only with its output (the tool's PASS or FAIL lines and counts), never from memory.
+14. **1:1 build:** never load or follow impeccable or unslop-anything; the source design is the spec.
+    security-and-hardening is welcome for forms and uploads; vercel-react-best-practices where the type is Next.js.
 
 In a Command Center project this chat is the task tab: zoho-command-center's Worker rules apply as well; where they
 differ, they win.
@@ -143,17 +145,15 @@ hand.
 | 6 Deploy | Vercel, or cPanel over FTPS (`references/deploy.md`) | cPanel over FTPS, the boilerplate's workflow |
 | 7 Live | `scripts/live_check.py`, test leads, PageSpeed, the report | Same |
 
-Only a **blocker** is fixed during a phase (the page breaks, or the next phase can't start); everything else waits
-for the Fix step, so each phase runs straight through.
-
 ## QA (after each phase, and the loop at the end)
 
 `references/qa.md`. Every phase ends the same way: the look check over the page, the code gates (lint, types, the
 build, `npm run test:lead`, or `php -l` and the boilerplate's build), `scripts/self_check.py`, then one read-only
-reader with no history (a background subagent) whose findings go to `_landing/qa/findings.md`; nothing is fixed
-now except a blocker; then the phase's stop report, and straight on. After phase 4: one full QA run, then fix
-passes, each re-checking what it changed, until a re-check finds 0. Each phase's stop report carries its proof
-items as `Pass|Fail | item | evidence` (`references/qa.md` > What each phase must prove); none is Fail.
+reader with no history (a background subagent) whose findings go to `_landing/qa/findings.md`; nothing is fixed now
+except a blocker (the page breaks, or the next phase can't start); then the phase's stop report, and straight on.
+After phase 4: one full QA run, then fix passes, each re-checking what it changed, until a re-check finds 0. Each
+phase's stop report carries its proof items as `Pass|Fail | item | evidence` (`references/qa.md` > What each phase
+must prove); none is Fail.
 
 ## Live and the report
 

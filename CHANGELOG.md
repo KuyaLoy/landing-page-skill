@@ -5,6 +5,23 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-03
+
+The 1:1 guard. The design and anti-slop helper skills (impeccable, unslop-anything) trigger on "landing page",
+"audit" and "polish", so they could restyle the designer's look this skill must keep.
+
+### Added
+
+- SKILL.md rule 14: a 1:1 build never loads or follows impeccable or unslop-anything; the source design is the spec.
+  security-and-hardening is welcome for forms and uploads; vercel-react-best-practices where the type is Next.js.
+- `tests/test_guard.py`: rule 14 word for word, rules 1 to 14, the blocker rule kept, SKILL.md no larger than 0.2.0.
+
+### Changed
+
+- SKILL.md stays under 0.2.0's size: the opening paragraph is one sentence shorter; rule 1 drops "(a subagent with
+  no history)" (the QA section says it); rule 10 drops the big-output line (Long output says it); the phases'
+  blocker paragraph moves into the QA section's "nothing is fixed now except a blocker" with its meaning.
+
 ## [0.2.0] - 2026-12-01
 
 The deploy the way the team does it: Next.js to Vercel; without Vercel, and for type PHP, GitHub to cPanel over
