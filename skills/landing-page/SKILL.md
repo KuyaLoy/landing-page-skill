@@ -79,7 +79,7 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 11. **Never stop silently.** Every turn that ends without the work going on ends with a short stop report: what was
     done, the state, decisions taken, and last `Next: <step> — waiting on <who>`. A turn that ends while its own
     work runs starts its last message with `RUNNING, not stopped: <what>, started HH:MM; I continue by myself when
-    it finishes.` (the time from the clock). The chat title carries the state at its front, one change per state:
+    it finishes.` (clock time). The chat title carries the state at its front, one change per state:
     `▶ RUNNING | `, `⏸ WAITING on <who> | `, `✋ BLOCKED | `, `✓ DONE | `. In a Command Center project (handoff.md
     `Mode: Command Center`) each stop also goes under `## Stops` in the task's notes.md and on its board row.
 12. **Context watch.** Check the context % (the tool's own meter) before each section. 60%: one heads-up line,
@@ -93,7 +93,7 @@ Shared kits, read there and never copied here (not installed: ask the developer 
     (Next.js) or the data file (PHP); comments say why; no dead code, demo files, unused packages or `console.log`;
     one job per file. Kit files go in as shipped; a change to one is listed in the notes with its reason. A check is
     reported only with its output (the tool's PASS or FAIL lines and counts), never from memory.
-14. **1:1 build:** never load or follow impeccable or unslop-anything; the source design is the spec.
+14. **1:1 build:** never load or follow impeccable, unslop-anything or hallmark; the source design is the spec.
     security-and-hardening is welcome for forms and uploads; vercel-react-best-practices where the type is Next.js.
 
 In a Command Center project this chat is the task tab: zoho-command-center's Worker rules apply as well; where they

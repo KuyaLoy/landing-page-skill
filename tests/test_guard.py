@@ -22,7 +22,7 @@ class Guard(unittest.TestCase):
         m = re.search(r'(?ms)^14\. (.*?)(?=^\d+\. |\n\n|\Z)', rules)
         self.assertIsNotNone(m, 'no rule 14')
         self.assertEqual(' '.join(m.group(1).split()),
-                         '**1:1 build:** never load or follow impeccable or unslop-anything; the source design is the '
+                         '**1:1 build:** never load or follow impeccable, unslop-anything or hallmark; the source design is the '
                          'spec. security-and-hardening is welcome for forms and uploads; vercel-react-best-practices '
                          'where the type is Next.js.')
 
