@@ -18,8 +18,9 @@ multiplied), and QA passes could wander outside the task; both made QA run long.
   read once for layout, spacing and order. Re-check passes look again only at changed pages (`references/qa.md` >
   Responsive QA, with the script).
 - The look check stays in numbers: check.mjs against the designer's original renders at 1440 and 390, overflow at
-  768 (`--widths 1440,390 --sweep 768`), a before and after check of the same page, not a pixel-perfect pass. A
-  Figma source: its spec lines; Figma renders and their pixel diff only when the brief or the lead says
+  768 (`--widths 1440,390 --tol 1440:1,390:2 --sweep 768`: the phone keeps its 2 px box tolerance), a before and
+  after check of the same page, not a pixel-perfect pass. A Figma source: its spec lines (`--tol 1440:1,<frame>:2`);
+  Figma renders and their pixel diff only when the brief or the lead says
   pixel-perfect.
 - `scripts/baseline.mjs`: the default widths are 1440 and 390 (were 1440 and 375).
 - SKILL.md: the baseline row, the figma-to-wordpress kit line, rule 3 (numbers; Figma renders only if

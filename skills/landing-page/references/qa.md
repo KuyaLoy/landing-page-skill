@@ -14,9 +14,9 @@ none and is judged by its spec lines).
 
 ```
 node <figma-kit>/scripts/check.mjs --base <local url> --route / --page home --out _landing/qa --spec-dir _landing/spec \
-  --widths 1440,390 --sweep 768
+  --widths 1440,390 --tol 1440:1,390:2 --sweep 768
 node <figma-kit>/scripts/check.mjs --base <local url> --route / --page home --section hero --out _landing/qa \
-  --widths 1440,390 --sweep 768
+  --widths 1440,390 --tol 1440:1,390:2 --sweep 768
 ```
 
 It measures each `data-section` at 1440 and 390 against its render (the numbers and their pass marks: its
@@ -24,8 +24,8 @@ It measures each `data-section` at 1440 and 390 against its render (the numbers 
 alt text, lazy images above the fold, title, description, canonical, `lang`) and overflow at 768; no other sweep.
 This is a before and after check of the designer's own page in numbers (no image opened unless a row fails), not a
 pixel-perfect pass against a design. A Figma source has no original page: its spec lines are the numbers (at 1440
-and its mobile frame: `--widths 1440,<frame>`), and Figma's renders with their pixel diff are made only when the
-brief or the lead says pixel-perfect (figma-to-wordpress `references/qa.md` section 12).
+and its mobile frame: `--widths 1440,<frame> --tol 1440:1,<frame>:2`), and Figma's renders with their pixel diff are
+made only when the brief or the lead says pixel-perfect (figma-to-wordpress `references/qa.md` section 12).
 Exit 0 means no issues. A section with an expected diff (a fix the original needed, the agency badge the design
 lacked, a decision in the plan) is listed with its number and the decision; nothing else is accepted. Full results
 stay on disk; the chat gets the summary line. Its "soft at DPR 2" line reads `naturalWidth`, which browsers report

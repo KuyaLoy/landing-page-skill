@@ -27,7 +27,7 @@ class QA030(unittest.TestCase):
         self.assertIn('**One DOM run**, output to `_landing/logs/responsive-<page>@<width>.txt`', q)
         self.assertIn('**One screenshot per page per width**, scaled down', q)
         self.assertIn('**Re-check passes** look again only at the pages that changed.', q)
-        self.assertIn('--widths 1440,390 --sweep 768', QA)
+        self.assertIn('--widths 1440,390 --tol 1440:1,390:2 --sweep 768', QA)
         self.assertNotIn('320 to 1920', q)
 
     def test_baseline_default(self):
