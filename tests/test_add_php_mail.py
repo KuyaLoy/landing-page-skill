@@ -8,7 +8,8 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'skills' / 'landing-page' / 'scripts' / 'add_php_mail.py'
 FILES = ['partials/form.php', 'config/config.php', 'config/env.php', 'config/security.php', 'config/forms.php',
-         'config/attribution.php', 'config/rate-limit.php', 'data/global-content.php']
+         'config/attribution.php', 'config/lead-email.php', 'config/autoreply.php', 'config/rate-limit.php',
+         'data/global-content.php']
 
 
 def git(cwd, *args):
@@ -41,7 +42,7 @@ class AddPhpMail(unittest.TestCase):
         (self.bp / 'partials' / 'form.php').write_text('<?php // changed after the tag\n', encoding='utf-8')
         code, out = self.run_script('--ref', 'v9.9.9')
         self.assertEqual(code, 0, out)
-        self.assertIn('OK copied 9 file(s)', out)
+        self.assertIn('OK copied 11 file(s)', out)
         for rel in FILES + ['lib/PHPMailer/PHPMailer.php']:
             self.assertTrue((self.app / 'php' / rel).is_file(), rel)
         self.assertFalse((self.app / 'php' / 'index.php').exists())
@@ -70,6 +71,15 @@ class AddPhpMail(unittest.TestCase):
         (self.app / 'package.json').unlink()
         code, _ = self.run_script()
         self.assertEqual(code, 2)
+
+    def test_refuses_a_handler_that_requires_a_file_it_did_not_copy(self):
+        (self.bp / 'partials' / 'form.php').write_text("<?php require_once __DIR__ . '/../config/new.php';\n",
+                                                       encoding='utf-8')
+        git(self.bp, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qam', 'w')
+        git(self.bp, 'tag', 'v9.9.10')
+        code, out = self.run_script('--ref', 'v9.9.10')
+        self.assertEqual(code, 1, out)
+        self.assertIn('FAIL every require of the handler is copied: partials/form.php -> /../config/new.php', out)
 
 
 if __name__ == '__main__':

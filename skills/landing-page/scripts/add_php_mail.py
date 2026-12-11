@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,8 @@ FILES = [
     'config/security.php',
     'config/forms.php',
     'config/attribution.php',
+    'config/lead-email.php',
+    'config/autoreply.php',
     'config/rate-limit.php',
     'data/global-content.php',
 ]
@@ -63,6 +66,23 @@ def from_tree(clone: Path) -> dict[str, bytes]:
             if path.is_file():
                 out[path.relative_to(clone).as_posix()] = path.read_bytes()
     return out
+
+
+REQUIRE = re.compile(r"require(?:_once)?\s*\(?\s*__DIR__\s*\.\s*'([^']+)'")
+
+
+def missing_includes(php: Path) -> list[str]:
+    """Files a copied PHP file requires (__DIR__ . '/...') that are not in the copy: a fatal error on every post."""
+    gaps = []
+    for path in sorted(php.rglob('*.php')):
+        if 'PHPMailer' in path.parts:
+            continue
+        code = [ln for ln in path.read_text(encoding='utf-8', errors='replace').splitlines()
+                if not ln.lstrip().startswith(('//', '#', '*'))]  # examples in comments are not requires
+        for rel in REQUIRE.findall('\n'.join(code)):
+            if not (path.parent / rel.lstrip('/')).resolve().is_file():
+                gaps.append(f'{path.relative_to(php).as_posix()} -> {rel}')
+    return gaps
 
 
 def main() -> int:
@@ -103,6 +123,10 @@ def main() -> int:
             return 1
     else:
         print('SKIP php -l: php not on PATH')
+    gaps = missing_includes(php)
+    print(f'{"FAIL" if gaps else "OK"} every require of the handler is copied' + (': ' + ', '.join(gaps) if gaps else ''))
+    if gaps:
+        return 1
     print('Next: set $site (the site name) in php/config/config.php; put the email logo at public/assets/images/logo.png; '
           'the handler\'s .env goes on the server (references/php.md); then npm run build:export.')
     return 0

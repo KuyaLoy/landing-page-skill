@@ -168,6 +168,8 @@ export default function LeadForm({ endpoint, formName, thankYouPath, phone, site
         <input id={fieldId('honeypot')} name="honeypot" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <input type="hidden" name="token" defaultValue="" />
+      {/* The PHP handler (static export) reads it for "Sent from"; the API route takes the name from site.ts. */}
+      <input type="hidden" name="form_name" value={formName} />
       <p role="alert" className="text-sm text-red-700 empty:hidden">
         {message}
       </p>

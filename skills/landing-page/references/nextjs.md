@@ -80,8 +80,9 @@ note the section's expected diff. Anything the task did not ask for and that is 
   `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the
   `attribution` field, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then one look at
   the lead email and the auto-reply in `.mail-dry-run/`.
-- The attribution follows figma-to-wordpress's `references/nextjs.md` > Phase 3 and convert-to-wordpress's standard;
-  the starter implements it. Never rename its fields or storage keys. Its settings (days, consent, page names,
+- The attribution follows convert-to-wordpress's `references/forms-email.md` > Where the lead came from (the
+  standard); the starter implements it in `src/lib/attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`
+  and `lead-email.ts`. Never rename its fields or storage keys. Its settings (days, consent, page names,
   referral exclusions, intent weights and labels) are `attribution` in `site.ts`, used by browser and server alike.
 - The auto-reply's value blocks, from the task, in `site.ts` `leadForm.autoReply`: the rating as text and a reviews
   link, up to 4 services, up to 2 next steps (a guide, the FAQ); each one left out while empty.

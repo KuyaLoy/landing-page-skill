@@ -57,6 +57,11 @@ class FieldContract(unittest.TestCase):
         self.assertIn("import { attribution as c, site } from '@/content/site';", read('src/lib/attribution.ts'))
         self.assertIn("import { attribution as config } from '@/content/site';", read('src/lib/attribution-fields.ts'))
 
+    def test_form_posts_its_name_for_the_php_handler(self):
+        form = read('src/components/LeadForm.tsx')
+        self.assertIn('<input type="hidden" name="form_name" value={formName} />', form)
+        self.assertIn('formName={leadForm.name}', read('src/app/page.tsx'))
+
     def test_generate_lead_carries_channel_and_intent(self):
         browser = read('src/lib/attribution.ts')
         self.assertIn('lead_channel: lead.channel,', browser)

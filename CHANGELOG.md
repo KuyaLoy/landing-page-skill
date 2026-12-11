@@ -54,6 +54,10 @@ blocks, and the PHP landing boilerplate's handler sends the same email and an au
 
 ### Fixed
 
+- `scripts/add_php_mail.py` (static export) now copies `config/lead-email.php` and `config/autoreply.php`, which the
+  v2.3.0 handler requires, and refuses a handler that requires a file it did not copy.
+- `LeadForm.tsx` posts a hidden `form_name` (`site.ts` `leadForm.name`), so the PHP handler's "Sent from" names the
+  form as the API route does.
 - A recent paid click is no longer lost when the first visit expires: each touch has its own 90 days.
 - Personal values in a landing address (a parameter named for an email, phone or name) are removed, not only
   values holding an "@".
