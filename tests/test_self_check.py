@@ -44,13 +44,12 @@ class SelfCheck(unittest.TestCase):
     def test_double_quoted_labels_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = self.copy_starter_source(tmp)
-            fields = site / 'src' / 'lib' / 'attribution-fields.ts'
-            text = fields.read_text(encoding='utf-8')
-            fields.write_text(text.replace("'Lead Source'", '"Lead Source"').replace("'First Touch Referrer'",
-                                                                                   '"First Touch Referrer"'),
-                              encoding='utf-8')
+            email = site / 'src' / 'lib' / 'lead-email.ts'
+            text = email.read_text(encoding='utf-8')
+            email.write_text(text.replace("['Source',", '["Source",').replace("['Sent from',", '["Sent from",'),
+                             encoding='utf-8')
             code, out = run(site, '--type', 'nextjs')
-            self.assertIn('PASS attribution: the eleven labels in order', out)
+            self.assertIn("PASS attribution: the lead email's sections and rows in order", out)
 
     def test_public_secret_name_is_caught(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -75,12 +74,14 @@ class SelfCheck(unittest.TestCase):
                                             encoding='utf-8')
             (site / '.htaccess').write_text('RewriteRule "(^|/)\\." - [F,L]\n', encoding='utf-8')
             names = ' '.join(['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
-                              'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'gad_campaignid', 'landing_page',
-                              'referrer', 'last_seen'])
-            labels = ', '.join(['Lead Source', 'Google Ads Campaign ID', 'Google Click ID', 'Landing Page', 'Referrer',
-                                'Lead Source Date', 'Form Submitted From', 'First Touch Source', 'First Visit Date',
-                                'First Touch Landing Page', 'First Touch Referrer'])
-            (site / 'attribution.js').write_text(f'// {names}\n', encoding='utf-8')
+                              'gclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid', 'ttclid', 'li_fat_id',
+                              'gad_campaignid', 'landing_page', 'referrer', 'last_seen', 'first_landing_page',
+                              'first_referrer', 'first_seen', 'visits', 'engaged_seconds', 'pages_viewed',
+                              'page_path', 'device', 'sent_page'])
+            labels = ', '.join(['Where this lead came from', 'Source', 'Campaign', 'Keyword', 'Ad', 'Landing page',
+                                'Referral URL', 'First visit', 'What they did', 'Path', 'Device', 'Clicked',
+                                'Sent from', 'Previous enquiry'])
+            (site / 'attribution.js').write_text(f"// {names}\ninput.name = 'attribution';\n", encoding='utf-8')
             (site / 'labels.php').write_text(f'<?php // {labels} ld+json\n', encoding='utf-8')
             code, out = run(site, '--type', 'php')
             self.assertEqual(code, 0, out)

@@ -10,11 +10,11 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
   export whose form posts to the boilerplate's PHP mail handler.
 - **The same look, by numbers.** The designer's original sections are rendered at 1440 and 390 before any change,
   and every section is checked against them in numbers after; then one look per page at 1440, 768 and 390.
-- **A form that really sends:** honeypot, reCAPTCHA v3, a per-IP limit, inline errors, a branded lead email (and,
-  on the Next.js route, an auto-reply with the agency badge; the PHP boilerplate's handler sends the lead email), a
-  noindex thank-you page with one `generate_lead` event.
-- **The company's lead attribution** on every lead form: eleven fields (first and latest touch, campaign and click
-  ids, landing page, referrer, dates) in the lead email.
+- **A form that really sends:** honeypot, reCAPTCHA v3, a per-IP limit, inline errors, a branded lead email and
+  an auto-reply with the agency badge, a noindex thank-you page with one `generate_lead` event.
+- **The company's lead attribution** on every lead form: the lead email opens with the intent score, then where the
+  lead came from (channel, campaign, landing page, first visit) and what the visitor did (visits, engaged time,
+  pages, device); the eleven standard record fields stay for any app that reads them.
 - **SEO, speed and security** by default: metadata, JSON-LD, sitemap, robots, sized images, self-hosted fonts,
   security headers, private files blocked, no secret in the browser.
 - **Deploy the way the team does it:** Next.js to Vercel (env values in its settings, no workflow); without Vercel
@@ -32,8 +32,7 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
   `npx playwright install chromium`.
 - The [figma-to-wordpress](https://github.com/KuyaLoy/figma-to-wordpress-skill) skill (its check script) and the
   [convert-to-wordpress](https://github.com/KuyaLoy/convert-wordpress-skill) skill (the attribution standard, test
-  leads, the report). Type PHP: the PHP landing boilerplate, v2.1.0 or later
-  (v2.2.0 for FTPS by default).
+  leads, the report). Type PHP: the PHP landing boilerplate, v2.3.0 or later.
 
 ## Install
 

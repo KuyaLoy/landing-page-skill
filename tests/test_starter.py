@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 STARTER = Path(__file__).resolve().parents[1] / 'skills' / 'landing-page' / 'assets' / 'nextjs-starter'
-# The company standard (convert-to-wordpress references/forms-email.md, 0.12.0 or later).
+# The company standard (convert-to-wordpress references/forms-email.md, 0.16.0 or later): the lead record.
 LABELS = ['Lead Source', 'Google Ads Campaign ID', 'Google Click ID', 'Landing Page', 'Referrer', 'Lead Source Date',
           'Form Submitted From', 'First Touch Source', 'First Visit Date', 'First Touch Landing Page',
           'First Touch Referrer']
@@ -13,7 +13,7 @@ NAMES = ['lead_source', 'google_ads_campaign_id', 'google_click_id', 'landing_pa
          'form_submitted_from', 'first_touch_source', 'first_visit_date', 'first_touch_landing_page',
          'first_touch_referrer']
 TOUCH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid', 'wbraid',
-         'fbclid', 'msclkid', 'gad_campaignid']
+         'msclkid', 'fbclid', 'ttclid', 'li_fat_id', 'gad_campaignid']
 
 
 def read(rel):
@@ -30,7 +30,7 @@ class Starter(unittest.TestCase):
 
     def test_the_eleven_fields_in_order(self):
         text = read('src/lib/attribution-fields.ts')
-        block = text[text.index('export const STANDARD'):text.index('export const EXTRAS')]
+        block = text[text.index('export const STANDARD'):text.index('export const COLUMNS')]
         pairs = re.findall(r"\['([a-z_]+)', '([^']+)'\]", block)
         self.assertEqual([p[0] for p in pairs], NAMES)
         self.assertEqual([p[1] for p in pairs], LABELS)
@@ -42,7 +42,8 @@ class Starter(unittest.TestCase):
 
     def test_same_storage_keys_as_the_wordpress_kit(self):
         text = read('src/lib/attribution.ts')
-        for key in ('kitwp_attr_first', 'kitwp_attr_last', 'kitwp_lead', 'generate_lead'):
+        # One record (kitwp_attr) as the kit's 0.16.0 script; the two older keys are carried over once.
+        for key in ("'kitwp_attr'", "'kitwp_lead'", '`kitwp_attr_${k}`', "['first', 'last']", 'generate_lead'):
             self.assertIn(key, text)
 
     def test_static_export_leaves_the_api_route_out(self):

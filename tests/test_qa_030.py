@@ -3,7 +3,6 @@ taken per section, per width and per pass, and because passes checked pages outs
 390 (a Figma source: its mobile frame), one DOM run and one scaled screenshot per page and width, no other sweep, no
 pixel diff against Figma unless the brief or the lead says pixel-perfect; check.mjs's numbers against the designer's
 own renders stay the look check; the QA scope is fixed before pass 1; the plan names its design skill (none)."""
-import json
 import unittest
 from pathlib import Path
 
@@ -60,9 +59,7 @@ class QA030(unittest.TestCase):
     def test_skill_not_larger_than_022(self):
         self.assertLessEqual(len(TEXT.encode('utf-8')), SIZE_022)
 
-    def test_version(self):
-        plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(plugin['version'], '0.3.0')
+    def test_changelog(self):
         self.assertIn('## [0.3.0] - 2026-12-11', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))
 
 

@@ -3,9 +3,10 @@
 import { useEffect } from 'react';
 import { startAttribution } from '@/lib/attribution';
 
-// Records where the visitor came from, once per page load (root layout). Consent: "auto" reads Google Consent Mode;
-// set "banner" for a banner without Consent Mode, "none" for no banner (attribution.ts).
+// Records where the visitor came from and what they did, once per page load (root layout). The settings (days,
+// consent: "auto" reads Google Consent Mode, "banner" for a banner without it, "none" for no banner) are
+// `attribution` in src/content/site.ts.
 export default function Attribution() {
-  useEffect(() => startAttribution({ days: 90, consent: 'auto' }), []);
+  useEffect(() => startAttribution(), []);
   return null;
 }

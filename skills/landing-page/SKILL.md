@@ -38,7 +38,7 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 - **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` (numbers at desktop and
   phone), its `references/qa.md` sections 1 to 4 (the check, its pass marks), `references/figma.md` (small
   Figma calls, for a Figma source), `references/nextjs.md` > Phase 3 (the Next.js attribution the starter follows).
-- **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.1.0 or later): type PHP and
+- **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.3.0 or later): type PHP and
   the static export's mail handler.
 
 ## Rules (always)
@@ -52,15 +52,14 @@ Shared kits, read there and never copied here (not installed: ask the developer 
    Figma source: its spec lines; Figma renders only if pixel-perfect). Within the pass marks, or it is not done. A
    difference the task asks for, or a fix the original needed (overflow, a broken layout), is logged as a decision.
 4. **One form contract, two endpoints.** Every lead form posts `full_name`, `contact_number`, `email`, `notes`,
-   `honeypot`, the reCAPTCHA v3 `token` and the 30 attribution fields: to the starter's API route (Node), or to the
-   PHP boilerplate's handler `partials/form.php` (a static export, or type PHP); both answer the same JSON and use
-   the same env names. An extra field goes to both ends and the email.
+   `honeypot`, the reCAPTCHA v3 `token` and one `attribution` field (JSON): to the starter's API route (Node), or
+   to the PHP boilerplate's handler `partials/form.php` (a static export, or type PHP); both answer the same JSON
+   and use the same env names. An extra field goes to both ends and the email.
    Leads go by email only (the lead email and the visitor's auto-reply, one branded template with the agency
-   badge), never to a file or a database of the build's own. The boilerplate's handler (v2.1.0) sends the lead email
-   only: on its endpoint that gap is a decision in the plan and the report (`references/php.md`).
-5. **Every lead form, every page:** the company attribution standard (the eleven fields, labels and order of
-   convert-to-wordpress, never retyped), honeypot plus reCAPTCHA v3, a per-IP limit, inline errors, a noindex
-   thank-you page with one `generate_lead`, tracking IDs from the environment (nothing loads while they are empty).
+   badge), never to a file or a database of the build's own.
+5. **Every lead form, every page:** the company attribution standard (convert-to-wordpress's lead email and
+   record, never retyped), honeypot plus reCAPTCHA v3, a per-IP limit, inline errors, a noindex thank-you page
+   with one `generate_lead`, tracking IDs from the environment (nothing loads while they are empty).
 6. **Best practice by default.** Semantic HTML, one H1, headings in order, alt text, labels, keyboard and visible
    focus, no console errors. SEO: title, description, canonical, Open Graph, JSON-LD, sitemap, robots. Speed: the
    LCP image never lazy, the rest lazy, sized images, self-hosted fonts with swap, little JavaScript, loaded only
@@ -171,10 +170,9 @@ checks with output, decisions, what the client must do, Findings (not touched)).
 ## Done means
 
 Every section within the look check's pass marks; the code gates and `scripts/self_check.py` pass; a fresh
-reader's last run found 0; on live the form sends with the eleven attribution rows (a UTM lead and a plain lead),
-the auto-reply arrives (or its gap is recorded, on the boilerplate's handler) and `generate_lead` fires once;
-`scripts/live_check.py` passes on live; the Recommended
-additions raised at the plan and decided; the report written and the stop report sent.
+reader's last run found 0; on live the form sends with the intent line and both attribution sections (a UTM
+lead and a plain lead), the auto-reply arrives and `generate_lead` fires once; `scripts/live_check.py` passes on
+live; the Recommended additions raised at the plan and decided; the report written and the stop report sent.
 
 ## In other tools (Codex, Antigravity, T3 Code and others)
 

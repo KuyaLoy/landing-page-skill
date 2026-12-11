@@ -5,6 +5,59 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
+The company's new attribution standard, as convert-to-wordpress 0.16.0 has it. Clients read the lead email first,
+and the old "Lead Attribution" table of eleven rows told them little: the new email says how ready the visitor is
+(the intent score), where the lead came from and what the visitor did before enquiring. The auto-reply gets value
+blocks, and the PHP landing boilerplate's handler sends the same email and an auto-reply from its v2.3.0.
+
+### Changed
+
+- The lead form posts one `attribution` field (JSON) instead of 30 hidden fields; the server reads only that field,
+  so a forged plain field never counts (`src/lib/attribution.ts`, `src/app/api/lead/route.node.ts`).
+- `src/lib/attribution.ts`: one browser record (`kitwp_attr`) with the first and latest touch, each kept 90 days
+  from its own time, and the journey since the last enquiry: visits, engaged time, pages viewed, the last 20 page
+  names, device, clicks and earlier enquiries. The site's own host with or without www and the referral exclusions
+  are never a referrer; a reload is not a new page. Stored visits from 0.3.0 and earlier carry over once.
+- `src/lib/lead-email.ts`: the lead email opens with "HOT LEAD · Intent 45/100" (WARM LEAD 20 to 39, NEW LEAD
+  under 20), then the form's rows without the "Sent from ... on ..." line, then "Where this lead came from" (Source,
+  Campaign, Keyword, Ad, Landing page, Referral URL, First visit) and "What they did" (visits, engaged time and
+  pages, Path, Device, Clicked, Sent from in the site's time zone, Previous enquiry); a row without a value is left
+  out. The landing page is a link only on the site's own host; the plain-text part ends with the lead record.
+- `src/lib/attribution-server.ts`: the standard's checks, the eleven record values (Lead Source is now the channel
+  label, "Paid Search (Google Ads)") and the new columns, every value spreadsheet-safe.
+- `src/lib/attribution-fields.ts`: the names, the nine channel rules with the platform from the click id (ttclid
+  and li_fat_id added), and the intent score, shared by the browser and the server.
+- `generate_lead` carries `lead_channel` and `intent_score`.
+- `scripts/self_check.py`: checks the one `attribution` field and the lead email's sections and rows in order,
+  instead of the hidden names and the eleven labels; `scripts/form-check.mjs` reads the one field and checks
+  `lead_channel` and `intent_score`.
+- The PHP landing boilerplate is pinned at v2.3.0 (SKILL.md, `references/php.md`, `scripts/add_php_mail.py`, the
+  READMEs): its handler now sends the auto-reply with the badge, so the recorded gap is gone.
+- SKILL.md rules 4 and 5 and Done means, `references/qa.md`, `references/start.md`: the new email format in place
+  of the eleven rows; SKILL.md is smaller than 0.3.0.
+
+### Added
+
+- `src/content/site.ts`: the `attribution` settings (days, consent, page names, referral exclusions, click names,
+  platforms, host lists, intent weights, words and labels), used by the browser and the server; the auto-reply's
+  value blocks in `leadForm.autoReply` (rating text and reviews link, up to 4 services, up to 2 next steps), each
+  left out while empty. The visitor's name is capped at 40 characters and never in the subject.
+- `references/nextjs.md` > Upgrading a landing site on the 11-field block: the files to copy, the new `site.ts`
+  keys, then one test lead.
+- `scripts/lead-test.mjs`: the intent line, the two sections and their row order, no Page or Received row, the
+  nine channel rules, a forged plain field, an off-site landing page, spreadsheet-safe values, no script data, the
+  auto-reply's value blocks empty and set, no visitor name in its subject.
+- `tests/test_attribution_040.py`: the field contract, the settings, the email format, the record, the auto-reply
+  blocks, self-check and form-check on the new contract, the v2.3.0 pin, the docs and the version.
+
+### Fixed
+
+- A recent paid click is no longer lost when the first visit expires: each touch has its own 90 days.
+- Personal values in a landing address (a parameter named for an email, phone or name) are removed, not only
+  values holding an "@".
+
 ## [0.3.0] - 2026-12-11
 
 Faster QA, same quality. Responsive checks took screenshots per section, per width and per pass (image tokens

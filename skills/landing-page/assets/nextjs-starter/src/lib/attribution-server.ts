@@ -1,17 +1,27 @@
 import 'server-only';
 
-// Form attribution on the server: a port of convert-to-wordpress's includes/forms-attribution.php (cleaning) and
-// includes/forms-lead-source.php (the eleven fields, the source in words, the email table), 0.12.0 or later.
-// Reporting only: never used to decide anything about a lead.
+// Form attribution on the server: a port of convert-to-wordpress's includes/forms-attribution.php (the checks),
+// forms-lead-source.php (the eleven values, dates in the site's time zone) and forms-lead-record.php (the lead
+// record), 0.16.0 or later. The browser posts one field, "attribution" (JSON, attribution.ts); only that field is
+// read, so a forged plain field (utm_source, lead_source, intent_score...) never counts. Reporting only: nothing here
+// decides anything about a lead.
 
-import { EXTRAS, STANDARD, TOUCH, attributionFieldLimits } from './attribution-fields';
+import { attribution as config, site } from '@/content/site';
+import { COLUMNS, STANDARD, TOUCH, attributionFieldLimits, channelOf, hostIs, intentScore } from './attribution-fields';
 
-type Clean = Record<string, string>;
-type Visit = Record<string, string>;
-export type Row = [label: string, value: string];
+/** Checked attribution values (only the non-empty ones). */
+export type Clean = Record<string, string>;
+type Touch = Record<string, string>;
 
-const chars = (s: string) => Array.from(s);
-const cap = (s: string, max: number) => chars(s).slice(0, max).join('');
+const cap = (s: string, max: number) => Array.from(s).slice(0, max).join('');
+const bare = (host: string) => host.toLowerCase().replace(/^www\./, '');
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+};
 
 /** Like WordPress sanitize_text_field: no tags, no octets, no line breaks or control characters, trimmed. */
 function sanitizeText(value: string): string {
@@ -23,7 +33,17 @@ function sanitizeText(value: string): string {
     .trim();
 }
 
-/** http(s) only: scheme, host, port and path; with query, the query without any pair whose value holds an "@". */
+/** This site's own host (www or not); with ownOnly false, the referral exclusions count too. */
+export function isInternal(host: string, ownOnly = false): boolean {
+  if (host !== '' && bare(host) === bare(hostOf(site.url))) return true;
+  return !ownOnly && hostIs(host.toLowerCase(), config.referralExclusions);
+}
+
+/**
+ * An address as attribution keeps it: http or https, host, port, path (just "/" when it holds an email address) and
+ * (with query) the query without personal values (a parameter named for a person's details or holding an "@"; the
+ * ad platforms' ids are kept). Never the fragment. '' when it is not a web address.
+ */
 export function cleanUrl(url: string, query = false): string {
   let u: URL;
   try {
@@ -32,56 +52,84 @@ export function cleanUrl(url: string, query = false): string {
     return '';
   }
   if (!['http:', 'https:'].includes(u.protocol) || !u.hostname) return '';
-  const keep: string[] = [];
-  if (query && u.search.length > 1) {
-    for (const pair of u.search.slice(1).split('&')) {
-      let decoded = pair;
-      try {
-        decoded = decodeURIComponent(pair.replace(/\+/g, ' '));
-      } catch {
-        // malformed escape: judged as it is
-      }
-      if (pair !== '' && !decoded.includes('@')) keep.push(pair);
+  const decode = (s: string) => {
+    try {
+      return decodeURIComponent(s.replace(/\+/g, ' '));
+    } catch {
+      return s; // malformed escape: judged as it is
     }
+  };
+  const keep = (query && u.search.length > 1 ? u.search.slice(1).split('&') : []).filter((pair) => {
+    const [key, value = ''] = pair.split(/=(.*)/s).map(decode);
+    const safe = /^(gad_|hsa_|gclid|gbraid|wbraid|fbclid|msclkid|ttclid|li_fat_id)/i.test(key);
+    const personal = !safe && /e-?mail|phone|mobile|^tel$|name|surname|address|street|post_?code|zip|dob|birth|user|pass|token/i.test(key);
+    return key !== '' && !personal && !value.includes('@');
+  });
+  const path = decode(u.pathname).includes('@') ? '/' : u.pathname || '/';
+  return `${u.protocol}//${u.host}${path}${keep.length ? `?${keep.join('&')}` : ''}`;
+}
+
+/** One attribution value, checked by its name; '' when it is not valid. */
+function checkValue(name: string, value: unknown): string {
+  if (name === 'page_path' || name === 'previous_enquiries' || name === 'clicks') {
+    const split = name === 'page_path' ? /\s*→\s*/u : /\s*,\s*/;
+    const raw = Array.isArray(value) ? value : typeof value === 'string' ? value.split(split) : [];
+    const items = raw.filter((v) => typeof v === 'string' || typeof v === 'number').map(String).filter(Boolean);
+    if (name === 'previous_enquiries') return items.filter((v) => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(v)).slice(-5).join(', ');
+    const sep = name === 'clicks' ? ',' : '→'; // the list's own separator never inside an item
+    const max = name === 'clicks' ? 40 : 60;
+    const kept = items.map((n) => cap(sanitizeText(n.split(sep).join('-')), max)).filter((n) => n !== '' && !n.includes('@'));
+    return name === 'clicks' ? [...new Set(kept)].slice(-10).join(', ') : kept.slice(-20).join(' → ');
   }
-  return `${u.protocol}//${u.host}${u.pathname || '/'}${keep.length ? `?${keep.join('&')}` : ''}`;
+  const v = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+  if (v === '') return '';
+  if (name.endsWith('landing_page')) return cleanUrl(v, true);
+  if (name.endsWith('referrer')) {
+    const url = cleanUrl(v);
+    return url !== '' && !isInternal(hostOf(url)) ? url : '';
+  }
+  if (name.endsWith('_seen')) return /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/.test(v) ? v : '';
+  if (name === 'visits' || name === 'engaged_seconds' || name === 'pages_viewed') {
+    return /^\d+$/.test(v) ? String(Math.min(Number(v), Number('9'.repeat(attributionFieldLimits()[name])))) : '';
+  }
+  if (name === 'device') return ['mobile', 'tablet', 'desktop'].includes(v) ? v : '';
+  const text = sanitizeText(v);
+  return text.includes('@') ? '' : text;
+}
+
+/** The posted "attribution" field as an object; {} when it is missing or not JSON (no script ran). */
+export function parseAttribution(json: string): Record<string, unknown> {
+  try {
+    const value: unknown = JSON.parse(json);
+    return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
 }
 
 /**
- * Only the 30 attribution names, strings, cleaned and capped; anything else is dropped. Without JavaScript the
- * form page's own address (the Referer) still gives its campaign tags and click ids.
+ * Only the allow-listed names, checked and capped. Without JavaScript nothing is posted, so the form page's own
+ * address (the Referer) still gives the campaign tags and click ids it was opened with.
  */
-export function cleanAttribution(posted: Record<string, unknown>, referer = ''): Clean {
+export function cleanAttribution(values: Record<string, unknown>, referer = ''): Clean {
   const clean: Clean = {};
-  for (const [name, max] of Object.entries(attributionFieldLimits())) {
-    const raw = posted[name];
-    let value = typeof raw === 'string' ? raw.trim() : '';
-    if (value === '') continue;
-    if (name.endsWith('landing_page') || name.endsWith('referrer')) {
-      value = cleanUrl(value, name.endsWith('landing_page'));
-    } else if (name.endsWith('_seen')) {
-      value = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?$/.test(value) ? value : ''; // UTC
-    } else {
-      value = sanitizeText(value);
-    }
-    value = cap(value, max);
-    if (value !== '') clean[name] = value;
-  }
+  const add = (name: string, value: unknown, max: number) => {
+    const v = cap(checkValue(name, value), max);
+    if (v !== '') clean[name] = v;
+  };
+  for (const [name, max] of Object.entries(attributionFieldLimits())) add(name, values[name], max);
   const hasTouch = () => TOUCH.some((name) => name in clean);
   if (referer !== '' && !hasTouch()) {
-    let query: URLSearchParams | null = null;
+    let query: URLSearchParams;
     try {
       query = new URL(referer).searchParams;
     } catch {
-      query = null;
+      query = new URLSearchParams();
     }
-    for (const name of TOUCH) {
-      const value = query ? sanitizeText(query.get(name) ?? '') : '';
-      if (value !== '') clean[name] = cap(value, 200);
-    }
-    if (hasTouch() && !('landing_page' in clean)) {
-      const landing = cleanUrl(referer, true);
-      if (landing !== '') clean.landing_page = landing;
+    for (const name of TOUCH) add(name, query.get(name) ?? '', 200);
+    if (hasTouch()) {
+      add('landing_page', clean.landing_page ?? referer, 1000);
+      clean.last_seen ??= new Date().toISOString().slice(0, 16).replace('T', ' ');
     }
   }
   return clean;
@@ -92,114 +140,81 @@ export function formPage(referer: string | null): string {
   return referer ? cleanUrl(referer, true) : '';
 }
 
-function visits(a: Clean): { first: Visit; last: Visit } {
-  const first: Visit = {};
-  const last: Visit = {};
+/** The visitor's message, for the intent score: the first of the messageFields setting the form posted. */
+export function attributionMessage(posted: Record<string, string>): string {
+  return config.messageFields.map((name) => (posted[name] ?? '').trim()).find(Boolean) ?? '';
+}
+
+/**
+ * The two touches: { first, last }, each with utm_*, the click ids, referrer, landing and time; last is the first
+ * when there is no later one. Empty without script data.
+ */
+export function touches(a: Clean): { first: Touch; last: Touch } {
+  const first: Touch = {};
+  const last: Touch = {};
   for (const name of TOUCH) {
-    const short = name.replace('utm_', '');
     if (a[name] !== undefined) last[name] = a[name];
-    if (a[`first_${short}`] !== undefined) first[name] = a[`first_${short}`];
+    if (a[`first_${name.replace('utm_', '')}`] !== undefined) first[name] = a[`first_${name.replace('utm_', '')}`];
   }
-  const map: Array<[string, string]> = [
-    ['referrer', 'referrer'],
-    ['landing', 'landing_page'],
-    ['time', 'seen'],
-  ];
-  for (const [key, name] of map) {
+  for (const [key, name] of [['referrer', 'referrer'], ['landing', 'landing_page'], ['time', 'seen']]) {
     const lastName = key === 'time' ? 'last_seen' : name;
     if (a[lastName] !== undefined) last[key] = a[lastName];
     if (a[`first_${name}`] !== undefined) first[key] = a[`first_${name}`];
   }
-  return { first, last };
+  return { first, last: a.last_seen !== undefined ? last : first };
 }
 
-const isEmpty = (v: Visit) => Object.keys(v).length === 0;
-
-/** The visit in words: Google Ads, Microsoft Ads, "source / medium", Facebook / Instagram, search, a link, Direct. */
-export function sourceInWords(visit: Visit): string {
-  if (['gclid', 'gbraid', 'wbraid', 'gad_campaignid'].some((name) => visit[name])) return 'Google Ads';
-  if (visit.msclkid) return 'Microsoft Ads';
-  if (visit.utm_source) return visit.utm_source + (visit.utm_medium ? ` / ${visit.utm_medium}` : '');
-  if (visit.fbclid) return 'Facebook / Instagram';
-  if (visit.referrer) {
-    let host = '';
-    try {
-      host = new URL(visit.referrer).hostname.toLowerCase();
-    } catch {
-      host = '';
-    }
-    const engines: Array<[string, string]> = [
-      ['google.', 'Google search'],
-      ['bing.', 'Bing search'],
-      ['yahoo.', 'Yahoo search'],
-      ['duckduckgo.', 'DuckDuckGo search'],
-    ];
-    for (const [needle, label] of engines) if (host.includes(needle)) return label;
-    return `${host !== '' ? host.replace(/^www\./, '') : 'Another website'} (link)`;
-  }
-  return 'Direct';
+/** A UTC "YYYY-MM-DD HH:MM" (or a date alone) as a Date; null when it is not one. */
+export function utcTime(stamp: string | undefined): Date | null {
+  const m = /^(\d{4}-\d{2}-\d{2})( \d{2}:\d{2})?$/.exec(stamp ?? '');
+  const d = m ? new Date(`${m[1]}T${(m[2] ?? ' 00:00').trim()}:00Z`) : null;
+  return d && !Number.isNaN(d.getTime()) ? d : null;
 }
 
-/** A UTC "YYYY-MM-DD HH:MM" (or a date alone) as YYYY-MM-DD in the site's time zone. */
-function localDate(stamp: string | undefined, timeZone: string): string {
-  const s = stamp ?? '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s)) return '';
-  const d = new Date(`${s.replace(' ', 'T')}:00Z`);
-  if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+/** A time's date as YYYY-MM-DD in the site's time zone. */
+function localDate(stamp: string | undefined): string {
+  const d = utcTime(stamp);
+  const format = { timeZone: site.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' } as const;
+  return d ? new Intl.DateTimeFormat('en-CA', format).format(d) : '';
 }
 
-/** The eleven standard values, "none" for an empty one. */
-export function attributionValues(a: Clean, page: string, timeZone: string): Record<string, string> {
-  const v = visits(a);
-  const first = v.first;
-  const last = isEmpty(v.last) ? first : v.last;
-  let campaign = last.gad_campaignid ?? last.utm_id ?? '';
-  if (campaign === '' && /^\d+$/.test(last.utm_campaign ?? '')) campaign = last.utm_campaign;
+/**
+ * The lead record: the eleven standard values ("none" when empty; Lead Source and First Touch Source the channel
+ * label, "Not recorded" without script data; Google Ads Campaign ID gad_campaignid, else utm_id, else a numeric
+ * utm_campaign), then the columns (channel, platform, intent score, the journey). Every value spreadsheet-safe.
+ */
+export function leadRecord(a: Clean, page: string, message: string): Record<string, string> {
+  const { first, last } = touches(a);
+  const has = (t: Touch) => Object.keys(t).length > 0;
+  const seen = a.last_seen !== undefined || a.first_seen !== undefined;
+  const ch = channelOf(last);
   const values: Record<string, string> = {
-    lead_source: !isEmpty(last) ? sourceInWords(last) : 'Not recorded',
-    google_ads_campaign_id: campaign,
+    ...a,
+    lead_source: has(last) ? ch.label : 'Not recorded',
+    google_ads_campaign_id: last.gad_campaignid ?? last.utm_id ?? (/^\d+$/.test(last.utm_campaign ?? '') ? last.utm_campaign : ''),
     google_click_id: last.gclid ?? '',
     landing_page: last.landing ?? '',
     referrer: last.referrer ?? '',
-    lead_source_date: localDate(last.time, timeZone),
+    lead_source_date: localDate(last.time),
     form_submitted_from: page,
-    first_touch_source: !isEmpty(first) ? sourceInWords(first) : '',
-    first_visit_date: localDate(first.time, timeZone),
+    first_touch_source: has(first) ? channelOf(first).label : '',
+    first_visit_date: localDate(first.time),
     first_touch_landing_page: first.landing ?? '',
     first_touch_referrer: first.referrer ?? '',
+    lead_channel: seen ? ch.channel : '',
+    lead_platform: seen ? ch.platform : '',
+    intent_score: String(intentScore(a, message)),
   };
-  for (const key of Object.keys(values)) if (values[key].trim() === '') values[key] = 'none';
-  return values;
+  const record: Record<string, string> = {};
+  for (const [name] of STANDARD) record[name] = csvSafe(values[name].trim() || 'none');
+  for (const [name] of COLUMNS) record[name] = csvSafe(values[name] ?? '');
+  return record;
 }
 
-/** The extra rows: present values only; the first visit's only when they differ from the latest touch's. */
-function extraRows(a: Clean): Row[] {
-  const withoutPages = { ...a };
-  delete withoutPages.landing_page;
-  delete withoutPages.referrer;
-  const v = visits(withoutPages);
-  const last = isEmpty(v.last) ? v.first : v.last;
-  const rows: Row[] = [];
-  const firstRows: Row[] = [];
-  for (const [name, label] of EXTRAS) {
-    if (last[name] !== undefined && !['gclid', 'gad_campaignid'].includes(name)) rows.push([label, last[name]]);
-    if (v.first[name] !== undefined && last[name] !== v.first[name]) {
-      firstRows.push([`First Touch ${label}`, v.first[name]]);
-    }
-  }
-  return [...rows, ...firstRows];
+/** A leading = + - @ tab or return would run as a formula when a CSV export is opened: it gets an apostrophe. */
+export function csvSafe(value: string): string {
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
 }
-
-/** The eleven rows in order, then the extra rows. */
-export function attributionRows(a: Clean, page: string, timeZone: string): Row[] {
-  const values = attributionValues(a, page, timeZone);
-  return [...STANDARD.map(([name, label]): Row => [label, values[name] || 'none']), ...extraRows(a)];
-}
-
-const esc = (t: string) =>
-  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** The title row's colours: the brand colour with black (#1a1a1a) or white text, whichever contrasts more. */
 export function titleColours(brand: string): [string, string] {
@@ -214,30 +229,4 @@ export function titleColours(brand: string): [string, string] {
   const dark = (lum + 0.05) / (0.0103 + 0.05); // #1a1a1a's luminance is 0.0103
   const light = 1.05 / (lum + 0.05);
   return [`#${hex.toLowerCase()}`, dark >= light ? '#1a1a1a' : '#ffffff'];
-}
-
-/** The lead email's Lead Attribution table (HTML), every value escaped. */
-export function attributionTableHtml(rows: Row[], brand: string): string {
-  const cell = 'border:1px solid #dddddd;text-align:left;padding:8px 10px;vertical-align:top;';
-  const body = rows
-    .map(
-      ([label, value]) =>
-        `<tr><td style="${cell}width:38%;background-color:#fafafa;font-weight:bold;">${esc(label)}</td>` +
-        `<td style="${cell}word-break:break-all;">${esc(value)}</td></tr>`,
-    )
-    .join('');
-  const [bg, ink] = titleColours(brand);
-  return (
-    '<table role="presentation" width="100%" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;' +
-    'line-height:1.4;color:#333333;border-collapse:collapse;width:100%;margin-top:16px;"><tbody>' +
-    `<tr><td style="${cell}background-color:${bg};border-color:${bg};color:${ink};" colspan="2">` +
-    '<b>Lead Attribution</b></td></tr>' +
-    body +
-    '</tbody></table>'
-  );
-}
-
-/** The plain-text form: "Label: value" lines under "Lead Attribution". */
-export function attributionTableText(rows: Row[]): string {
-  return ['Lead Attribution', ...rows.map(([label, value]) => `${label}: ${value}`)].join('\n');
 }

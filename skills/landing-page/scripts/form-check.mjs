@@ -1,7 +1,7 @@
 // form-check.mjs: the lead form in a real browser, on a LOCAL site only (emails captured or dry-run, never sent):
-// the page opened with every campaign tag and click id, the hidden attribution fields filled (all 28 a visit
-// without another site's referrer gives), a test lead sent, the thank-you page reached, exactly one generate_lead
-// in the dataLayer, and none after a refresh. Test leads on live are sent by hand (references/qa.md > Live checks).
+// the page opened with every campaign tag and click id, the one hidden "attribution" field filled (JSON: every name
+// a visit without another site's referrer gives), a test lead sent, the thank-you page reached, exactly one
+// generate_lead (with lead_channel and intent_score) in the dataLayer, and none after a refresh. Test leads on live are sent by hand (references/qa.md > Live checks).
 // Needs Playwright in the project (or globally), as baseline.mjs.
 //
 //   node form-check.mjs --base http://localhost:3000 [--route /] [--thankyou /thankyou/] [--out _landing/qa]
@@ -13,13 +13,15 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const TOUCH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid',
-  'wbraid', 'fbclid', 'msclkid', 'gad_campaignid'];
-// What the page is opened with; the hidden fields must carry each value back.
+  'wbraid', 'msclkid', 'fbclid', 'ttclid', 'li_fat_id', 'gad_campaignid'];
+// What the page is opened with; the attribution field must carry each value back.
 const VALUES = { utm_source: 'qa', utm_medium: 'test', utm_campaign: 'launch', utm_term: 'term', utm_content: 'content',
-  utm_id: '456', gclid: 'TEST', gbraid: 'GB', wbraid: 'WB', fbclid: 'FB', msclkid: 'MS', gad_campaignid: '123' };
-// Every hidden name except referrer and first_referrer (they need a visit from another site).
+  utm_id: '456', gclid: 'TEST', gbraid: 'GB', wbraid: 'WB', msclkid: 'MS', fbclid: 'FB', ttclid: 'TT', li_fat_id: 'LI',
+  gad_campaignid: '123' };
+// Every name in the field except referrer and first_referrer (they need a visit from another site), clicks and
+// previous_enquiries (only with click data or an earlier enquiry).
 const EXPECTED = [...TOUCH, 'landing_page', 'last_seen', ...TOUCH.map((k) => `first_${k.replace('utm_', '')}`),
-  'first_landing_page', 'first_seen'];
+  'first_landing_page', 'first_seen', 'visits', 'engaged_seconds', 'pages_viewed', 'page_path', 'device', 'sent_page'];
 
 const unmangle = (p) => {
   // Git Bash turns "/thankyou/" into "C:/Program Files/Git/thankyou/": take it back.
@@ -94,13 +96,18 @@ try {
       await field.first().fill(value, { timeout: 5000 });
     }
     if (check(missing.length === 0, 'the form has the contract\'s fields', `missing ${missing.join(', ')}`)) {
-      const hidden = await form.evaluate((f) =>
-        Object.fromEntries([...f.querySelectorAll('input[type="hidden"]')].map((i) => [i.name, i.value])),
-      );
-      const absent = EXPECTED.filter((name) => !hidden[name]);
-      check(absent.length === 0, `hidden fields: all ${EXPECTED.length} attribution names filled`, `empty: ${absent.join(', ')}`);
+      await form.locator('[name="full_name"]').first().focus(); // the field is (re)filled when a form is first used
+      const raw = await form.evaluate((f) => f.querySelector('input[type="hidden"][name="attribution"]')?.value ?? '');
+      let hidden = {};
+      try {
+        hidden = JSON.parse(raw) || {};
+      } catch {
+        hidden = {};
+      }
+      const absent = EXPECTED.filter((name) => hidden[name] === undefined || hidden[name] === '');
+      check(absent.length === 0, `the attribution field: all ${EXPECTED.length} names filled`, `empty: ${absent.join(', ')}`);
       const wrong = TOUCH.filter((k) => hidden[k] !== VALUES[k] || hidden[`first_${k.replace('utm_', '')}`] !== VALUES[k]);
-      check(wrong.length === 0, 'hidden fields carry the campaign tags back', `different: ${wrong.join(', ')}`);
+      check(wrong.length === 0, 'the attribution field carries the campaign tags back', `different: ${wrong.join(', ')}`);
 
       await Promise.all([
         page.waitForURL((u) => onThankYou(u.href), { timeout: 30000 }),
@@ -109,8 +116,9 @@ try {
       if (check(onThankYou(page.url()), 'the thank-you page is reached', page.url())) {
         await page.waitForTimeout(1000);
         const events = await leadEvents(page);
-        check(events.length === 1 && events[0].lead_source === 'qa' && events[0].lead_medium === 'test',
-          'one generate_lead with source qa / test', JSON.stringify(events));
+        check(events.length === 1 && events[0].lead_source === 'qa' && events[0].lead_medium === 'test' &&
+          events[0].lead_channel === 'Paid Search' && Number.isInteger(events[0].intent_score),
+        'one generate_lead with source qa / test, lead_channel and intent_score', JSON.stringify(events));
         await page.reload({ waitUntil: 'networkidle' });
         await page.waitForTimeout(1000);
         const again = await leadEvents(page);

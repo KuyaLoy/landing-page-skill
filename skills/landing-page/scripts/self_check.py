@@ -5,10 +5,11 @@
 
 Checks what a reader would otherwise check by hand: no secrets or .env files in git, .env.example with names only,
 no server secret in a NEXT_PUBLIC_ name or in the browser bundle, the lead form's field names and honeypot, the
-company attribution standard in the source (the twelve campaign and click names and the visit fields present; the
-eleven labels in order wherever they are listed), a noindex thank-you page, robots and sitemap, JSON-LD, security
-headers, the private folder out of the web root, and `php -l` on PHP files. Presence checks only: the first-visit
-names are built in code, so scripts/form-check.mjs proves all of them in a browser. One line per check (PASS, FAIL
+company attribution standard in the source (the one "attribution" field and the campaign, click and journey names
+it carries; the lead email's two sections and their rows in order wherever they are listed), a noindex thank-you
+page, robots and sitemap, JSON-LD, security headers, the private folder out of the web root, and `php -l` on PHP
+files. Presence checks only: the first-visit names are built in code, so scripts/form-check.mjs proves all of them
+in a browser. One line per check (PASS, FAIL
 or SKIP), then a summary line. Exit 1 when any check fails. Standard library only.
 """
 from __future__ import annotations
@@ -22,10 +23,16 @@ import sys
 from pathlib import Path
 
 TOUCH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id',
-         'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'gad_campaignid']
-LABELS = ['Lead Source', 'Google Ads Campaign ID', 'Google Click ID', 'Landing Page', 'Referrer', 'Lead Source Date',
-          'Form Submitted From', 'First Touch Source', 'First Visit Date', 'First Touch Landing Page',
-          'First Touch Referrer']
+         'gclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid', 'ttclid', 'li_fat_id', 'gad_campaignid']
+# The names inside the one "attribution" field (convert-to-wordpress forms-email.md, 0.16.0 or later).
+NAMES = TOUCH + ['landing_page', 'referrer', 'last_seen', 'first_landing_page', 'first_referrer', 'first_seen',
+                 'visits', 'engaged_seconds', 'pages_viewed', 'page_path', 'device', 'sent_page']
+# The lead email's two sections, and their row labels in this order.
+SECTIONS = ['Where this lead came from', 'What they did']
+# The field itself: a form input named "attribution" (JS or HTML), or the server reading it ($_POST['attribution']).
+FIELD = re.compile(r'''name\s*[=:]\s*["']attribution["']|\[["']attribution["']\]''')
+ROWS = ['Source', 'Campaign', 'Keyword', 'Ad', 'Landing page', 'Referral URL', 'First visit', 'Path', 'Device',
+        'Clicked', 'Sent from', 'Previous enquiry']
 FORM_FIELDS = ['full_name', 'contact_number', 'email', 'honeypot', 'token']
 # Names whose default values may stand in .env.example (the PHP landing boilerplate's defaults, never secrets).
 ENV_DEFAULTS = {'SMTP_PORT', 'SMTP_ENCRYPTION', 'RECAPTCHA_MIN_SCORE', 'FORM_RATE_LIMIT', 'FORM_RATE_ATTEMPTS',
@@ -86,6 +93,12 @@ def read(path: Path) -> str:
 def is_text(path: Path) -> bool:
     name = path.name.lower()
     return path.suffix.lower() in TEXT_SUFFIXES or name.startswith('.env') and not name.endswith('.lock')
+
+
+def quoted_at(text: str, word: str) -> int:
+    """Where a word first stands in quotes, single or double; -1 when it never does."""
+    found = [i for i in (text.find(f"'{word}'"), text.find(f'"{word}"')) if i >= 0]
+    return min(found) if found else -1
 
 
 def detect_type(root: Path) -> str:
@@ -153,19 +166,16 @@ def check_nextjs(root: Path, files: list[Path], r: Report) -> None:
         missing = [n for n in FORM_FIELDS if f"'{n}'" not in text and f'"{n}"' not in text]
         r.check(not missing, 'lead form field names (full_name, contact_number, email, honeypot, token)',
                 'missing ' + ', '.join(missing))
-    names = TOUCH + ['landing_page', 'referrer', 'last_seen', 'first_landing_page', 'first_referrer', 'first_seen']
-    missing = [n for n in names if n not in every]
-    r.check(not missing, 'attribution: the hidden field names', 'missing ' + ', '.join(missing))
-    # Every file that lists all eleven labels (in either quote style) must list them in the standard's order.
-    def where(text: str, label: str) -> int:
-        found = [i for i in (text.find(f"'{label}'"), text.find(f'"{label}"')) if i >= 0]
-        return min(found) if found else -1
-
-    listing = {f: [where(t, label) for label in LABELS] for f, t in code.items()
-               if all(where(t, label) >= 0 for label in LABELS)}
+    missing = [n for n in ['attribution'] + NAMES if n not in every]
+    r.check(not missing and bool(FIELD.search(every)), 'attribution: one attribution field and its names',
+            'missing ' + ', '.join(missing or ['the "attribution" field']))
+    # Every file that lists all the email's rows (in either quote style) must list them in this order.
+    listing = {f: [quoted_at(t, label) for label in ROWS] for f, t in code.items()
+               if all(quoted_at(t, label) >= 0 for label in ROWS)}
     wrong = [f.relative_to(root).as_posix() for f, pos in listing.items() if pos != sorted(pos)]
-    r.check(bool(listing) and not wrong, 'attribution: the eleven labels in order',
-            ('out of order in ' + ', '.join(wrong)) if wrong else 'no source file lists them')
+    titled = all(title in every for title in SECTIONS)
+    r.check(bool(listing) and not wrong and titled, 'attribution: the lead email\'s sections and rows in order',
+            ('out of order in ' + ', '.join(wrong)) if wrong else 'no source file lists the sections and rows')
     thanks = [f for f in src if re.search(r'(^|/)app/thankyou/page\.(t|j)sx?$', f.relative_to(root).as_posix())]
     r.check(bool(thanks) and all(re.search(r'index:\s*false', code[f]) for f in thanks),
             'thank-you page is noindex (app/thankyou/page)', 'missing, or robots index not false')
@@ -199,9 +209,11 @@ def check_php(root: Path, files: list[Path], r: Report) -> None:
                 broken.append(f.relative_to(root).as_posix())
         r.check(not broken, f'php -l on every PHP file ({len(php_files)})', ', '.join(broken[:5]))
     every = '\n'.join(read(f) for f in files if f.suffix in {'.php', '.js'} and 'vendor' not in f.parts)
-    missing = [n for n in TOUCH + ['landing_page', 'referrer', 'last_seen'] if n not in every]
-    r.check(not missing, 'attribution: the hidden field names', 'missing ' + ', '.join(missing))
-    r.check(all(label in every for label in LABELS), 'attribution: the eleven labels', 'labels missing')
+    missing = [n for n in ['attribution'] + NAMES if n not in every]
+    r.check(not missing and bool(FIELD.search(every)), 'attribution: one attribution field and its names',
+            'missing ' + ', '.join(missing or ['the "attribution" field']))
+    gone = [label for label in SECTIONS + ROWS if label not in every]
+    r.check(not gone, 'attribution: the lead email\'s sections and rows', 'missing ' + ', '.join(gone))
     thanks = [f for f in php_files if f.stem in {'thankyou', 'thank-you'}]
     r.check(bool(thanks) and all('noindex' in read(f) for f in thanks), 'thank-you page is noindex',
             'missing, or no noindex')

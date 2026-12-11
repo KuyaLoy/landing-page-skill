@@ -1,6 +1,6 @@
 # Type PHP: the landing boilerplate
 
-The PHP landing boilerplate (github.com/KuyaLoy/tw-landing-boirlerplate, **v2.1.0 or later**) is the base: PHP
+The PHP landing boilerplate (github.com/KuyaLoy/tw-landing-boirlerplate, **v2.3.0 or later**) is the base: PHP
 partials, a data file for the copy, Tailwind optional (`npm run build -- --no-tailwind` keeps custom CSS as it is),
 its form partial `partials/lead-form.php` and handler `partials/form.php` (`mail()` by default, PHPMailer over SMTP
 when `SMTP_HOST` is set, `MAIL_DRY_RUN` locally), the attribution standard, GTM, GA4 and Meta from `.env` with
@@ -10,16 +10,16 @@ headers, a per-IP limit, PHP 8.1 or later, and a GitHub to cPanel workflow (FTPS
 this file says the order and what this skill adds. Its `.claude/` kit (agents and recipes: section extraction, Figma
 frames, merging mobile and desktop) stays in the boilerplate for now: read the one recipe a step needs, there.
 
-**Its handler sends the lead email only.** v2.1.0 has no visitor auto-reply and no agency badge in the email
-(SKILL.md rule 4 asks for both): record that as a decision in the plan and the report, and list it under "Findings
-(not touched)" for the boilerplate, until a release of it adds them.
+**Its handler sends both emails from v2.3.0:** the lead email in the attribution standard's format and the
+visitor's auto-reply, both with the agency badge, from one `attribution` field (the Next.js starter's contract).
+An older tag has the 11-field email and no auto-reply: start from v2.3.0 or later.
 
 ## Phase 1: setup
 
-1. **The boilerplate at its tag:** `git clone --depth 1 --branch v2.1.0 https://github.com/KuyaLoy/tw-landing-boirlerplate <folder>`
+1. **The boilerplate at its tag:** `git clone --depth 1 --branch v2.3.0 https://github.com/KuyaLoy/tw-landing-boirlerplate <folder>`
    (the latest tag: `git ls-remote --tags` on the repo), remove its `.git`, `git init`, add `_landing/` to its
    `.gitignore` and an `.htaccess` with `Require all denied` inside `_landing/`, and commit it as "boilerplate
-   v2.1.0". The project is the client's own repo; the boilerplate repo is never pushed to.
+   v2.3.0". The project is the client's own repo; the boilerplate repo is never pushed to.
 2. **Its setup, by its README** > Getting Started and > What to Edit for Each New Project: site info in
    `config/config.php`, `.env` from `.env.example` (names only in git; the developer types the values), colours,
    fonts, images, `data/global-content.php`; `npm ci`, then its build.
@@ -43,8 +43,9 @@ PHP echoes. `check.mjs` on each section before the next.
 field and the error elements), the handler as shipped (README > Contact Form Setup). An extra field goes into the
 form partial, the handler's checks and the lead email. Proof, with `MAIL_DRY_RUN=1` in the local `.env`:
 `node <skill>/scripts/form-check.mjs --base http://<site>.test --thankyou /thankyou` (campaign tags in, the
-thank-you page, one `generate_lead`), then the dry-run email in `storage/mail/` shows the eleven rows. Its browser
-keys are `lp_*` (the Next.js starter's are `kitwp_*`, as figma-to-wordpress's Next.js spec): each site uses its own.
+thank-you page, one `generate_lead`), then the dry-run mail in `storage/mail/` shows the intent line, both
+attribution sections and the auto-reply. Its browser keys are `lp_*` (the Next.js starter's are `kitwp_*`, as
+figma-to-wordpress's Next.js spec): each site uses its own.
 
 ## Phase 4: SEO, speed, security
 
@@ -63,7 +64,7 @@ thank-you, robots, JSON-LD, the dot-file rule), the build, the look check.
 A Next.js static export (`references/deploy.md`) posts its form to this same handler. From the app's folder:
 
 ```
-python3 <skill>/scripts/add_php_mail.py <boilerplate clone> . --ref v2.1.0
+python3 <skill>/scripts/add_php_mail.py <boilerplate clone> . --ref v2.3.0
 ```
 
 It copies `partials/form.php` and the files it includes (`config/config.php`, `env.php`, `security.php`,

@@ -101,8 +101,8 @@ what, the evidence, blocker or major or minor).
 - Phase 2: the look check per section; no page-level `'use client'`; images, fonts, tokens and content as
   `references/nextjs.md` (or `references/php.md`) says; nothing left from the old form.
 - Phase 3: the form contract (rule 4), inline errors, honeypot, reCAPTCHA, the lead test's PASS lines, the lead
-  email with the eleven rows (Node route: and the auto-reply, both with the badge; the boilerplate's handler: the
-  gap recorded), the thank-you event once.
+  email with the intent line and both attribution sections, the auto-reply, both with the badge, the thank-you
+  event once.
 - Phase 4: metadata, JSON-LD, sitemap, robots, noindex pages, headers, no server value in client code, the build
   without warnings, `self_check.py` with no FAIL.
 
@@ -119,7 +119,7 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
 | Plan | brief saved verbatim; intake answered or defaulted; Recommended additions in five areas; the `Design skill:` and `QA scope:` lines; the go quoted |
 | 1 | original commit hash; markers commit; `baseline.mjs` OK line; the build's result line |
 | 2 | `check.mjs` summary per section (0 issues or a listed decision); lint and types clean |
-| 3 | `npm run test:lead` result line (Next.js); `form-check.mjs` summary with 0 failed; the eleven rows seen in the email |
+| 3 | `npm run test:lead` result line (Next.js); `form-check.mjs` summary with 0 failed; the intent line and both sections seen in the email |
 | 4 | the build without warnings; `self_check.py` summary with 0 failed |
 | QA until 0 | the fresh reader's last list: 0 findings |
 | 6 | the workflow run: the package gate's OK line and the upload summary |
@@ -133,10 +133,10 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
    without the secret, and the check fails a page without the site key.
 2. **Test leads**, after the developer agrees, by convert-to-wordpress's `references/qa-report.md` > Test leads: one
    from the page opened with `?utm_source=qa&utm_medium=test&utm_campaign=launch&gclid=TEST&gad_campaignid=123`
-   (the email's Lead Attribution table shows them: Lead Source "Google Ads", Campaign ID 123, Click ID TEST) and
-   one from a plain visit (Lead Source "Direct", "none" rows). The lead email arrives; on the Node route the
-   auto-reply too, both with the badge (the boilerplate's handler: its recorded gap); `generate_lead` shows once in
-   the dataLayer (GTM preview or the browser console) and not on a refresh.
+   (the email: Source "Paid Search (Google Ads)", Campaign "launch", the landing page with its tags) and one from a
+   plain visit (Source "Direct"). The lead email arrives, the auto-reply too, both with the badge; `generate_lead`
+   (with `lead_channel` and `intent_score`) shows once in the dataLayer (GTM preview or the browser console) and
+   not on a refresh.
 3. **Speed:** PageSpeed Insights on the live address, mobile and desktop, by its `references/qa-report.md` > Speed;
    the scores and the LCP element in the report.
 4. **The report** (`_landing/report.md`) by its `references/qa-report.md` > The report: DONE first, what changed,

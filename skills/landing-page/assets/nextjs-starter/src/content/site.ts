@@ -40,7 +40,61 @@ export const leadForm = {
   phoneError: 'Please enter a valid Australian phone number (10 digits, starting 0).',
   autoReply: {
     on: true,
-    subject: 'Thanks for your enquiry',
+    subject: 'Thanks for your enquiry', // never the visitor's name
     intro: 'Thanks for getting in touch. We have your details and will be in touch shortly.',
+    // Value blocks, each left out while empty. Links: https addresses or paths on this site.
+    rating: '', // plain text, e.g. 'Rated 4.9 on Google' (no widget or review count: an email runs no script)
+    reviewsLink: '', // "Read our reviews" links here
+    services: [] as Array<{ label: string; link: string }>, // up to 4
+    nextSteps: [] as Array<{ label: string; link: string }>, // up to 2, e.g. a guide or the FAQ page
   },
+};
+
+// The company attribution standard's settings (convert-to-wordpress kitwp_attribution_config()), used by the browser
+// (attribution.ts) and the server (attribution-server.ts, lead-email.ts) alike. Change a value here, never there.
+export const attribution = {
+  days: 90, // each touch is kept this many days from its own time; 0 = this visit only
+  consent: 'auto' as 'auto' | 'banner' | 'none', // auto: Google Consent Mode; banner: window.kitwpConsent(true | false)
+  pageNames: {} as Record<string, string>, // path => name on the Path line, e.g. '/our-prices-2025/': 'Pricing'
+  referralExclusions: [] as string[], // hosts never counted as a referral (a booking or payment site)
+  clickNames: {
+    phone: 'Phone',
+    email: 'Email',
+    directions: 'Directions',
+    booking: 'Booking',
+    sign_up: 'Sign up',
+    app_download: 'App download',
+  } as Record<string, string>,
+  platforms: {
+    gclid: 'Google Ads',
+    gbraid: 'Google Ads',
+    wbraid: 'Google Ads',
+    msclkid: 'Microsoft Ads',
+    fbclid: 'Meta',
+    ttclid: 'TikTok Ads',
+    li_fat_id: 'LinkedIn Ads',
+  } as Record<string, string>,
+  aiHosts: {
+    'chatgpt.com': 'ChatGPT',
+    'perplexity.ai': 'Perplexity',
+    'gemini.google.com': 'Gemini',
+    'copilot.microsoft.com': 'Copilot',
+    'claude.ai': 'Claude',
+  } as Record<string, string>,
+  searchHosts: ['google.*', 'bing.com', 'duckduckgo.com', 'yahoo.com'],
+  socialHosts: ['facebook.com', 'instagram.com', 'linkedin.com', 'lnkd.in', 'tiktok.com', 'x.com', 't.co', 'twitter.com',
+    'youtube.com', 'youtu.be'],
+  weights: {
+    engaged_2_5_min: 10,
+    engaged_over_5_min: 20,
+    pages_3_5: 5,
+    pages_6_plus: 10,
+    visit_2: 10,
+    visit_3_plus: 15,
+    message_over_100: 10,
+    message_timing_budget: 10,
+  } as Record<string, number>,
+  words: ['this week', 'ASAP', '$', 'quote', 'price'],
+  labels: [[40, 'HOT LEAD'], [20, 'WARM LEAD'], [0, 'NEW LEAD']] as Array<[number, string]>, // lowest score => label
+  messageFields: ['notes'], // the form's message, for the intent score
 };

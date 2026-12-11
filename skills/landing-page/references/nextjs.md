@@ -77,11 +77,14 @@ note the section's expected diff. Anything the task did not ask for and that is 
   (SMTP, `FORM_*_EMAIL`, `RECAPTCHA_SECRET_KEY`) at run time on the host.
 - Prove it: `npm run build && npm run test:lead > _landing/logs/lead-test.log 2>&1` (the server side: its result
   line and any FAIL in the report); then, with the site running locally and `MAIL_DRY_RUN=1`,
-  `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the hidden
-  fields, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then one look at the lead
-  email and the auto-reply in `.mail-dry-run/`.
+  `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the
+  `attribution` field, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then one look at
+  the lead email and the auto-reply in `.mail-dry-run/`.
 - The attribution follows figma-to-wordpress's `references/nextjs.md` > Phase 3 and convert-to-wordpress's standard;
-  the starter implements it. Never rename its fields or storage keys.
+  the starter implements it. Never rename its fields or storage keys. Its settings (days, consent, page names,
+  referral exclusions, intent weights and labels) are `attribution` in `site.ts`, used by browser and server alike.
+- The auto-reply's value blocks, from the task, in `site.ts` `leadForm.autoReply`: the rating as text and a reviews
+  link, up to 4 services, up to 2 next steps (a guide, the FAQ); each one left out while empty.
 
 ## Phase 4: SEO, speed, security
 
@@ -103,3 +106,15 @@ Vercel (the default) builds with `npm run build` itself; the env values live in 
 cPanel; it stops when `.next/standalone/server.js` is missing); each ends with the package gate. The export needs the PHP
 mail handler in `php/` first (`scripts/add_php_mail.py`, `references/php.md` > The mail handler behind a static
 export). Steps and secrets: `references/deploy.md`.
+
+## Upgrading a landing site on the 11-field block
+
+A live Next.js landing page built with the starter before landing-page 0.4.0 (the "Lead Attribution" table of
+eleven rows) is brought up to the standard's format as its own task: copy over the site's own copies
+`src/lib/attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`, `lead-email.ts`,
+`src/app/api/lead/route.node.ts`, `src/components/Attribution.tsx` and `scripts/lead-test.mjs`; add the
+`attribution` block and the `leadForm.autoReply` keys (`rating`, `reviewsLink`, `services`, `nextSteps`) to its
+`site.ts`; then the code gates, `npm run test:lead`, and one test lead with the Prove-it address of
+convert-to-wordpress's forms-email.md. Stored visits carry over (`kitwp_attr_first`, `kitwp_attr_last` are read
+once). A static export also needs the boilerplate's handler at v2.3.0 (`add_php_mail.py --ref v2.3.0 --force`, then
+the site's values set again).

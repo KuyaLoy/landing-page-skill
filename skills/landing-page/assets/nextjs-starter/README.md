@@ -29,14 +29,16 @@ npm run dev                    # without SMTP_HOST, emails go to .mail-dry-run/ 
 ## The lead form
 
 `src/components/LeadForm.tsx` posts `full_name`, `contact_number`, `email`, `notes`, the `honeypot` field, the
-reCAPTCHA v3 `token` and the 30 attribution fields (`src/lib/attribution.ts`), the same names as the PHP landing
-boilerplate's handler. Node: `src/app/api/lead/route.node.ts` checks the honeypot, reCAPTCHA, the fields (zod) and
-a per-IP limit, works out the eleven attribution fields (`src/lib/attribution-server.ts`), sends the lead email and
-the auto-reply (`src/lib/lead-email.ts`, `src/lib/mail.ts`), and answers JSON (the enhanced form) or a 303 to
+reCAPTCHA v3 `token` and one `attribution` field (JSON, `src/lib/attribution.ts`), the same names as the PHP
+landing boilerplate's handler. Node: `src/app/api/lead/route.node.ts` checks the honeypot, reCAPTCHA, the fields
+(zod) and a per-IP limit, checks the attribution (`src/lib/attribution-server.ts`; channel and intent score in
+`src/lib/attribution-fields.ts`, settings in `src/content/site.ts`), sends the lead email (intent line, "Where this
+lead came from", "What they did") and the auto-reply with its value blocks (`src/lib/lead-email.ts`,
+`src/lib/mail.ts`), and answers JSON (the enhanced form) or a 303 to
 `/thankyou/` or `/form-error/` (no JavaScript). `/thankyou/` is noindex and pushes one `generate_lead`.
 
 Static export (`BUILD_MODE=export`): the API route is left out (`pageExtensions`), and the form posts to
-`/partials/form.php`, the PHP landing boilerplate's handler (v2.1.0 or later), which the skill's
+`/partials/form.php`, the PHP landing boilerplate's handler (v2.3.0 or later), which the skill's
 `scripts/add_php_mail.py` copies into `php/`. Both endpoints answer the same JSON (`ok`, `code`, `message`,
 `errors`) and the same limits (`FORM_RATE_LIMIT` sent leads, `FORM_RATE_ATTEMPTS` posts, per `FORM_RATE_WINDOW`).
 

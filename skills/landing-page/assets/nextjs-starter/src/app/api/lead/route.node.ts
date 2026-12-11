@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { leadForm, site } from '@/content/site';
-import { attributionRows, cleanAttribution, formPage } from '@/lib/attribution-server';
+import { attributionMessage, cleanAttribution, formPage, parseAttribution } from '@/lib/attribution-server';
 import { autoReplyEmail, leadEmail } from '@/lib/lead-email';
 import { fieldErrors, leadSchema } from '@/lib/lead-schema';
 import { mailReady, sendMail } from '@/lib/mail';
@@ -125,7 +125,8 @@ async function handle(request: NextRequest): Promise<NextResponse> {
   form.forEach((value, key) => {
     if (typeof value === 'string') posted[key] = value;
   });
-  const rows = attributionRows(cleanAttribution(posted, page), page, site.timeZone);
+  // Attribution: only the one "attribution" field (JSON) counts; a plain field of the same name is never read.
+  const attribution = cleanAttribution(parseAttribution(posted.attribution ?? ''), page);
   const domain = new URL(site.url).hostname.replace(/^www\./, '');
   const from = {
     name: process.env.SMTP_FROM_NAME || site.name,
@@ -133,7 +134,7 @@ async function handle(request: NextRequest): Promise<NextResponse> {
   };
 
   try {
-    const lead = leadEmail(parsed.data, rows, page, new Date());
+    const lead = leadEmail(parsed.data, { attribution, page, message: attributionMessage(posted), received: new Date() });
     await sendMail(
       {
         to,
