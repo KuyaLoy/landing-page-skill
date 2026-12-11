@@ -33,6 +33,13 @@ export const site = {
   thankYouPath: '/thankyou/',
 } as const;
 
+// Global values (src/lib/tokens.ts): content and SEO text write {name}, never the typed value, so one change here
+// shows everywhere. Built-ins come from `site` above: {phone}, {tel}, {email}, {year}; a custom value with one of
+// those names is ignored. Names: lowercase a-z, 0-9 and _.
+export const values: Record<string, string> = {
+  // price_day_pass: '$25',
+};
+
 export const leadForm = {
   name: 'Enquiry', // form_name in the generate_lead event
   subject: 'New enquiry from {name}',

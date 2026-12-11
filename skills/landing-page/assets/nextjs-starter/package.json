@@ -13,7 +13,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:lead": "node scripts/lead-test.mjs"
+    "test:lead": "node scripts/lead-test.mjs",
+    "test:tokens": "node scripts/tokens-test.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

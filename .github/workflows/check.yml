@@ -49,6 +49,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:tokens
       - name: Build and the lead test (next start)
         run: npm run build && npm run test:lead
       - name: Standalone build and the lead test (cPanel Node app)

@@ -4,26 +4,30 @@ import Attribution from '@/components/Attribution';
 import { AnalyticsHead, AnalyticsNoScript } from '@/components/Analytics';
 import { home } from '@/content/home';
 import { site } from '@/content/site';
+import { applyTokens } from '@/lib/tokens';
 import './globals.css';
+
+const title = applyTokens(home.title); // SEO text takes the global values too ({phone}, never the typed number)
+const description = applyTokens(home.description);
 
 // Self-hosted at build time, only the weights the design uses, swap so text shows at once.
 const body = Inter({ subsets: ['latin'], weight: ['400', '600', '700'], display: 'swap', variable: '--font-body' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: home.title, template: `%s | ${site.name}` },
-  description: home.description,
+  title: { default: title, template: `%s | ${site.name}` },
+  description,
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     locale: site.locale,
     url: '/',
     siteName: site.name,
-    title: home.title,
-    description: home.description,
+    title,
+    description,
     images: [{ url: '/images/og-image.png', width: 1200, height: 630, alt: site.name }],
   },
-  twitter: { card: 'summary_large_image', title: home.title, description: home.description },
+  twitter: { card: 'summary_large_image', title, description },
 };
 
 export const viewport: Viewport = { themeColor: site.brandColour };

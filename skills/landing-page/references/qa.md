@@ -36,7 +36,7 @@ already divided by the srcset density: for a `next/image` or `srcset` image, con
 
 | Type | Gates |
 |---|---|
-| Next.js | `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:lead`; the deploy build of the chosen mode |
+| Next.js | `npm run lint`, `npm run typecheck`, `npm run build`, `npm run test:lead`, `npm run test:tokens`; the deploy build of the chosen mode |
 | PHP | `php -l` on every PHP file, the boilerplate's build |
 | Both, from phase 3 | `node <skill>/scripts/form-check.mjs --base <local url>` (local only; emails dry-run or captured) |
 | Both | `python3 <skill>/scripts/self_check.py <project> --json _landing/qa/self-check.json` |

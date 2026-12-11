@@ -5,6 +5,21 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-11
+
+Global values (the dev meeting, 11 Dec 2026): a value shown in more than one place (phone, email, a price, the hours)
+is written once and shown everywhere through a token, `{phone}`, so one change shows on every page. The same token
+names as convert-to-wordpress 0.17.0 and the PHP landing boilerplate v2.4.0; the names live in one place per stack.
+
+### Added
+
+- Next.js starter: `values` in `src/content/site.ts` (custom global values) and `src/lib/tokens.ts`
+  (`tokenMap()`, `applyTokens()`): built-ins `{phone}`, `{tel}`, `{email}`, `{year}` from `site`; a built-in wins over
+  a custom value of the same name; an unknown token stays as typed so QA sees it. The sample page and its metadata
+  use it. `npm run test:tokens` (9 checks), also in the check workflow.
+- `references/nextjs.md` > Global values: content and SEO text use the token, never the typed value. `references/qa.md`
+  lists `test:tokens` with the other gates.
+
 ## [0.4.0] - 2026-12-11
 
 The company's new attribution standard, as convert-to-wordpress 0.16.0 has it. Clients read the lead email first,

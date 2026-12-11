@@ -25,6 +25,13 @@ npm run dev                    # without SMTP_HOST, emails go to .mail-dry-run/ 
 | `npm run build:export` | Static files for any host, with `php/` (the PHP mail handler, `.htaccess`) in `out/`; stops without `php/partials/form.php` |
 | `npm run lint`, `npm run typecheck` | ESLint and TypeScript, clean at every gate |
 | `npm run test:lead` | The lead form end to end after `npm run build` (`standalone` after `build:standalone`) |
+| `npm run test:tokens` | The global values (`src/lib/tokens.ts`); no build needed |
+
+## Global values
+
+Content and SEO text write a token, never the typed value: `Call {phone}`. Built-ins `{phone}`, `{tel}`, `{email}`,
+`{year}` come from `site` in `src/content/site.ts`, custom ones from `values` there; `applyTokens()`
+(`src/lib/tokens.ts`) fills them where the text renders. A built-in wins; an unknown token stays as typed.
 
 ## The lead form
 

@@ -19,14 +19,16 @@ app (copy it without `node_modules/`, `.next/` or `out/`) and the sections are b
 4. **The starter's pieces**, copied as shipped (only the content files change; any other change is listed with its
    reason in the notes):
    - `src/lib/`: `attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`, `lead-schema.ts`,
-     `lead-email.ts`, `mail.ts`, `rate-limit.ts`, `recaptcha.ts`, `recaptcha-client.ts`, `lead-endpoint.ts`.
+     `lead-email.ts`, `mail.ts`, `rate-limit.ts`, `recaptcha.ts`, `recaptcha-client.ts`, `lead-endpoint.ts`,
+     `tokens.ts`.
    - `src/components/`: `LeadForm.tsx`, `Attribution.tsx`, `ThankYouEvent.tsx`, `Analytics.tsx`, `JsonLd.tsx`.
    - `src/app/`: `api/lead/route.node.ts`, `thankyou/page.tsx`, `form-error/page.tsx`, `sitemap.ts`, `robots.ts`,
      and `not-found.tsx` when the app has none.
    - `src/content/site.ts` (filled from the task and the profile), `next.config.ts` (merged into the app's own:
      `output` (the `BUILD_MODE` switch: standalone and export builds need it), `pageExtensions`, `trailingSlash`,
      `poweredByHeader`, `images`, `headers`), `.env.example`, `.nvmrc`,
-     `.gitignore` lines, `scripts/build.mjs`, `scripts/lead-test.mjs`, `php/` (static export only),
+     `.gitignore` lines, `scripts/build.mjs`, `scripts/lead-test.mjs`, `scripts/tokens-test.mjs`, `php/` (static
+     export only),
      `.github/workflows/deploy.yml` (cPanel modes only: not on Vercel), the `package.json` scripts and the
      packages it pins (`nodemailer`, `zod`, `server-only`, plus the dev ones the app lacks).
    - An app without the `src/` folder or the `@/` alias: the same files at its own paths, imports adjusted.
@@ -56,6 +58,18 @@ check) until it passes, then the next. Typical vibe-code issues, and the fix tha
 A fix the original needed (overflow at 390, a broken layout) changes the look on purpose: log it as a decision and
 note the section's expected diff. Anything the task did not ask for and that is not needed for this page goes under
 "Findings (not touched)".
+
+## Global values
+
+A value shown in more than one place (phone, email, a price, the hours) is a token, `{name}`. Content and SEO text in
+`src/content/` (titles, descriptions, FAQ answers) write the token, never the typed value, so one change in `site.ts`
+shows everywhere. The text renders through `applyTokens()` (`src/lib/tokens.ts`; `tokenMap()` lists every name).
+
+- Built-ins, from `site` in `site.ts`: `{phone}`, `{tel}` (digits and `+` only, for `tel:` links), `{email}`, `{year}`.
+- Custom values: `values` in `site.ts`, e.g. `price_day_pass: '$25'`. Names: lowercase `a-z`, `0-9`, `_`.
+- A built-in wins over a custom value of the same name. An unknown token, or a built-in still empty, stays as typed:
+  QA finds it, nothing is blanked. The result is plain text (React escapes it; never `dangerouslySetInnerHTML`).
+- The same names as the PHP landing boilerplate's `tokens()` and convert-to-wordpress's global values.
 
 ## Phase 3: the form, mail and attribution
 
@@ -97,7 +111,7 @@ note the section's expected diff. Anything the task did not ask for and that is 
   swap; third-party scripts `afterInteractive` or later; heavy packages only where used.
 - **Security:** the starter's headers in `next.config.ts` (a static export: `php/.htaccess`), `poweredByHeader:
   false`, no server value in client code (`scripts/self_check.py` checks the bundle).
-- Gates at every phase end: `npm run lint`, `npm run typecheck`, the build, `npm run test:lead`,
+- Gates at every phase end: `npm run lint`, `npm run typecheck`, the build, `npm run test:lead`, `npm run test:tokens`,
   `scripts/self_check.py <project>`.
 
 ## Deploy builds

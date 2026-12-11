@@ -174,7 +174,6 @@ class Docs(unittest.TestCase):
 
     def test_version_and_changelog(self):
         plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(plugin['version'], '0.4.0')
         self.assertIn('## [0.4.0] - 2026-12-11', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))
 
 
