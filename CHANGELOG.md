@@ -5,6 +5,40 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+Faster QA, same quality. Responsive checks took screenshots per section, per width and per pass (image tokens
+multiplied), and QA passes could wander outside the task; both made QA run long.
+
+### Changed
+
+- Responsive QA uses three widths: 1440 (desktop), 768 (tablet), 390 (phone; a Figma source: its mobile frame);
+  no other breakpoint sweep. Per page and width: one DOM run to `_landing/logs/` (check.mjs's page rows plus a short
+  script for text size, tap targets, stretched images and anything past the edge), then one scaled-down screenshot
+  read once for layout, spacing and order. Re-check passes look again only at changed pages (`references/qa.md` >
+  Responsive QA, with the script).
+- The look check stays in numbers: check.mjs against the designer's original renders at 1440 and 390, overflow at
+  768 (`--widths 1440,390 --sweep 768`), a before and after check of the same page, not a pixel-perfect pass. A
+  Figma source: its spec lines; Figma renders and their pixel diff only when the brief or the lead says
+  pixel-perfect.
+- `scripts/baseline.mjs`: the default widths are 1440 and 390 (were 1440 and 375).
+- SKILL.md: the baseline row, the figma-to-wordpress kit line, rule 3 (numbers; Figma renders only if
+  pixel-perfect) and rule 10 (QA's scaled shot per page and width); the QA section names the scope and the three
+  widths; the yardstick reads "kept by numbers". Shorter intro and deploy lines, so SKILL.md does not grow.
+- `references/start.md` and `references/nextjs.md`: overflow is checked at 390; the README matches.
+- `tests/test_guard_022.py`: the version pin moves to the 0.3.0 test.
+
+### Added
+
+- `references/qa.md` > QA scope, fixed before pass 1: the pages, sections or files the task changed or named, plus
+  the shared parts they touch (a full build: the page and its thank-you page). Anything outside it goes under
+  "Findings (not touched)", never into a fix pass or an option that grows the task; no "A or B" option that adds
+  scope; a fix pass adds no pages. The fresh reader gets the scope line.
+- The plan (`references/start.md`): `Design skill: none (1:1 guard: the design is the spec)` and the `QA scope:`
+  line; the Plan proof lists both.
+- `tests/test_qa_030.py`: three widths, no sweep, the baseline default, no pixel diff by default, the scope lock,
+  the design skill line, SKILL.md no larger than 0.2.2, the version.
+
 ## [0.2.2] - 2026-12-03
 
 hallmark under the 1:1 guard. hallmark (a design skill for new pages) triggers on "build or design something new",

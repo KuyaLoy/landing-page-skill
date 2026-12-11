@@ -1,6 +1,6 @@
 {
   "name": "landing-page",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Turns a designer's landing page (vibe-coded Next.js, HTML or a Figma design) into a production page with the same look: working lead email (nodemailer SMTP, or the PHP landing boilerplate's mail handler), the company's lead attribution and tracking, SEO, speed and security best practice, deployed to Vercel or from GitHub to cPanel over FTPS.",
   "author": { "name": "KuyaLoy", "url": "https://github.com/KuyaLoy" },
   "homepage": "https://github.com/KuyaLoy/landing-page-skill",

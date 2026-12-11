@@ -53,7 +53,7 @@ check) until it passes, then the next. Typical vibe-code issues, and the fix tha
 | Several H1s, skipped headings, no alt, no labels, no focus style | Fixed in place; the look kept (a focus style from the design's colours) |
 | Dead code, demo assets, unused packages, `console.log` | Removed |
 
-A fix the original needed (overflow at 375, a broken layout) changes the look on purpose: log it as a decision and
+A fix the original needed (overflow at 390, a broken layout) changes the look on purpose: log it as a decision and
 note the section's expected diff. Anything the task did not ask for and that is not needed for this page goes under
 "Findings (not touched)".
 

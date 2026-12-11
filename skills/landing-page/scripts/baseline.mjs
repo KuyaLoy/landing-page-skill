@@ -3,7 +3,7 @@
 // DPR 2, each [data-section="<slug>"] shot at CSS scale with motion off, lazy images loaded and fonts ready.
 // Needs Playwright in the project (or globally): npm i -D playwright pixelmatch pngjs && npx playwright install chromium
 //
-//   node baseline.mjs --base http://localhost:3000 --route / --page home [--out _landing/qa] [--widths 1440,375]
+//   node baseline.mjs --base http://localhost:3000 --route / --page home [--out _landing/qa] [--widths 1440,390]
 //
 // Writes <out>/figma/<page>--<section>@<width>.png (the file names check.mjs reads) and one summary line.
 // Exit code: 0 renders written, 1 no data-section found, 2 the run could not start.
@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 function args(argv) {
-  const a = { base: '', route: '/', page: '', out: '_landing/qa', widths: '1440,375' };
+  const a = { base: '', route: '/', page: '', out: '_landing/qa', widths: '1440,390' };
   for (let i = 0; i < argv.length; i += 1) {
     const k = argv[i];
     const v = () => argv[++i] ?? '';
@@ -54,7 +54,7 @@ async function stabilise(page) {
 
 const a = args(process.argv.slice(2));
 if (a.help || !a.base || !a.page) {
-  console.log('Usage: node baseline.mjs --base <url> --route <path> --page <slug> [--out _landing/qa] [--widths 1440,375]');
+  console.log('Usage: node baseline.mjs --base <url> --route <path> --page <slug> [--out _landing/qa] [--widths 1440,390]');
   process.exit(a.help ? 0 : 2);
 }
 const pw = await loadPlaywright();

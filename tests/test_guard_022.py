@@ -1,6 +1,5 @@
 """0.2.2: hallmark under the 1:1 guard. hallmark designs new pages ("build or design something new"), so it could
 restyle the designer's look this skill must keep, like impeccable and unslop-anything. SKILL.md does not grow."""
-import json
 import unittest
 from pathlib import Path
 
@@ -17,9 +16,7 @@ class HallmarkGuard(unittest.TestCase):
     def test_skill_not_larger_than_021(self):
         self.assertLessEqual(len(TEXT.encode('utf-8')), SIZE_021)
 
-    def test_version(self):
-        plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(plugin['version'], '0.2.2')
+    def test_changelog(self):
         self.assertIn('## [0.2.2] - 2026-12-03', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))
 
 

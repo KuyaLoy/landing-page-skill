@@ -6,11 +6,11 @@ license: MIT
 
 # Landing page: designer code to a production page
 
-A designer's landing page (mostly a vibe-coded Next.js app, sometimes plain HTML or a Figma design) leaves this
-skill as a production page with the same look: a lead form that really sends, the company's lead attribution and
-tracking, SEO, speed and security done right, deployed to Vercel or cPanel and checked live.
+A designer's landing page leaves this skill as a production page with the same look: a lead form that really
+sends, the company's lead attribution and tracking, SEO, speed and security done right, deployed to Vercel or cPanel
+and checked live.
 
-**The yardstick:** the designer's look, kept to the pixel; the engineering a senior developer would sign off.
+**The yardstick:** the designer's look, kept by numbers; the engineering a senior developer would sign off.
 
 ## The kit
 
@@ -24,7 +24,7 @@ Paths are relative to this file's folder. Read a reference only when its step co
 | `references/deploy.md` | Vercel, or cPanel over FTPS (export, Node, PHP); the `.env`; rollback | Phase 6 |
 | `references/qa.md` | The look check, code gates, the fresh reader, the fix loop, phase proof, live checks | Every phase end |
 | `references/other-tools.md` | This skill's steps in Codex, Antigravity and other tools | Not in Claude Code |
-| `scripts/baseline.mjs` | Renders the designer's original sections at 1440 and 375 before any change | Phase 1 |
+| `scripts/baseline.mjs` | Renders the designer's original sections at 1440 and 390 before any change | Phase 1 |
 | `scripts/form-check.mjs` | The lead form in a real browser, local only: campaign tags in, a test lead, one `generate_lead` | Phase 3 |
 | `scripts/self_check.py` | The local gate: secrets, env names, form names, attribution, noindex, SEO files, headers | Every gate |
 | `scripts/live_check.py` | Staging or live by HTTP: status, HTTPS, head, headers, private paths, robots, sitemap | Phase 7 |
@@ -35,8 +35,8 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 - **convert-to-wordpress** (`~/.claude/skills/convert-to-wordpress/`): `references/forms-email.md` > Where the
   lead came from (the attribution standard), The auto-reply and the agency badge, Spam; `references/qa-report.md`
   > Test leads, Speed, The report.
-- **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` (numbers and a pixel diff
-  at 1440 and 375), its `references/qa.md` sections 1 to 4 (the check, its pass marks), `references/figma.md` (small
+- **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` (numbers at desktop and
+  phone), its `references/qa.md` sections 1 to 4 (the check, its pass marks), `references/figma.md` (small
   Figma calls, for a Figma source), `references/nextjs.md` > Phase 3 (the Next.js attribution the starter follows).
 - **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.1.0 or later): type PHP and
   the static export's mail handler.
@@ -48,9 +48,9 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 2. **The task first.** The task's instructions (Zoho or any tracker) win over this skill's defaults. Read all of it
    and save it verbatim to `_landing/brief.md`. Copy, icons and words stay verbatim; no rewording.
 3. **The same look, by numbers.** Before any change, `scripts/baseline.mjs` renders the designer's original
-   sections at 1440 and 375; figma-to-wordpress's `check.mjs` then pixel-diffs every section against those renders
-   (a Figma source: against Figma's renders, its figma.md). Within the pass marks, or it is not done. A difference
-   the task asks for, or a fix the original needed (overflow, a broken layout), is logged as a decision.
+   sections at 1440 and 390; figma-to-wordpress's `check.mjs` then compares every section with them in numbers (a
+   Figma source: its spec lines; Figma renders only if pixel-perfect). Within the pass marks, or it is not done. A
+   difference the task asks for, or a fix the original needed (overflow, a broken layout), is logged as a decision.
 4. **One form contract, two endpoints.** Every lead form posts `full_name`, `contact_number`, `email`, `notes`,
    `honeypot`, the reCAPTCHA v3 `token` and the 30 attribution fields: to the starter's API route (Node), or to the
    PHP boilerplate's handler `partials/form.php` (a static export, or type PHP); both answer the same JSON and use
@@ -75,7 +75,7 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 9. **Live only after the developer's go.** The previous release or a backup named before any live change; one
    change at a time.
 10. **Spend less.** Never read `node_modules`, lock, build or minified files; open an image only for a failing
-    check.
+    check, and QA's scaled shot per page and width.
 11. **Never stop silently.** Every turn that ends without the work going on ends with a short stop report: what was
     done, the state, decisions taken, and last `Next: <step> — waiting on <who>`. A turn that ends while its own
     work runs starts its last message with `RUNNING, not stopped: <what>, started HH:MM; I continue by myself when
@@ -147,13 +147,13 @@ hand.
 
 ## QA (after each phase, and the loop at the end)
 
-`references/qa.md`. Every phase ends the same way: the look check over the page, the code gates (lint, types, the
-build, `npm run test:lead`, or `php -l` and the boilerplate's build), `scripts/self_check.py`, then one read-only
-reader with no history (a background subagent) whose findings go to `_landing/qa/findings.md`; nothing is fixed now
-except a blocker (the page breaks, or the next phase can't start); then the phase's stop report, and straight on.
-After phase 4: one full QA run, then fix passes, each re-checking what it changed, until a re-check finds 0. Each
-phase's stop report carries its proof items as `Pass|Fail | item | evidence` (`references/qa.md` > What each phase
-must prove); none is Fail.
+`references/qa.md` (QA scope fixed before pass 1, three widths). Every phase ends the same way: the look check, the
+code gates (lint, types, the build, `npm run test:lead`, or `php -l` and the boilerplate's build),
+`scripts/self_check.py`, then one read-only reader with no history (a background subagent) whose findings go to
+`_landing/qa/findings.md`; nothing is fixed now except a blocker (the page breaks, or the next phase can't start);
+then the phase's stop report, and straight on. After phase 4: one full QA run, then fix passes, each re-checking
+what it changed, until a re-check finds 0. Each phase's stop report carries its proof items as `Pass|Fail | item |
+evidence` (`references/qa.md` > What each phase must prove); none is Fail.
 
 ## Live and the report
 

@@ -38,7 +38,7 @@ In `_landing/plan.md`, short:
 - **Assets:** fonts and how they load; images (sizes, formats, which one is the LCP); videos.
 - **Code:** the framework and its version, the router, packages (heavy, unused, duplicated), page-level
   `'use client'`, secrets in `NEXT_PUBLIC_` names or client code, inline styles and one-off values.
-- **Broken or missing:** the build (its result line), console errors, overflow at 375, links to `#`, buttons that do
+- **Broken or missing:** the build (its result line), console errors, overflow at 390, links to `#`, buttons that do
   nothing, metadata, alt text, labels, focus states, heading order, a thank-you page.
 
 A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first, then one node per call).
@@ -54,6 +54,9 @@ A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first
   attribution (built by default), SEO, site speed, testing, tracking. Built only on the developer's OK, except the
   attribution standard.
 - Backup and rollback (a new repo: none needed; a live site: the previous release), and the risks.
+- `Design skill: none (1:1 guard: the design is the spec)` (SKILL.md rule 14 wins; a part with no design at all is
+  built from the design's own parts, rule 8).
+- `QA scope:` the page and its thank-you page, plus the shared parts they touch (`references/qa.md` > QA scope).
 
 ## The plan-ready report (in the chat)
 

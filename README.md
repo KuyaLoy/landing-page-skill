@@ -8,8 +8,8 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
   [PHP landing boilerplate](https://github.com/KuyaLoy/tw-landing-boirlerplate) with the design moved into its
   partials and its own mail handler. A Next.js page on a host without Node or without SMTP is built as a static
   export whose form posts to the boilerplate's PHP mail handler.
-- **The same look, by numbers.** The designer's original sections are rendered at 1440 and 375 before any change,
-  and every section is pixel-checked against them after.
+- **The same look, by numbers.** The designer's original sections are rendered at 1440 and 390 before any change,
+  and every section is checked against them in numbers after; then one look per page at 1440, 768 and 390.
 - **A form that really sends:** honeypot, reCAPTCHA v3, a per-IP limit, inline errors, a branded lead email (and,
   on the Next.js route, an auto-reply with the agency badge; the PHP boilerplate's handler sends the lead email), a
   noindex thank-you page with one `generate_lead` event.
