@@ -33,7 +33,7 @@ Paths are relative to this file's folder. Read a reference only when its step co
 
 Shared kits, read there and never copied here (not installed: ask the developer once where, or clone with their OK):
 - **convert-to-wordpress** (`~/.claude/skills/convert-to-wordpress/`): `references/forms-email.md` > Where the
-  lead came from (the attribution standard), The auto-reply and the agency badge, Spam; `references/qa-report.md`
+  lead came from (the attribution standard), The auto-reply and the agency badge, Spam; its `references/qa-report.md`
   > Test leads, Speed, The report.
 - **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` (numbers at desktop and
   phone), its `references/qa.md` sections 1 to 4 (the check, its pass marks), `references/figma.md` (small

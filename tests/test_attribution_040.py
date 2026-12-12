@@ -2,8 +2,8 @@
 field (JSON); the lead email opens with the intent line, then "Where this lead came from" and "What they did"; the
 lead record keeps the eleven names; the auto-reply gets its value blocks; generate_lead carries lead_channel and
 intent_score; self_check.py and form-check.mjs check the new contract; the PHP boilerplate is pinned at v2.3.0.
-The behaviour itself is proved by the starter's `npm run test:lead` (needs npm, so CI runs it)."""
-import json
+The behaviour itself is proved by the starter's `npm run test:lead` (needs npm, so CI runs it). The 0.4.0 wording
+checks of the skill text were dropped in 0.8.0 (tests/test_skill.py checks behaviour)."""
 import re
 import shutil
 import subprocess
@@ -16,7 +16,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / 'skills' / 'landing-page'
 STARTER = SKILL / 'assets' / 'nextjs-starter'
 SELF_CHECK = SKILL / 'scripts' / 'self_check.py'
-from caps import SKILL_CAP as SIZE_030  # one byte cap since 0.7.0; was 14820 (bytes of the 0.3.0 SKILL.md)
 CHANNELS = ['Paid Search', 'Paid Social', 'Email', 'AI Assistant', 'Organic Search', 'Organic Social',
             'Other campaign', 'Referral', 'Direct']
 JOURNEY = ['visits', 'engaged_seconds', 'pages_viewed', 'page_path', 'device', 'sent_page', 'previous_enquiries',
@@ -141,40 +140,7 @@ class Scripts(unittest.TestCase):
         self.assertIn("ttclid: 'TT', li_fat_id: 'LI'", form)
 
     def test_boilerplate_pinned_at_v2_3_0(self):
-        texts = {p: p.read_text(encoding='utf-8') for p in [SKILL / 'SKILL.md', *(SKILL / 'references').glob('*.md'),
-                                                            SKILL / 'scripts' / 'add_php_mail.py',
-                                                            STARTER / 'README.md', ROOT / 'README.md']}
-        for path, text in texts.items():
-            self.assertNotIn('v2.1.0', text, path.name)
-        self.assertIn('[--ref v2.3.0]', texts[SKILL / 'scripts' / 'add_php_mail.py'])
-        php = read('references/php.md', SKILL)
-        self.assertIn('**Its handler sends both emails from v2.3.0:**', php)
-        self.assertNotIn('sends the lead email only', php)
-
-
-class Docs(unittest.TestCase):
-    def test_no_eleven_row_email_left(self):
-        for path in [SKILL / 'SKILL.md', SKILL / 'references' / 'qa.md', SKILL / 'references' / 'start.md']:
-            text = path.read_text(encoding='utf-8')
-            self.assertNotIn('eleven rows', text, path.name)
-            self.assertNotIn('eleven attribution rows', text, path.name)
-            self.assertNotIn('recorded gap', text, path.name)
-        skill = (SKILL / 'SKILL.md').read_text(encoding='utf-8')
-        self.assertIn('one `attribution` field (JSON)', skill)
-        self.assertIn('the intent line and both attribution sections', skill)
-        self.assertLessEqual(len(skill.encode('utf-8')), SIZE_030)
-
-    def test_upgrade_path(self):
-        nextjs = read('references/nextjs.md', SKILL)
-        section = nextjs[nextjs.index('## Upgrading a landing site on the 11-field block'):]
-        for name in ('attribution.ts', 'attribution-fields.ts', 'attribution-server.ts', 'lead-email.ts',
-                     'route.node.ts', 'Attribution.tsx', 'lead-test.mjs', '`attribution` block', '`nextSteps`',
-                     'one test lead'):
-            self.assertIn(name, section)
-
-    def test_version_and_changelog(self):
-        plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertIn('## [0.4.0] - 2026-12-11', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))
+        self.assertIn('[--ref v2.3.0]', read('scripts/add_php_mail.py', SKILL))
 
 
 if __name__ == '__main__':

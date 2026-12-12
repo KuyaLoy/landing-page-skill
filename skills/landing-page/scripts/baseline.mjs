@@ -101,7 +101,7 @@ try {
   await browser.close();
 }
 if (!written.length) {
-  console.log(`FAIL no [data-section] on ${url}: mark each section root first (references/nextjs.md > Setup).`);
+  console.log(`FAIL no [data-section] on ${url}: mark each section root first (references/nextjs.md > Phase 1: setup).`);
   process.exit(1);
 }
 console.log(`OK baseline: ${written.length} section renders in ${dir} (${a.page}, ${a.widths})`);
