@@ -9,5 +9,5 @@ REF_CAPS = {  # references/<file>: bytes
     'other-tools.md': 1360,
     'php.md': 7230,
     'qa.md': 16440,
-    'start.md': 4820,
+    'start.md': 5200,  # 0.8.0: + the shared rule-lists line (F9)
 }

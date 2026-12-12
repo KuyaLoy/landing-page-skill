@@ -19,9 +19,15 @@ SCOPE_LINE = (
     'code comments, style and Info-level items go in one Notes line, not as findings. Pass 2 and later re-check only '
     'the fixed items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a one-off script '
     'that already ran gets no QA pass.')
+RULE_LISTS = (
+    'Rule lists at plan time: when the task has a rule list (banned words, compliance phrases, PII patterns), the plan '
+    'writes the full list into checks.md as one grep check over the whole scope, run after each section. The '
+    'attribution and PII cleaner comes from the landing-page starter (its attribution code and lead-test cases), never '
+    'rewritten per project.')
 # Blocks that must read the same wherever they stand: (text, files).
 SHARED = [
     (SCOPE_LINE, ['references/qa.md']),
+    (RULE_LISTS, ['references/start.md']),
 ]
 # Hard rules: the operative phrase of each must stay (rules can move, not vanish).
 MUST_KEEP = [

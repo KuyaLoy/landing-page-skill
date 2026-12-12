@@ -48,6 +48,10 @@ A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first
   Vercel's settings, or a `.env` the developer uploads by hand).
 - Sections and their order; the form contract and any extra field (both ends and the email).
 - The checks: the task's own done-when lines, plus one per plan item, as pass or fail lines.
+- Rule lists at plan time: when the task has a rule list (banned words, compliance phrases, PII patterns), the plan
+  writes the full list into checks.md as one grep check over the whole scope, run after each section. The
+  attribution and PII cleaner comes from the landing-page starter (its attribution code and lead-test cases), never
+  rewritten per project.
 - Decisions taken (defaults chosen) and blockers only.
 - **Recommended additions**: one line from what the task already knows, never a review of the five areas (form
   attribution is built by default). Built only on the developer's OK, except the
