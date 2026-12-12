@@ -64,6 +64,12 @@ class Pointers(unittest.TestCase):
 
 
 class SharedBlocks(unittest.TestCase):
+    def test_responsive_snippet_replaced_by_the_script(self):  # F4: figma-to-wordpress's responsive.mjs
+        qa = text('references/qa.md')
+        self.assertIn("figma-to-wordpress's `scripts/responsive.mjs`", pointers.flat(qa))
+        self.assertIn('<figma-kit>/scripts/responsive.mjs --base', qa)
+        self.assertNotIn('document.body.querySelectorAll', qa)
+
     def test_shared_blocks_identical(self):
         for block, files in SHARED:
             for rel in files:

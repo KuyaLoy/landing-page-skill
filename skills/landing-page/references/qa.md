@@ -54,32 +54,16 @@ Long output to `_landing/logs/`; each gate's result line goes in the phase repor
 Three widths, no other breakpoint sweep: **1440** (desktop), **768** (tablet), **390** (phone; a Figma source: its
 mobile frame's width, often 375). Per page in the QA scope and per width, in this order:
 
-1. **One DOM run**, output to `_landing/logs/responsive-<page>@<width>.txt`: check.mjs's page rows (overflow,
-   clipped text, console errors; the menu opens and closes) plus the script below (in Playwright's `page.evaluate`
-   or the browser tool's JavaScript) for text at least about 14 px on the phone, tap targets about 44 px, stretched
-   images and anything past the edge. Each line is a candidate: the screenshot confirms it.
+1. **One DOM run** for every page and width at once: `node <figma-kit>/scripts/responsive.mjs --base <local url>
+   --route / --widths 390,768,1440 --out _landing/qa` (overflow with the selectors past the edge, clipped text, text
+   over images under 4.5:1, tap targets under 24x24 px; one FAIL line each, the full JSON in
+   `_landing/qa/responsive.json`; exit 2: its FIX line), plus check.mjs's page rows (console errors; the menu opens
+   and closes). Each FAIL line is a candidate: the screenshot confirms it.
 2. **One screenshot per page per width**, scaled down (about half size), read once for "does it look right":
    layout, spacing, order. Never a screenshot per section or per breakpoint.
 3. **Re-check passes** look again only at the pages that changed.
 
-(() => {
-  const W = document.documentElement.clientWidth, phone = W < 768, out = [];
-  const tag = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList[0] ? '.' + e.classList[0] : '');
-  if (document.documentElement.scrollWidth > W) out.push(`h-scroll: page ${document.documentElement.scrollWidth} px`);
-  for (const e of document.body.querySelectorAll('*')) {
-    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    if (!r.width || !r.height || s.visibility === 'hidden' || r.left >= W) continue;
-    if (r.right > W + 1) out.push(`past the edge: ${tag(e)}`);
-    if (/hidden|clip/.test(s.overflow) && e.scrollWidth > e.clientWidth + 1 && e.innerText.trim()) out.push(`cut off: ${tag(e)}`);
-    const text = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (phone && text && parseFloat(s.fontSize) < 14) out.push(`text ${s.fontSize}: ${tag(e)}`);
-    if (phone && e.matches('a, button, input, select, textarea, [role="button"]') && !e.closest('p')
-      && (r.width < 44 || r.height < 44)) out.push(`tap ${Math.round(r.width)}x${Math.round(r.height)}: ${tag(e)}`);
-    if (e.tagName === 'IMG' && e.naturalWidth && s.objectFit === 'fill'
-      && Math.abs(r.width / r.height - e.naturalWidth / e.naturalHeight) > 0.03) out.push(`stretched: ${tag(e)}`);
-  }
-  return [...new Set(out)].slice(0, 40).join('\n') || 'OK responsive: 0 found';
-})();
+The responsive snippet that was pasted here: figma-to-wordpress's `scripts/responsive.mjs` runs it (step 1).
 
 **QA sized to the task**. The full run after phase 4 stays the one full sweep at 1440, 768 and 390. A change after launch
 that is a page or content on an existing template (copy, images, a variant on the same layout; no layout, template,

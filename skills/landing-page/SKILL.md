@@ -36,8 +36,9 @@ Shared kits, read there and never copied here (not installed: ask the developer 
   lead came from (the attribution standard), The auto-reply and the agency badge, Spam; its `references/qa-report.md`
   > Test leads, Speed, The report.
 - **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` (numbers at desktop and
-  phone), its `references/qa.md` sections 1 to 4 (the check, its pass marks), `references/figma.md` (small
-  Figma calls, for a Figma source), `references/nextjs.md` > Phase 3 (the Next.js attribution the starter follows).
+  phone), `scripts/responsive.mjs` (the responsive rows, 0.12.0 or later), its `references/qa.md` sections 1 to 4
+  (the check, its pass marks), `references/figma.md` (small Figma calls, for a Figma source),
+  `references/nextjs.md` > Phase 3 (the Next.js attribution the starter follows).
 - **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.3.0 or later): type PHP and
   the static export's mail handler.
 
