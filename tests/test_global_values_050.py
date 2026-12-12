@@ -10,8 +10,6 @@ STARTER = ROOT / 'skills' / 'landing-page' / 'assets' / 'nextjs-starter'
 
 class GlobalValuesTest(unittest.TestCase):
     def test_version(self):
-        plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(plugin['version'], '0.5.0')
         self.assertIn('## [0.5.0] - 2026-12-11', (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))
 
     def test_one_place_for_names(self):
