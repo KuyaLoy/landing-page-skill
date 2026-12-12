@@ -14,8 +14,8 @@ app (copy it without `node_modules/`, `.next/` or `out/`) and the sections are b
    too). Attributes only, nothing else changes; commit "data-section markers".
 3. **Baseline renders.** With the original running (`npm run dev`, or `npm start` after the build):
    `node <skill>/scripts/baseline.mjs --base http://localhost:3000 --route / --page home --out _landing/qa`.
-   Playwright, pixelmatch and pngjs as dev dependencies, as figma-to-wordpress's check needs. Its OK line goes in
-   the phase report. Any later route the page has (a second landing variant): one run per route and page slug.
+   Playwright: the project's, else the global one (`npm root -g`; once per machine `npm i -g playwright`, never
+   added to the client's package.json); exit 2 prints a FIX line to follow. Its OK line goes in the phase report. Any later route the page has (a second landing variant): one run per route and page slug.
 4. **The starter's pieces**, copied as shipped (only the content files change; any other change is listed with its
    reason in the notes):
    - `src/lib/`: `attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`, `lead-schema.ts`,

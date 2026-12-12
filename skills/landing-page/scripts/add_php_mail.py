@@ -22,6 +22,10 @@ import sys
 import tarfile
 from pathlib import Path
 
+if hasattr(sys.stdout, 'reconfigure'):  # a Windows pipe is cp1252: print any text the page or project holds
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
 # The handler and what it includes (the boilerplate's v2.3.0 form contract: one "attribution" field).
 FILES = [
     'partials/form.php',

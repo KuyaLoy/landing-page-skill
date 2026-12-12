@@ -22,6 +22,10 @@ import urllib.error
 import urllib.request
 from urllib.parse import urljoin, urlparse
 
+if hasattr(sys.stdout, 'reconfigure'):  # a Windows pipe is cp1252: print any text the page or project holds
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
 PRIVATE = ['/.env', '/.env.example', '/.git/HEAD', '/.git/config', '/.htaccess', '/_landing/', '/package.json',
            '/package-lock.json', '/composer.json', '/README.md', '/config/config.php', '/next.config.ts']
 UA = 'landing-page-live-check/0.1'

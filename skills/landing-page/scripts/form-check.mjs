@@ -2,15 +2,17 @@
 // the page opened with every campaign tag and click id, the one hidden "attribution" field filled (JSON: every name
 // a visit without another site's referrer gives), a test lead sent, the thank-you page reached, exactly one
 // generate_lead (with lead_channel and intent_score) in the dataLayer, and none after a refresh. Test leads on live are sent by hand (references/qa.md > Live checks).
-// Needs Playwright in the project (or globally), as baseline.mjs.
+// Needs Playwright: the project's, else the global one (`npm root -g`); exit 2 prints a FIX line.
 //
 //   node form-check.mjs --base http://localhost:3000 [--route /] [--thankyou /thankyou/] [--out _landing/qa]
 //
 // One line per check, a summary line, the rows in <out>/form-check.json. Exit 0 all passed, 1 a check failed,
 // 2 the run could not start.
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const TOUCH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid',
   'wbraid', 'msclkid', 'fbclid', 'ttclid', 'li_fat_id', 'gad_campaignid'];
@@ -47,16 +49,23 @@ if (!['localhost', '127.0.0.1', '[::1]'].includes(host) && !/\.(test|localhost)$
   process.exit(2);
 }
 
-let pw;
-try {
-  pw = createRequire(path.join(process.cwd(), 'package.json'))('playwright');
-} catch {
-  try {
-    pw = await import('playwright');
-  } catch {
-    console.log('ERROR: Playwright not found: npm i -D playwright && npx playwright install chromium');
-    process.exit(2);
+// Playwright: the project's, then the global one (`npm root -g`), then this script's own folder.
+const FIX = 'FIX: npm i -g playwright && npx playwright install chromium (or npm i -D playwright in the project)';
+async function loadPlaywright() {
+  const tries = [() => createRequire(path.join(process.cwd(), 'package.json')).resolve('playwright'), () => {
+    const root = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return createRequire(path.join(root, 'noop.js')).resolve('playwright');
+  }];
+  for (const t of tries) {
+    try { const m = await import(pathToFileURL(t()).href); return m.default ?? m; } catch { /* next */ }
   }
+  try { const m = await import('playwright'); return m.default ?? m; } catch { return null; }
+}
+const pw = await loadPlaywright();
+if (!pw) {
+  console.log('ERROR: Playwright not found (the project, then npm root -g).');
+  console.log(FIX);
+  process.exit(2);
 }
 
 const rows = [];
@@ -72,7 +81,8 @@ let browser;
 try {
   browser = await pw.chromium.launch().catch(() => pw.chromium.launch({ channel: 'chrome' }));
 } catch {
-  console.log('ERROR: no browser for Playwright: npx playwright install chromium');
+  console.log('ERROR: no browser for Playwright.');
+  console.log('FIX: npx playwright install chromium');
   process.exit(2);
 }
 

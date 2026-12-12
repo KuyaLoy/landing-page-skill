@@ -9,9 +9,9 @@ client-facing errors (> The fresh reader). Every check is reported with its outp
 figma-to-wordpress's `scripts/check.mjs` against the renders in `_landing/qa/figma/`: written by this skill's
 `scripts/baseline.mjs` before any change, or for a Figma source on a pixel-perfect build only, exported from Figma
 by figma-to-wordpress's qa.md section 3 into this folder (not `_figma/`), named `<page>--<section>@<width>.png`, with
-spec lines in `_landing/spec/`. check.mjs skips a section without a render silently, so first count the files: one
-per section and width (`ls _landing/qa/figma | wc -l` against the inventory; a Figma source without pixel-perfect has
-none and is judged by its spec lines).
+spec lines in `_landing/spec/`. check.mjs (figma-to-wordpress 0.12.0 or later) fails a section with no render or
+spec, and a missing render, with the reason (a Figma source without pixel-perfect has no renders and is judged by
+its spec lines); exit 2 means it could not run: follow its FIX line.
 
 ```
 node <figma-kit>/scripts/check.mjs --base <local url> --route / --page home --out _landing/qa --spec-dir _landing/spec \
@@ -29,9 +29,8 @@ and its mobile frame: `--widths 1440,<frame> --tol 1440:1,<frame>:2`), and Figma
 made only when the brief or the lead says pixel-perfect (figma-to-wordpress `references/qa.md` section 12).
 Exit 0 means no issues. A section with an expected diff (a fix the original needed, the agency badge the design
 lacked, a decision in the plan) is listed with its number and the decision; nothing else is accepted. Full results
-stay on disk; the chat gets the summary line. Its "soft at DPR 2" line reads `naturalWidth`, which browsers report
-already divided by the srcset density: for a `next/image` or `srcset` image, confirm the served file's width (the
-`w=` of `currentSrc`) before calling it a finding.
+stay on disk; the chat gets the summary line. Its "soft at DPR 2" line measures a `next/image` or `srcset` image by
+the candidate the browser picked (0.12.0 or later), so it is a finding as it stands.
 
 **Build to the checklist:** the plan's checks (its pass or fail lines) run after each section, not first at the
 phase end; a failing line is fixed on the spot (building, not a QA finding). Every deliberate difference from the

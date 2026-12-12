@@ -35,7 +35,7 @@ class SkillShape(unittest.TestCase):
         self.assertEqual(missing, [])
         for ref in (SKILL / 'references').glob('*.md'):
             self.assertIn(f'references/{ref.name}', TEXT, f'{ref.name} is never named in SKILL.md')
-        for script in (SKILL / 'scripts').iterdir():
+        for script in (p for p in (SKILL / 'scripts').iterdir() if p.is_file()):
             self.assertIn(f'scripts/{script.name}', TEXT, f'{script.name} is never named in SKILL.md')
 
     def test_lean_flow_lines(self):

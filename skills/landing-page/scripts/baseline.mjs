@@ -1,15 +1,17 @@
 // baseline.mjs: renders the designer's original page, section by section, before any change, so figma-to-wordpress's
 // check.mjs can pixel-diff the finished page against it (the "same look" proof). The capture is check.mjs's own:
 // DPR 2, each [data-section="<slug>"] shot at CSS scale with motion off, lazy images loaded and fonts ready.
-// Needs Playwright in the project (or globally): npm i -D playwright pixelmatch pngjs && npx playwright install chromium
+// Needs Playwright: the project's, else the global one (`npm root -g`); exit 2 prints a FIX line.
 //
 //   node baseline.mjs --base http://localhost:3000 --route / --page home [--out _landing/qa] [--widths 1440,390]
 //
 // Writes <out>/figma/<page>--<section>@<width>.png (the file names check.mjs reads) and one summary line.
 // Exit code: 0 renders written, 1 no data-section found, 2 the run could not start.
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 function args(argv) {
   const a = { base: '', route: '/', page: '', out: '_landing/qa', widths: '1440,390' };
@@ -29,16 +31,17 @@ function args(argv) {
   return a;
 }
 
+// Playwright: the project's, then the global one (`npm root -g`), then this script's own folder.
+const FIX = 'FIX: npm i -g playwright && npx playwright install chromium (or npm i -D playwright in the project)';
 async function loadPlaywright() {
-  try {
-    return createRequire(path.join(process.cwd(), 'package.json'))('playwright');
-  } catch {
-    try {
-      return await import('playwright');
-    } catch {
-      return null;
-    }
+  const tries = [() => createRequire(path.join(process.cwd(), 'package.json')).resolve('playwright'), () => {
+    const root = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return createRequire(path.join(root, 'noop.js')).resolve('playwright');
+  }];
+  for (const t of tries) {
+    try { const m = await import(pathToFileURL(t()).href); return m.default ?? m; } catch { /* next */ }
   }
+  try { const m = await import('playwright'); return m.default ?? m; } catch { return null; }
 }
 
 const STABLE_CSS = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
@@ -59,7 +62,8 @@ if (a.help || !a.base || !a.page) {
 }
 const pw = await loadPlaywright();
 if (!pw) {
-  console.log('ERROR: Playwright not found: npm i -D playwright && npx playwright install chromium');
+  console.log('ERROR: Playwright not found (the project, then npm root -g).');
+  console.log(FIX);
   process.exit(2);
 }
 let browser;
@@ -69,7 +73,8 @@ try {
   try {
     browser = await pw.chromium.launch({ channel: 'chrome' });
   } catch {
-    console.log('ERROR: no browser for Playwright: npx playwright install chromium');
+    console.log('ERROR: no browser for Playwright.');
+    console.log('FIX: npx playwright install chromium');
     process.exit(2);
   }
 }
