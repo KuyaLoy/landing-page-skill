@@ -1,8 +1,8 @@
 # QA: numbers first, a fresh reader per phase, then the loop until 0
 
 QA after a phase collects findings and fixes nothing except a blocker. After phase 4: one full run, then fix passes,
-each re-checking what it changed, until a re-check finds 0, at most two passes (> The fresh reader). Every check is
-reported with its output.
+each re-checking what it changed, until a re-check finds 0, two passes, a third only for client-facing errors (> The
+fresh reader). Every check is reported with its output.
 
 ## The look check (every section in phases 2 and 3, every phase end)
 
@@ -93,18 +93,19 @@ A full build's scope is the page (and its thank-you page): the whole task.
 - Anything found outside it goes under "Findings (not touched)" in the stop report and `_landing/report.md`: never
   into a fix pass, never into an option that grows the task.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
-- A fix pass never adds pages to the scope. The loop still runs until a fresh reader finds 0, inside the scope, at
-  most two passes (> The fresh reader).
+- A fix pass never adds pages to the scope. The loop still runs until a fresh reader finds 0, inside the scope,
+  two passes, a third only for client-facing errors (> The fresh reader).
 
 ## The fresh reader (every phase end)
 
 A read-only subagent with no history (Codex `spawn_agent`, Antigravity `invoke_subagent`), started in the
 background with: the brief path, the plan path, the phase, the local URL, the QA scope line (it checks only
 that; anything outside goes under "Findings (not touched)"), the pass (1: the full run; 2: a re-check of pass 1's
-findings, by ID), the QA size (> Responsive QA) and this checklist. It runs the checks
+findings, by ID; 3: the client-facing errors left after pass 2, by ID), the QA size (> Responsive QA) and this
+checklist. It runs the checks
 itself (the ones that can be wrong: Proves, not repeats, below), reads only what they point to, changes nothing,
 and returns one consolidated list (each finding: where, what, the evidence, blocker or major or minor), then one
-line each: Decisions for the lead; Seen after pass 1 (pass 2 only); Not checked (with any assumption the result
+line each: Decisions for the lead; Seen after pass 1 (passes 2 and 3); Not checked (with any assumption the result
 rests on). No list of the files read.
 
 - Phase 1: the original committed untouched; markers only; baseline renders for every section at both widths; the
@@ -125,9 +126,9 @@ rests on). No list of the files read.
   payments, tracking, SEO tags, the live status), every weak line, the visual check and speed, and one or two strong
   lines of its own choosing as a sample. A sample that does not reproduce is a finding, and then it re-runs
   everything. Never a claim taken on trust.
-- **Pass 2 checks only pass 1's findings** (0.6.0) and what their fixes touched. Anything new it notices goes on
-  one "Seen after pass 1" list for the lead, one line each, never a finding or a new pass; something serious (a
-  broken page, a security hole) is named first on that list.
+- **Pass 2 checks only pass 1's findings** (0.6.0) and what their fixes touched; a pass 3 only pass 2's
+  client-facing errors. Anything new it notices goes on one "Seen after pass 1" list for the lead, one line each,
+  never a finding or a new pass; something serious (a broken page, a security hole) is named first on that list.
 - **Decisions for the lead, not findings** (0.6.0, the lead, 11 and 12 Dec 2026: on a real task 3 of 4 findings
   were decisions already logged; another counted wording as findings). A decision in `_landing/plan.md` or the
   task's notes logged before the QA pass started (an expected diff with its decision, a default), and a wording,
@@ -140,19 +141,21 @@ rests on). No list of the files read.
 
 Findings go once into `_landing/qa/findings.md` (`F<n> | phase | where | what | evidence | severity | status`).
 The fix pass fixes all open findings in the QA scope, blockers and majors first; the re-check covers what changed; a fresh reader
-runs again until it finds 0, at most two passes (0.6.0, below).
+runs again until it finds 0, two passes, a third only for client-facing errors (0.6.0, below).
 
-**Two passes, then stop** (0.6.0, the lead, 12 Dec 2026: a real task ran about nine QA passes in three chats,
-because each pass searched wider). Pass 1 is the full run and the only full sweep; then one fix pass; pass 2, a new
-fresh reader, re-checks pass 1's findings and what their fixes touched, nothing else. What it notices outside them
-goes on its "Seen after pass 1" list for the lead, never a new finding or a new pass. A finding you mark decided in
-the fix pass was logged after pass 1 started: it stays on the list, with your reason. Pass 2 finds 0: QA 0. Not 0:
-stop; the remaining items go to the lead in one list, each with the fix you propose, and the lead's word decides:
-fix them and check them yourself (each with its output in findings.md, no third reader), or accept them (status
-`decided`, the lead's word its reason).
+**Two passes, a third only for client-facing errors** (0.6.0, the lead, 12 Dec 2026: a real task ran about nine QA
+passes in three chats, because each pass searched wider). Pass 1 is the full run and the only full sweep; then one
+fix pass; pass 2, a new fresh reader, re-checks pass 1's findings and what their fixes touched, nothing else. What it
+notices outside them goes on its "Seen after pass 1" list for the lead, never a new finding or a new pass. A finding
+you mark decided in the fix pass was logged after pass 1 started: it stays on the list, with your reason. Pass 2
+finds 0: QA 0. Pass 2 still finds real errors that would reach the client (wrong text, a broken link, a form, the
+layout): fix them, and pass 3 re-checks only those items; never a third pass for wording or judgment items. Then
+stop: what is left goes to the lead in one list, each with the fix you propose, and the lead's word decides: fix them
+and check them yourself (each with its output in findings.md, no further reader), or accept them (status `decided`,
+the lead's word its reason). Every pass after pass 1 reads only what it re-checks (fewer tokens).
 
 **QA in the background** (0.6.0): while the reader runs, draft the phase's stop report (after go-live,
-`_landing/report.md` too); show nothing as done before the loop ends (QA 0, or the lead's word on the pass 2 list).
+`_landing/report.md` too); show nothing as done before the loop ends (QA 0, or the lead's word on the last list).
 A finding updates the drafts. The stop report carries the reader's "Decisions for the lead" and "Seen after pass
 1" lines under its decisions, one line each.
 
@@ -167,7 +170,7 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
 | 2 | `check.mjs` summary per section (0 issues or a listed decision); lint and types clean |
 | 3 | `npm run test:lead` result line (Next.js); `form-check.mjs` summary with 0 failed; the intent line and both sections seen in the email |
 | 4 | the build without warnings; `self_check.py` summary with 0 failed |
-| QA until 0 | the fresh reader's last list: 0 findings (two passes at most; not 0: the lead's word on the pass 2 list, quoted) |
+| QA until 0 | the fresh reader's last list: 0 findings (2 or 3 passes; not 0: the lead's word on the last list, quoted) |
 | 6 | the workflow run: the package gate's OK line and the upload summary |
 | 7 | `live_check.py` summary with 0 failed; both test leads; PageSpeed scores; the report path |
 

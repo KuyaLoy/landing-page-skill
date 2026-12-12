@@ -139,7 +139,7 @@ hand.
 | 3 Form, mail, attribution | The starter's form and API route, styled to the design; `npm run test:lead`, `scripts/form-check.mjs` | The boilerplate's form and handler; `scripts/form-check.mjs` |
 | 4 SEO, speed, security | Metadata, JSON-LD, sitemap, robots, headers, images, fonts | The boilerplate's SEO pack and headers, filled in |
 | Fix | One full QA run, then every finding fixed | Same |
-| QA until 0 | Each fix pass re-checked until a fresh reader finds 0, two passes at most | Same |
+| QA until 0 | Each fix pass re-checked until a fresh reader finds 0, 2 or 3 passes | Same |
 | Gate: go-live | The developer's go | Same |
 | 6 Deploy | Vercel, or cPanel over FTPS (`references/deploy.md`) | cPanel over FTPS, the boilerplate's workflow |
 | 7 Live | `scripts/live_check.py`, test leads, PageSpeed, the report | Same |
@@ -151,7 +151,7 @@ code gates (lint, types, the build, `npm run test:lead`, or `php -l` and the boi
 `scripts/self_check.py`, then one read-only reader with no history (a background subagent) whose findings go to
 `_landing/qa/findings.md`; nothing is fixed now except a blocker (the page breaks, or the next phase can't start);
 then the phase's stop report, and straight on. After phase 4: one full QA run, then fix passes, each re-checking
-what it changed, until a re-check finds 0, at most two passes (then the lead decides the rest). Each phase's stop
+what it changed, until a re-check finds 0, 2 or 3 passes (then the lead decides the rest). Each phase's stop
 report carries its proof items as `Pass|Fail | item | evidence` (`references/qa.md` > What each phase must prove);
 none is Fail.
 

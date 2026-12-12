@@ -30,10 +30,15 @@ task ran about nine QA passes because each pass searched wider. Documentation an
   the loop ends.
 - **Pass 2 re-checks only pass 1's findings** and what their fixes touched; anything new goes on one "Seen after
   pass 1" list for the lead (something serious named first), never a new finding or pass.
-- **Two passes, then stop** (the loop paragraph, > QA scope, > What each phase must prove, the SKILL.md phase table
-  and QA paragraph): the full run, one fix pass, one re-check. Re-check 0: QA 0. Not 0: the remaining items go to the
-  lead in one list, each with the proposed fix; the lead's word decides (fix and the chat's own check, no third
-  reader; or accept as `decided`).
+- **Two passes, a third only for client-facing errors** (the loop paragraph, > QA scope, > What each phase must
+  prove, the SKILL.md phase table and QA paragraph): the full run, one fix pass, one re-check. Re-check 0: QA 0. Real
+  errors that would reach the client left (wrong text, a broken link, a form, the layout): fixed, and pass 3
+  re-checks only those; never for wording or judgment items. Then what is left goes to the lead in one list, each
+  with the proposed fix; the lead's word decides (fix and the chat's own check, no further reader; or accept as
+  `decided`). Every pass after pass 1 reads only what it re-checks.
+- **Every tool** (`references/other-tools.md` > Any other tool): an agent with no line of its own (e.g. Muse Code)
+  runs the fresh reader as a read-only subagent if it has one, else a new chat with the same brief; the rules stay in
+  `references/qa.md`, tool-neutral.
 - **Not checked:** the reader's reply and the report's "what is not checked" name any assumption the result rests on;
   no list of the files read.
 - Tests: `test_faster_qa_060.py`.

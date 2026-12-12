@@ -1,7 +1,7 @@
 """0.6.0: faster QA without lowering quality (the lead, 11 and 12 Dec 2026). The fresh reader proves the evidence it
 is given and re-runs only what can be wrong; QA is sized to the task; decisions logged before the pass and judgment
 items are "Decisions for the lead", never findings; the chat drafts while the reader runs; pass 1 is the only full
-sweep and pass 2 re-checks only its findings; two passes, then the lead decides; "not checked" names its
+sweep and pass 2 re-checks only its findings; two passes (a third only for client-facing errors), then the lead decides; "not checked" names its
 assumptions."""
 import json
 import re
@@ -59,18 +59,21 @@ class FasterQA060(unittest.TestCase):
 
     def test_two_passes_then_stop(self):
         s = section(QA, 'The fresh reader')
-        for p in ('runs again until it finds 0, at most two passes', '**Two passes, then stop**',
+        for p in ('runs again until it finds 0, two passes, a third only for client-facing errors',
+                  '**Two passes, a third only for client-facing errors**',
                   'Pass 1 is the full run and the only full sweep',
                   "re-checks pass 1's findings and what their fixes touched, nothing else", '"Seen after pass 1"',
-                  'Pass 2 finds 0: QA 0.', 'each with the fix you propose', 'no third reader',
+                  'Pass 2 finds 0: QA 0.', 'each with the fix you propose', 'no further reader',
+                  'pass 3 re-checks only those items', 'never a third pass for wording or judgment items',
+                  'Every pass after pass 1 reads only what it re-checks',
                   '**QA in the background**', 'show nothing as done before the loop ends'):
             self.assertIn(p, s)
-        self.assertIn('until a re-check finds 0, at most two passes (> The fresh reader)', flat(QA))
-        self.assertIn('inside the scope, at most two passes', section(QA, 'QA scope: fixed before pass 1'))
-        self.assertIn("| QA until 0 | the fresh reader's last list: 0 findings (two passes at most;", QA)
-        self.assertIn('| QA until 0 | Each fix pass re-checked until a fresh reader finds 0, two passes at most | Same |',
+        self.assertIn('until a re-check finds 0, two passes, a third only for client-facing errors (> The fresh reader)', flat(QA))
+        self.assertIn('inside the scope, two passes, a third only for client-facing errors', section(QA, 'QA scope: fixed before pass 1'))
+        self.assertIn("| QA until 0 | the fresh reader's last list: 0 findings (2 or 3 passes;", QA)
+        self.assertIn('| QA until 0 | Each fix pass re-checked until a fresh reader finds 0, 2 or 3 passes | Same |',
                       TEXT)
-        self.assertIn('until a re-check finds 0, at most two passes (then the lead decides the rest)', flat(TEXT))
+        self.assertIn('until a re-check finds 0, 2 or 3 passes (then the lead decides the rest)', flat(TEXT))
         self.assertLessEqual(len(TEXT.encode('utf-8')), SIZE_030)
 
     def test_pass_2_and_not_checked(self):
@@ -84,6 +87,15 @@ class FasterQA060(unittest.TestCase):
     def test_no_task_ids(self):
         text = QA + (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8').split('## [0.5.0]')[0]
         self.assertIsNone(re.search(r'\b[A-Z]{2,5}-{1,2}T\d+\b', text))  # "a real task", never its ID
+
+
+
+class EveryTool(unittest.TestCase):
+    def test_any_other_tool(self):  # 0.6.0 re-plan: Muse Code and other tools
+        text = flat((SKILL / 'references' / 'other-tools.md').read_text(encoding='utf-8'))
+        self.assertIn('**Any other tool** (0.6.0, e.g. Muse Code): the fresh reader is a read-only subagent if it has '
+                      'one, else a new chat with the same brief', text)
+        self.assertIn('Seen after pass 1 (passes 2 and 3)', flat(QA))
 
 
 if __name__ == '__main__':
