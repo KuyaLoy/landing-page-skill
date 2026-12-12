@@ -48,6 +48,15 @@ MUST_KEEP = [
                  'the spec.'),
     ('SKILL.md', "nothing is fixed now except a blocker (the page breaks, or the next phase can't start)"),
 ]
+# Values that conflicted with zoho-command-center (SKILLS-RELEASE-6-1212 F7): none may come back.
+OLD_VALUES = [
+    re.compile(r'Context (50|75)%|\b(50|75)%:'),           # context is 60/80
+    re.compile(r'Open a new (tab|chat)', re.I),             # the work goes on in the same tab
+    re.compile(r'never posts in Zoho', re.I),               # the task tab posts on the lead's OK on a draft
+    re.compile(r'applies at the next phase boundary'),      # a running task keeps its rules
+    re.compile(r'on a cheaper model such as Sonnet'),       # allowed for the read-only reader, never for an L task
+    re.compile(r'review of the five areas, one line each'), # Recommended additions: one line
+]
 DATED = re.compile(r'learned \d|\b\d{1,2} (Nov|Dec) 2026|2026-1\d-\d\d(?!T)', re.I)  # an ISO time is sample data
 
 
@@ -94,6 +103,12 @@ class Hygiene(unittest.TestCase):
     def test_must_keep_hard_rules(self):
         for rel, phrase in MUST_KEEP:
             self.assertIn(phrase, pointers.flat(text(rel)), f'{rel}: {phrase}')
+
+    def test_no_old_conflicting_values(self):
+        for rel in skill_files():
+            flat = pointers.flat(text(rel))
+            for pat in OLD_VALUES:
+                self.assertIsNone(pat.search(flat), f'{rel}: {pat.pattern}')
 
     def test_no_dated_tag_in_skill_text(self):
         for rel in skill_files():

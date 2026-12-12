@@ -85,10 +85,11 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 12. **Context watch.** Check the context % (the tool's own meter) before each section. 60%: one heads-up line,
     work on. 80% (70% after a jump of 10% in one turn): at the next safe point (no half-done edit or deploy, files
     saved, the page working) write `_landing/checkpoint.md` (the go quoted, done so far, the exact next step),
-    report CHECKPOINT, give the continue line and end the turn. Never work past 85%. The line, exactly: in a
-    Command Center project `⚠ Context 80%: checkpoint saved. Open a new tab and paste: Continue task <ID>: read
-    tasks/<ID>/checkpoint.md and notes.md, then carry on.`; otherwise `⚠ Context 80%: checkpoint saved. Open a new
-    chat and paste: Continue the landing page: read _landing/checkpoint.md, then carry on.`
+    report CHECKPOINT, give the continue line and end the turn; work goes on in the SAME tab, never a new tab or
+    a chat under a chat. Never work past 85%. The line: in a Command Center project zoho-command-center's
+    `references/context-watch.md` (`Continue task <ID>: read tasks/<ID>/checkpoint.md, then carry on.`, after the
+    clear); otherwise `⚠ Context 80%: checkpoint saved. Clear this chat (/clear), then paste: Continue the landing
+    page: read _landing/checkpoint.md, then carry on.`
 13. **Clean code.** Tokens, not one-offs (no `text-[19px]`, no hex outside the theme); copy in typed content files
     (Next.js) or the data file (PHP); comments say why; no dead code, demo files, unused packages or `console.log`;
     one job per file. Kit files go in as shipped; a change to one is listed in the notes with its reason. A check is

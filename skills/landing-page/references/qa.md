@@ -67,8 +67,9 @@ The responsive snippet that was pasted here: figma-to-wordpress's `scripts/respo
 
 **QA sized to the task**. The full run after phase 4 stays the one full sweep at 1440, 768 and 390. A change after launch
 that is a page or content on an existing template (copy, images, a variant on the same layout; no layout, template,
-CSS, header or footer change): 1440 and 390 only, about 15 tool calls for the reader. A layout, template, CSS,
-header or footer change: 768 too. The reader's brief names the size (> The fresh reader).
+CSS, header or footer change; S): 1440 and 390 only, about 15 tool calls for the reader. A layout, template, CSS,
+header or footer change (M): 768 too, about 40. The full run (L): about 80. The reader's brief names the size
+(> The fresh reader).
 A content task (a doc into a page, a copy edit) may prove its text with the zoho-command-center skill's shared
 checker, `python <zoho skill folder>/scripts/doc_check.py --help`, in any AI tool (Claude Code, Codex, Antigravity,
 Muse Code), instead of writing its own checks script.
@@ -96,8 +97,8 @@ comments, style and Info-level items go in one Notes line, not as findings. Pass
 items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a one-off script that already
 ran gets no QA pass.
 
-A read-only subagent with no history (Codex `spawn_agent`, Antigravity `invoke_subagent`), started in the
-background with: the brief path, the plan path, the phase, the local URL, the QA scope line (it checks only
+A read-only subagent with no history (Codex `spawn_agent`, Antigravity `invoke_subagent`; a cheaper model is
+allowed for this read-only reader, never for an L task), started in the background with: the brief path, the plan path, the phase, the local URL, the QA scope line (it checks only
 that; nothing outside it except at most 3 one-line items it happened to see, under "Findings (not
 touched)"; never searched for), the pass (1: the full run; 2: a re-check of pass 1's
 findings, by ID; 3: the client-facing errors left after pass 2, by ID), the QA size (> Responsive QA) and this
