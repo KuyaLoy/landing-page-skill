@@ -7,8 +7,9 @@ Checks what a reader would otherwise check by hand: no secrets or .env files in 
 no server secret in a NEXT_PUBLIC_ name or in the browser bundle, the lead form's field names and honeypot, the
 company attribution standard in the source (the one "attribution" field and the campaign, click and journey names
 it carries; the lead email's two sections and their rows in order wherever they are listed), a noindex thank-you
-page, robots and sitemap, JSON-LD, security headers, the private folder out of the web root, and `php -l` on PHP
-files. Presence checks only: the first-visit names are built in code, so scripts/form-check.mjs proves all of them
+page, robots and sitemap, JSON-LD, security headers (CSP and Permissions-Policy too), the private folder out of the
+web root, `php -l` on PHP files, and in a Next.js app's own source: no page-level 'use client', console.log, raw
+<img>, Google Fonts link or hard-coded tracking ID. Presence checks only: the first-visit names are built in code, so scripts/form-check.mjs proves all of them
 in a browser. One line per check (PASS, FAIL
 or SKIP), then a summary line. Exit 1 when any check fails. Standard library only.
 """
@@ -54,6 +55,8 @@ SECRET_PATTERNS = [
 # Documentation placeholders in an env line are not secrets: your-..., xxx, <...>, ..., changeme, example...
 PLACEHOLDER = re.compile(r'=[ \t]*["\']?(your[-_][^\s"\']*|x{3,}|<[^>]*>|\.{3}|…|changeme|example[^\s"\']*|'
                          r'placeholder[^\s"\']*|\*{3,})["\']?[ \t]*$', re.I)
+# Hard-coded tracking IDs in the source (they come from the environment: rule 5): GTM, GA4, Google Ads, a Meta pixel.
+TRACKING_ID = re.compile(r'\bGTM-[A-Z0-9]{5,}\b|\bG-[A-Z0-9]{8,}\b|\bAW-\d{7,}\b|fbq\(\s*[\'"]init[\'"]\s*,\s*[\'"]\d{10,}')
 TEXT_SUFFIXES = {'.ts', '.tsx', '.js', '.mjs', '.cjs', '.jsx', '.json', '.php', '.html', '.css', '.md', '.txt',
                  '.yml', '.yaml', '.env', '.example', '.htaccess', '.ini', '.xml', '.svg', ''}
 SKIP_PARTS = {'node_modules', '.next', 'out', 'vendor', '.git', '_landing', '.mail-dry-run'}
@@ -191,13 +194,32 @@ def check_nextjs(root: Path, files: list[Path], r: Report) -> None:
             'robots.ts and sitemap.ts', 'add app/robots.ts and app/sitemap.ts')
     r.check('application/ld+json' in every, 'JSON-LD on the page', 'no application/ld+json in the source')
     config = read(next(iter(sorted(root.glob('next.config.*'))), root / 'missing'))
-    headers = all(h in config for h in ('Strict-Transport-Security', 'X-Content-Type-Options', 'Referrer-Policy'))
-    r.check(headers and 'poweredByHeader: false' in config, 'security headers in next.config',
-            'HSTS, nosniff, Referrer-Policy and poweredByHeader: false')
+    wanted = ('Strict-Transport-Security', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy',
+              'Content-Security-Policy')  # a CSP in Report-Only counts (rule 6)
+    gaps = [h for h in wanted if h not in config] + ([] if 'poweredByHeader: false' in config else ['poweredByHeader'])
+    r.check(not gaps, 'security headers in next.config', 'missing ' + ', '.join(gaps))
+    check_source(root, code, r)
     htaccess = root / 'php' / '.htaccess'
     if htaccess.is_file():
         r.check('(^|/)\\.' in read(htaccess), 'static export .htaccess blocks dot files', 'php/.htaccess')
     r.check(not (root / 'public' / '_landing').exists(), 'the private folder is not in public/', 'public/_landing')
+
+
+def check_source(root: Path, code: dict, r: Report) -> None:
+    """What a reader would otherwise check by hand in the app's own source (src/ or app/)."""
+    own = {f.relative_to(root).as_posix(): t for f, t in code.items()
+           if f.relative_to(root).parts[0] in {'src', 'app', 'components', 'lib'}}
+    pages = [p for p, t in own.items() if re.search(r'(^|/)app/(.*/)?(page|layout)\.(t|j)sx?$', p)
+             and re.match(r'\s*(//[^\n]*\n\s*)*[\'"]use client[\'"]', t)]
+    r.check(not pages, "no page-level 'use client' (only the interactive part)", ', '.join(pages[:5]))
+    logs = [p for p, t in own.items() if re.search(r'\bconsole\.log\(', t)]
+    r.check(not logs, 'no console.log in the source', ', '.join(logs[:5]))
+    imgs = [p for p, t in own.items() if p.endswith(('.tsx', '.jsx')) and re.search(r'<img\b', t)]
+    r.check(not imgs, 'no raw <img> in components (next/image)', ', '.join(imgs[:5]))
+    fonts = [p for p, t in own.items() if re.search(r'fonts\.(googleapis|gstatic)\.com', t)]
+    r.check(not fonts, 'no Google Fonts link (next/font self-hosts)', ', '.join(fonts[:5]))
+    ids = [f'{p} ({m.group(0)[:20]})' for p, t in own.items() for m in [TRACKING_ID.search(t)] if m]
+    r.check(not ids, 'no hard-coded tracking ID (from the environment)', ', '.join(ids[:5]))
 
 
 def check_php(root: Path, files: list[Path], r: Report) -> None:

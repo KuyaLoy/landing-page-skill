@@ -1,4 +1,5 @@
 """self_check.py on the starter (all pass) and on small broken projects (each break is caught)."""
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,28 @@ class SelfCheck(unittest.TestCase):
             for name in ('.env.example has names only', 'no secret in tracked files', 'no .env file in git',
                          'thank-you page is noindex'):
                 self.assertIn(f'FAIL {name}', out)
+
+    def test_reader_patterns_are_caught(self):  # 0.8.0 (F11): what readers used to check by hand
+        with tempfile.TemporaryDirectory() as tmp:
+            site = self.copy_starter_source(tmp)
+            page = site / 'src' / 'app' / 'page.tsx'
+            page.write_text("'use client';\n" + page.read_text(encoding='utf-8'), encoding='utf-8')
+            (site / 'src' / 'components' / 'Extra.tsx').write_text(
+                'export function Extra() {\n  console.log("x");\n  return <img src="/a.png" alt="" />;\n}\n'
+                'const gtm = "GTM-ABC1234";\n', encoding='utf-8')
+            layout = site / 'src' / 'app' / 'layout.tsx'
+            layout.write_text(layout.read_text(encoding='utf-8') +
+                              '\n// <link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet" />\n',
+                              encoding='utf-8')
+            config = site / 'next.config.ts'
+            config.write_text(config.read_text(encoding='utf-8').replace('Permissions-Policy', 'X-Removed'),
+                              encoding='utf-8')
+            code, out = run(site, '--type', 'nextjs')
+        self.assertEqual(code, 1, out)
+        for name in ("no page-level 'use client'", 'no console.log in the source', 'no raw <img> in components',
+                     'no Google Fonts link', 'no hard-coded tracking ID'):
+            self.assertRegex(out, f'(?m)^FAIL {re.escape(name)}', name)
+        self.assertRegex(out, r'(?m)^FAIL security headers in next.config: missing Permissions-Policy')
 
     def test_double_quoted_labels_count(self):
         with tempfile.TemporaryDirectory() as tmp:
