@@ -58,12 +58,6 @@ mobile frame's width, often 375). Per page in the QA scope and per width, in thi
    layout, spacing, order. Never a screenshot per section or per breakpoint.
 3. **Re-check passes** look again only at the pages that changed.
 
-**QA sized to the task** (0.6.0, the lead, 11 Dec 2026: a real task's QA took 20 minutes on one page built on an
-existing template). The full run after phase 4 stays the one full sweep at 1440, 768 and 390. A change after launch
-that is a page or content on an existing template (copy, images, a variant on the same layout; no layout, template,
-CSS, header or footer change): 1440 and 390 only, about 15 tool calls for the reader. A layout, template, CSS,
-header or footer change: 768 too. The reader's brief names the size (> The fresh reader).
-
 (() => {
   const W = document.documentElement.clientWidth, phone = W < 768, out = [];
   const tag = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.classList[0] ? '.' + e.classList[0] : '');
@@ -82,6 +76,12 @@ header or footer change: 768 too. The reader's brief names the size (> The fresh
   }
   return [...new Set(out)].slice(0, 40).join('\n') || 'OK responsive: 0 found';
 })();
+
+**QA sized to the task** (0.6.0, the lead, 11 Dec 2026: a real task's QA took 20 minutes on one page built on an
+existing template). The full run after phase 4 stays the one full sweep at 1440, 768 and 390. A change after launch
+that is a page or content on an existing template (copy, images, a variant on the same layout; no layout, template,
+CSS, header or footer change): 1440 and 390 only, about 15 tool calls for the reader. A layout, template, CSS,
+header or footer change: 768 too. The reader's brief names the size (> The fresh reader).
 
 ## QA scope: fixed before pass 1
 
