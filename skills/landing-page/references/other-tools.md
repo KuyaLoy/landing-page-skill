@@ -4,7 +4,7 @@ The steps are plain words; where one names a Claude tool, do this instead (with 
 `references/agents.md` > Per tool for the general part: install folders, loading the skill, the browser, the title):
 - **Asking:** the tool's question tool; without one, numbered options with the recommended one first, then wait.
 - **The fresh reader:** a subagent (Codex `spawn_agent`, Antigravity `invoke_subagent`), not a new chat.
-- **Any other tool** (0.6.0, e.g. Muse Code): the fresh reader is a read-only subagent if it has one, else a new
+- **Any other tool** (e.g. Muse Code): the fresh reader is a read-only subagent if it has one, else a new
   chat with the same brief; the QA rules stay in `references/qa.md`, the same in every tool.
 - **Context:** Codex `/status`; no meter (Antigravity): checkpoint at every phase end.
 - **Figma:** the Figma MCP server connected in this tool (figma-to-wordpress's `references/figma.md` > In other

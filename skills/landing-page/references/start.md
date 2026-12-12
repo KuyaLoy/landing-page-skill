@@ -49,8 +49,8 @@ A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first
 - Sections and their order; the form contract and any extra field (both ends and the email).
 - The checks: the task's own done-when lines, plus one per plan item, as pass or fail lines.
 - Decisions taken (defaults chosen) and blockers only.
-- **Recommended additions** in five areas, one line each (what the page lacks, what we recommend): form
-  attribution (built by default), SEO, site speed, testing, tracking. Built only on the developer's OK, except the
+- **Recommended additions**: one line from what the task already knows, never a review of the five areas (form
+  attribution is built by default). Built only on the developer's OK, except the
   attribution standard.
 - Backup and rollback (a new repo: none needed; a live site: the previous release), and the risks.
 - `Design skill: none (1:1 guard: the design is the spec)` (SKILL.md rule 14 wins; a part with no design at all is

@@ -33,6 +33,11 @@ stay on disk; the chat gets the summary line. Its "soft at DPR 2" line reads `na
 already divided by the srcset density: for a `next/image` or `srcset` image, confirm the served file's width (the
 `w=` of `currentSrc`) before calling it a finding.
 
+**Build to the checklist:** the plan's checks (its pass or fail lines) run after each section, not first at the
+phase end; a failing line is fixed on the spot (building, not a QA finding). Every deliberate difference from the
+designer's page, Figma or the task is written as a decision when it is made (`_landing/plan.md` or the task's
+notes.md, and the report's clarifications), so QA does not flag it.
+
 ## Code gates (every phase end, and before DONE)
 
 | Type | Gates |
@@ -77,11 +82,13 @@ mobile frame's width, often 375). Per page in the QA scope and per width, in thi
   return [...new Set(out)].slice(0, 40).join('\n') || 'OK responsive: 0 found';
 })();
 
-**QA sized to the task** (0.6.0, the lead, 11 Dec 2026: a real task's QA took 20 minutes on one page built on an
-existing template). The full run after phase 4 stays the one full sweep at 1440, 768 and 390. A change after launch
+**QA sized to the task**. The full run after phase 4 stays the one full sweep at 1440, 768 and 390. A change after launch
 that is a page or content on an existing template (copy, images, a variant on the same layout; no layout, template,
 CSS, header or footer change): 1440 and 390 only, about 15 tool calls for the reader. A layout, template, CSS,
 header or footer change: 768 too. The reader's brief names the size (> The fresh reader).
+A content task (a doc into a page, a copy edit) may prove its text with the zoho-command-center skill's shared
+checker, `python <zoho skill folder>/scripts/doc_check.py --help`, in any AI tool (Claude Code, Codex, Antigravity,
+Muse Code), instead of writing its own checks script.
 
 ## QA scope: fixed before pass 1
 
@@ -92,6 +99,9 @@ A full build's scope is the page (and its thank-you page): the whole task.
 - Every QA pass, re-check and fresh reader checks only that list.
 - Anything found outside it goes under "Findings (not touched)" in the stop report and `_landing/report.md`: never
   into a fix pass, never into an option that grows the task.
+- "Findings (not touched)" holds only what was seen while doing the task, never searched for. The fresh reader
+  reports nothing outside its locked scope except at most 3 one-line items it happened to see; they go there (or
+  on its "Seen after pass 1" list), never into a fix pass.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
 - A fix pass never adds pages to the scope. The loop still runs until a fresh reader finds 0, inside the scope:
   pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (> The fresh reader).
@@ -100,7 +110,8 @@ A full build's scope is the page (and its thank-you page): the whole task.
 
 A read-only subagent with no history (Codex `spawn_agent`, Antigravity `invoke_subagent`), started in the
 background with: the brief path, the plan path, the phase, the local URL, the QA scope line (it checks only
-that; anything outside goes under "Findings (not touched)"), the pass (1: the full run; 2: a re-check of pass 1's
+that; nothing outside it except at most 3 one-line items it happened to see, under "Findings (not
+touched)"; never searched for), the pass (1: the full run; 2: a re-check of pass 1's
 findings, by ID; 3: the client-facing errors left after pass 2, by ID), the QA size (> Responsive QA) and this
 checklist. It runs the checks
 itself (the ones that can be wrong: Proves, not repeats, below), reads only what they point to, changes nothing,
@@ -118,34 +129,30 @@ rests on). No list of the files read.
 - Phase 4: metadata, JSON-LD, sitemap, robots, noindex pages, headers, no server value in client code, the build
   without warnings, `self_check.py` with no FAIL.
 
-- **Proves, not repeats** (0.6.0, the lead, 11 Dec 2026: a real task's reader re-ran all 19 checks the build had
-  already proved). First it proves the evidence it is given is real: the script summaries and JSON in `_landing/qa/`
+- **Proves, not repeats**. First it proves the evidence it is given is real: the script summaries and JSON in `_landing/qa/`
   (check.mjs, `self-check.json`, `form-check.mjs`, the lead test) and the phase's `Pass|Fail` lines: the output
   exists and says what is claimed. Weak evidence: no output, a check that cannot fail (a hard-coded pass, a compare
   that strips what it compares), output that does not match the line. Then it re-runs only the risky items (forms,
   payments, tracking, SEO tags, the live status), every weak line, the visual check and speed, and one or two strong
   lines of its own choosing as a sample. A sample that does not reproduce is a finding, and then it re-runs
   everything. Never a claim taken on trust.
-- **Pass 2 checks only pass 1's findings** (0.6.0) and what their fixes touched; a pass 3 only pass 2's
-  client-facing errors. Anything new it notices goes on one "Seen after pass 1" list for the lead, one line each,
-  never a finding or a new pass; something serious (a broken page, a security hole) is named first on that list.
-- **Decisions for the lead, not findings** (0.6.0, the lead, 11 and 12 Dec 2026: on a real task 3 of 4 findings
-  were decisions already logged; another counted wording as findings). A decision in `_landing/plan.md` or the
+- **Pass 2 checks only pass 1's findings** and what their fixes touched; a pass 3 only pass 2's
+  client-facing errors. Anything new it notices goes on one "Seen after pass 1" list for the lead, one line each
+  (at most 3), never a finding or a new pass; something serious (a broken page, a security hole) is named first on that list.
+- **Decisions for the lead, not findings**. A decision in `_landing/plan.md` or the
   task's notes logged before the QA pass started (an expected diff with its decision, a default), and a wording,
   tone or other judgment item that breaks no rule, check or source line, go under "Decisions for the lead", one
   line each (what, where it is logged, what the source says): never a finding, no fix loop. Still a finding: a
   decision that breaks a hard rule, security, a form or the page; one logged after the pass started; source text
   not copied 1:1 from the designer's page or Figma with no logged decision.
-- **Not checked** (0.6.0): the reply's "Not checked" line names what was not run and any assumption the result
+- **Not checked**: the reply's "Not checked" line names what was not run and any assumption the result
   rests on (e.g. "the live headers judged from the local build"); no list of the files read.
 
 Findings go once into `_landing/qa/findings.md` (`F<n> | phase | where | what | evidence | severity | status`).
 The fix pass fixes all open findings in the QA scope, blockers and majors first; the re-check covers what changed; a fresh reader
-runs again until it finds 0: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (0.6.0, below).
+runs again until it finds 0: pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (below).
 
-**Pass 1, then only what needs it (at most 3)** (0.6.0, the lead, 12 Dec 2026: a real task ran about nine QA passes
-in three chats, because each pass searched wider; then "1 pass diba? if kailangan then 2 and if reallyneede 3 dun
-palang diba?"). Pass 1 is the full run; it always runs, and it is the only full sweep. Pass 1 finds 0: QA 0, no pass
+**Pass 1, then only what needs it (at most 3)**. Pass 1 is the full run; it always runs, and it is the only full sweep. Pass 1 finds 0: QA 0, no pass
 2. Otherwise one fix pass; pass 2, a new fresh reader, re-checks pass 1's findings and what their fixes touched,
 nothing else. What it notices outside them goes on its "Seen after pass 1" list for the lead, never a new finding or
 a new pass. A finding you mark decided in the fix pass was logged after pass 1 started: it stays on the list, with
@@ -156,7 +163,7 @@ the lead's word decides: fix them and check them yourself (each with its output 
 or accept them (status `decided`, the lead's word its reason). Every pass after pass 1 reads only what it re-checks
 (fewer tokens).
 
-**QA in the background** (0.6.0): while the reader runs, draft the phase's stop report (after go-live,
+**QA in the background**: while the reader runs, draft the phase's stop report (after go-live,
 `_landing/report.md` too); show nothing as done before the loop ends (QA 0, or the lead's word on the last list).
 A finding updates the drafts. The stop report carries the reader's "Decisions for the lead" and "Seen after pass
 1" lines under its decisions, one line each.
@@ -167,7 +174,7 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
 
 | Phase | Items |
 |---|---|
-| Plan | brief saved verbatim; intake answered or defaulted; Recommended additions in five areas; the `Design skill:` and `QA scope:` lines; the go quoted |
+| Plan | brief saved verbatim; intake answered or defaulted; Recommended additions in one line; the `Design skill:` and `QA scope:` lines; the go quoted |
 | 1 | original commit hash; markers commit; `baseline.mjs` OK line; the build's result line |
 | 2 | `check.mjs` summary per section (0 issues or a listed decision); lint and types clean |
 | 3 | `npm run test:lead` result line (Next.js); `form-check.mjs` summary with 0 failed; the intent line and both sections seen in the email |

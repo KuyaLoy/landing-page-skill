@@ -5,6 +5,28 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
+The lean release: slim text, stay inside the task, right the first time. Documentation and tests only; no script
+changed, no file renamed, no command or option removed.
+
+- **Slimmer skill text (item 18):** the dated history tags and origin stories ("(0.6.0, the lead, 12 Dec 2026:
+  ...)") left the references; each is kept word for word under "Rule history (moved from the skill text in 0.7.0)"
+  at the end of this file. Start step 2 points at rule 2 instead of saying it again. SKILL.md 14,682 -> 14,583
+  bytes; one byte cap for every size test (`tests/caps.py` `SKILL_CAP = 14730`, was 14,820 to 14,840).
+- **Stay inside the task (item 21):** "Findings (not touched)" holds only what was seen while doing the task, never
+  searched for. The fresh reader reports nothing outside its locked scope except at most 3 one-line items it
+  happened to see, never into a fix pass (`references/qa.md` > QA scope, The fresh reader). Recommended additions at
+  the plan: one line from what the task already knows, never a review of the five areas (SKILL.md > Start,
+  `references/start.md`, the plan's proof line); the attribution standard stays built by default.
+- **Right the first time (item 22):** build to the checklist: the plan's pass or fail lines run after each section,
+  a failing line fixed on the spot; every deliberate difference from the designer's page, Figma or the task is
+  written as a decision when it is made, so QA does not flag it (`references/qa.md` > The look check). A content
+  task may prove its text with the zoho-command-center skill's shared `scripts/doc_check.py`, in any AI tool
+  (`references/qa.md` > QA sized to the task).
+- Tests: `tests/test_lean_release.py` (every edited rule's operative words, no dated tag left, every moved tag in
+  Rule history, the items 21 and 22 lines); older tests point at the new lines and the one cap.
+
 ## [0.6.0] - 2026-12-12
 
 Faster QA without lowering quality (the lead, 11 and 12 Dec 2026; convert-to-wordpress 0.18.0 and figma-to-wordpress
@@ -259,3 +281,18 @@ figma-to-wordpress 0.6.0, and one form contract with the PHP landing boilerplate
 - Tests for the skill's shape, the starter, `self_check.py`, `live_check.py` and `add_php_mail.py`; the `check`
   workflow also lints, type-checks, builds and lead-tests the starter in all three modes; the `release` workflow
   (with the skill zip for claude.ai and the desktop app) and the release guard, which also passes a first release.
+
+## Rule history (moved from the skill text in 0.7.0)
+
+The dated tags and origin stories that were in the skill text, word for word, by file and rule. The rules
+themselves stay in the skill with their operative words.
+
+- references/qa.md > QA sized to the task: (0.6.0, the lead, 11 Dec 2026: a real task's QA took 20 minutes on one page built on an existing template)
+- references/qa.md > The fresh reader > Proves, not repeats: (0.6.0, the lead, 11 Dec 2026: a real task's reader re-ran all 19 checks the build had already proved)
+- references/qa.md > The fresh reader > Pass 2 checks only pass 1's findings: (0.6.0)
+- references/qa.md > The fresh reader > Decisions for the lead, not findings: (0.6.0, the lead, 11 and 12 Dec 2026: on a real task 3 of 4 findings were decisions already logged; another counted wording as findings)
+- references/qa.md > The fresh reader > Not checked: (0.6.0)
+- references/qa.md > The fresh reader > the loop: 0.6.0,
+- references/qa.md > Pass 1, then only what needs it (at most 3): (0.6.0, the lead, 12 Dec 2026: a real task ran about nine QA passes in three chats, because each pass searched wider; then "1 pass diba? if kailangan then 2 and if reallyneede 3 dun palang diba?")
+- references/qa.md > QA in the background: (0.6.0)
+- references/other-tools.md > Any other tool: 0.6.0,

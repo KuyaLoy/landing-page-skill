@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / 'skills' / 'landing-page'
 TEXT = (SKILL / 'SKILL.md').read_text(encoding='utf-8')
 QA = (SKILL / 'references' / 'qa.md').read_text(encoding='utf-8')
-SIZE_030 = 14820  # bytes of the 0.3.0 SKILL.md: still the cap
+from caps import SKILL_CAP as SIZE_030  # one byte cap since 0.7.0; was 14820 (bytes of the 0.3.0 SKILL.md: still the cap)
 
 
 def flat(text):
@@ -27,7 +27,7 @@ def section(text, heading):
 class FasterQA060(unittest.TestCase):
     def test_version(self):
         plugin = json.loads((ROOT / '.claude-plugin' / 'plugin.json').read_text(encoding='utf-8'))
-        self.assertEqual(plugin['version'], '0.6.0')
+        self.assertGreaterEqual(tuple(map(int, plugin['version'].split('.'))), (0, 6, 0))  # 0.6.0 or later
         log = (ROOT / 'CHANGELOG.md').read_text(encoding='utf-8')
         self.assertIn('## [0.6.0] - 2026-12-12', log)
         self.assertIn('### Item 17: faster QA', log)
@@ -94,7 +94,7 @@ class FasterQA060(unittest.TestCase):
 class EveryTool(unittest.TestCase):
     def test_any_other_tool(self):  # 0.6.0 re-plan: Muse Code and other tools
         text = flat((SKILL / 'references' / 'other-tools.md').read_text(encoding='utf-8'))
-        self.assertIn('**Any other tool** (0.6.0, e.g. Muse Code): the fresh reader is a read-only subagent if it has '
+        self.assertIn('**Any other tool** (e.g. Muse Code): the fresh reader is a read-only subagent if it has '
                       'one, else a new chat with the same brief', text)
         self.assertIn('Seen after pass 1 (passes 2 and 3)', flat(QA))
 

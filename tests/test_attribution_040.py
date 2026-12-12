@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / 'skills' / 'landing-page'
 STARTER = SKILL / 'assets' / 'nextjs-starter'
 SELF_CHECK = SKILL / 'scripts' / 'self_check.py'
-SIZE_030 = 14820  # bytes of the 0.3.0 SKILL.md
+from caps import SKILL_CAP as SIZE_030  # one byte cap since 0.7.0; was 14820 (bytes of the 0.3.0 SKILL.md)
 CHANNELS = ['Paid Search', 'Paid Social', 'Email', 'AI Assistant', 'Organic Search', 'Organic Social',
             'Other campaign', 'Referral', 'Direct']
 JOURNEY = ['visits', 'engaged_seconds', 'pages_viewed', 'page_path', 'device', 'sent_page', 'previous_enquiries',

@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / 'skills' / 'landing-page' / 'SKILL.md'
 TEXT = SKILL.read_text(encoding='utf-8')
-SIZE_020 = 14840  # bytes of the 0.2.0 SKILL.md
+from caps import SKILL_CAP as SIZE_020  # one byte cap since 0.7.0; was 14840 (bytes of the 0.2.0 SKILL.md)
 
 
 def section(text, heading):

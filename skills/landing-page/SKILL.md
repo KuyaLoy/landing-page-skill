@@ -107,13 +107,13 @@ and every report get the command, its result line, the failures and the log path
 
 1. **Resuming?** `_landing/checkpoint.md` exists: read it, re-check only what can have changed since (the dev
    server answers, git status of the files it names) and continue from its next step.
-2. **The task**, read in full and saved verbatim to `_landing/brief.md` (rule 2).
+2. **The task** (rule 2).
 3. **Intake, once** (`references/start.md`): one batch of questions, defaults first, only what the task doesn't
    answer: the source, the type, hosting (Vercel or cPanel) and SMTP, the domain, tracking IDs, reCAPTCHA keys, a
    consent banner, the agency badge.
 4. **Inventory and plan** in `_landing/plan.md`: the sections, the form, fonts, images, scripts, what is broken or
-   missing in the source; the type and deploy mode; the checks; the Recommended additions (form attribution, SEO,
-   site speed, testing, tracking: what the page lacks and what we recommend, one line each).
+   missing in the source; the type and deploy mode; the checks; the Recommended additions (one line from what the
+   task already knows, never a five-area review).
 5. **Gate: the plan.** Show it in the chat in at most 8 lines with numbered options and wait for the developer's go
    (in a Command Center project typed in this chat and quoted in notes.md). Nothing changes before it.
 

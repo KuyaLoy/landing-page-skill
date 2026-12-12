@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / 'skills' / 'landing-page'
 TEXT = (SKILL / 'SKILL.md').read_text(encoding='utf-8')
 QA = (SKILL / 'references' / 'qa.md').read_text(encoding='utf-8')
-SIZE_022 = 14826  # bytes of the 0.2.2 SKILL.md
+from caps import SKILL_CAP as SIZE_022  # one byte cap since 0.7.0; was 14826 (bytes of the 0.2.2 SKILL.md)
 
 
 def flat(text):

@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = (ROOT / 'skills' / 'landing-page' / 'SKILL.md').read_text(encoding='utf-8')
-SIZE_021 = 14829  # bytes of the 0.2.1 SKILL.md
+from caps import SKILL_CAP as SIZE_021  # one byte cap since 0.7.0; was 14829 (bytes of the 0.2.1 SKILL.md)
 
 
 class HallmarkGuard(unittest.TestCase):
