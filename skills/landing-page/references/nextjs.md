@@ -94,9 +94,10 @@ shows everywhere. The text renders through `applyTokens()` (`src/lib/tokens.ts`;
   `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the
   `attribution` field, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then one look at
   the lead email and the auto-reply in `.mail-dry-run/`.
-- The attribution follows convert-to-wordpress's `references/forms-email.md` > Where the lead came from (the
-  standard); the starter implements it in `src/lib/attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`
-  and `lead-email.ts`. Never rename its fields or storage keys. Its settings (days, consent, page names,
+- The attribution is the starter's code: `src/lib/attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`
+  and `lead-email.ts`, proved by `npm run test:lead` (the standard's text, convert-to-wordpress's
+  `references/forms-email.md` > Where the lead came from, only for a question they don't answer). Never rename its
+  fields or storage keys. Its settings (days, consent, page names,
   referral exclusions, intent weights and labels) are `attribution` in `site.ts`, used by browser and server alike.
 - The auto-reply's value blocks, from the task, in `site.ts` `leadForm.autoReply`: the rating as text and a reviews
   link, up to 4 services, up to 2 next steps (a guide, the FAQ); each one left out while empty.

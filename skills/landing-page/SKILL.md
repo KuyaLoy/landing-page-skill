@@ -32,13 +32,13 @@ Paths are relative to this file's folder. Read a reference only when its step co
 | `assets/nextjs-starter/` | The Next.js starter: lead route, attribution, emails, SEO files, headers, deploy workflow | Type Next.js |
 
 Shared kits, read there and never copied here (not installed: ask the developer once where, or clone with their OK):
-- **convert-to-wordpress** (`~/.claude/skills/convert-to-wordpress/`): `references/forms-email.md` > Where the
-  lead came from (the attribution standard), The auto-reply and the agency badge, Spam; its `references/qa-report.md`
-  > Test leads, Speed, The report.
+- **convert-to-wordpress** (`~/.claude/skills/convert-to-wordpress/`): its `references/qa-report.md` > Test leads,
+  Speed, The report; its `references/forms-email.md` > Where the lead came from only for what the starter's
+  attribution code (`assets/nextjs-starter/src/lib/attribution.ts`) and lead test leave open.
 - **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` (numbers at desktop and
-  phone), `scripts/responsive.mjs` (the responsive rows, 0.12.0 or later), its `references/qa.md` sections 1 to 4
-  (the check, its pass marks), `references/figma.md` (small Figma calls, for a Figma source),
-  `references/nextjs.md` > Phase 3 (the Next.js attribution the starter follows).
+  phone), `scripts/responsive.mjs` (0.12.0 or later), its `references/qa.md` sections 1 to 4 (the check, its pass
+  marks), `references/figma.md` (small Figma calls), `references/nextjs.md` > Phase 3 (the Next.js
+  attribution the starter follows).
 - **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.3.0 or later): type PHP and
   the static export's mail handler.
 
@@ -58,8 +58,8 @@ Shared kits, read there and never copied here (not installed: ask the developer 
    and use the same env names. An extra field goes to both ends and the email.
    Leads go by email only (the lead email and the visitor's auto-reply, one branded template with the agency
    badge), never to a file or a database of the build's own.
-5. **Every lead form, every page:** the company attribution standard (convert-to-wordpress's lead email and
-   record, never retyped), honeypot plus reCAPTCHA v3, a per-IP limit, inline errors, a noindex thank-you page
+5. **Every lead form, every page:** the company attribution standard (the starter's code, never retyped),
+   honeypot plus reCAPTCHA v3, a per-IP limit, inline errors, a noindex thank-you page
    with one `generate_lead`, tracking IDs from the environment (nothing loads while they are empty).
 6. **Best practice by default.** Semantic HTML, one H1, headings in order, alt text, labels, keyboard and visible
    focus, no console errors. SEO: title, description, canonical, Open Graph, JSON-LD, sitemap, robots. Speed: the

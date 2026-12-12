@@ -93,6 +93,15 @@ class SharedBlocks(unittest.TestCase):
         self.assertIn('<figma-kit>/scripts/responsive.mjs --base', qa)
         self.assertNotIn('document.body.querySelectorAll', qa)
 
+    def test_attribution_is_the_starters_code(self):  # F6: the code and its lead test, not the 28 KB standard
+        starter = SKILL / 'assets' / 'nextjs-starter'
+        named = re.findall(r'`assets/nextjs-starter/([\w./-]+)`', text('SKILL.md'))
+        self.assertIn('src/lib/attribution.ts', named)
+        for rel in named:
+            self.assertTrue((starter / rel).exists(), rel)
+        for rel in re.findall(r'`(src/[\w./-]+\.tsx?)`', text('references/nextjs.md')):
+            self.assertTrue((starter / rel).exists(), rel)
+
     def test_shared_blocks_identical(self):
         for block, files in SHARED:
             for rel in files:
