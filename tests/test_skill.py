@@ -13,8 +13,16 @@ from caps import REF_CAPS, SKILL_CAP
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / 'skills' / 'landing-page'
 
+# Shared with figma-to-wordpress and convert-to-wordpress, word for word (SKILLS-RELEASE-6-1212, F2 and F9).
+SCOPE_LINE = (
+    'Scope of findings: report only what breaks a check, the plan, the source or a hard rule. Task-file wording, '
+    'code comments, style and Info-level items go in one Notes line, not as findings. Pass 2 and later re-check only '
+    'the fixed items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a one-off script '
+    'that already ran gets no QA pass.')
 # Blocks that must read the same wherever they stand: (text, files).
-SHARED = []
+SHARED = [
+    (SCOPE_LINE, ['references/qa.md']),
+]
 # Hard rules: the operative phrase of each must stay (rules can move, not vanish).
 MUST_KEEP = [
     ('SKILL.md', '**One chat builds the page.**'),

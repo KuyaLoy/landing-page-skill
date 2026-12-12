@@ -91,6 +91,11 @@ A full build's scope is the page (and its thank-you page): the whole task.
 
 ## The fresh reader (every phase end)
 
+Scope of findings: report only what breaks a check, the plan, the source or a hard rule. Task-file wording, code
+comments, style and Info-level items go in one Notes line, not as findings. Pass 2 and later re-check only the fixed
+items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a one-off script that already
+ran gets no QA pass.
+
 A read-only subagent with no history (Codex `spawn_agent`, Antigravity `invoke_subagent`), started in the
 background with: the brief path, the plan path, the phase, the local URL, the QA scope line (it checks only
 that; nothing outside it except at most 3 one-line items it happened to see, under "Findings (not
