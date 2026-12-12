@@ -1,7 +1,7 @@
 # This skill's own steps in other tools (Codex, Antigravity, T3 Code and others)
 
 The steps are plain words; where one names a Claude tool, do this instead (with convert-to-wordpress's
-`references/agents.md` > Per tool for the general part: install folders, loading the skill, the browser, the title):
+`references/agents.md` > Per tool: Claude Code, Codex, Antigravity, T3 Code for the general part: install folders, loading the skill, the browser, the title):
 - **Asking:** the tool's question tool; without one, numbered options with the recommended one first, then wait.
 - **The fresh reader:** a subagent (Codex `spawn_agent`, Antigravity `invoke_subagent`), not a new chat.
 - **Any other tool** (e.g. Muse Code): the fresh reader is a read-only subagent if it has one, else a new

@@ -33,8 +33,8 @@ Paths are relative to this file's folder. Read a reference only when its step co
 
 Shared kits, read there and never copied here (not installed: ask the developer once where, or clone with their OK):
 - **convert-to-wordpress** (`~/.claude/skills/convert-to-wordpress/`): its `references/qa-report.md` > Test leads,
-  Speed, The report; its `references/forms-email.md` > Where the lead came from only for what the starter's
-  attribution code (`assets/nextjs-starter/src/lib/attribution.ts`) and lead test leave open.
+  Speed, The report; its `references/forms-email.md` > Where the lead came from (form attribution) only for what
+  the starter's `assets/nextjs-starter/src/lib/attribution.ts` and lead test leave open.
 - **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` (numbers at desktop and
   phone), `scripts/responsive.mjs` (0.12.0 or later), its `references/qa.md` sections 1 to 4 (the check, its pass
   marks), `references/figma.md` (small Figma calls), `references/nextjs.md` > Phase 3 (the Next.js
