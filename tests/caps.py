@@ -8,6 +8,6 @@ REF_CAPS = {  # references/<file>: bytes
     'nextjs.md': 11330,
     'other-tools.md': 1360,
     'php.md': 7230,
-    'qa.md': 16440,
+    'qa.md': 15630,  # 0.8.0: the pasted responsive snippet left (F4)
     'start.md': 5200,  # 0.8.0: + the shared rule-lists line (F9)
 }

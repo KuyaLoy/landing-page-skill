@@ -22,7 +22,9 @@ starter in `skills/landing-page/assets/nextjs-starter/`.
 - Before a change is done:
   - `claude plugin validate . --strict` passes;
   - `python -m unittest discover -s tests`, and `node --check` on `skills/landing-page/scripts/baseline.mjs` and
-    `form-check.mjs`, pass;
+    `form-check.mjs`, pass; tests check behaviour (pointers resolve with figma-to-wordpress's `tests/pointers.py`,
+    shared blocks match, scripts work, size caps in `tests/caps.py`), never exact sentences, except the short
+    must-keep list of hard-rule phrases;
   - in `skills/landing-page/assets/nextjs-starter/`: `npm ci`, `npm run lint`, `npm run typecheck`,
     `npm run build && npm run test:lead`, `npm run build:standalone && node scripts/lead-test.mjs standalone` pass
     (the `check` workflow runs them all, and the export build with a stub handler);

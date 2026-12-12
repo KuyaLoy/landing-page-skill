@@ -5,6 +5,36 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
+The review release (SKILLS-REVIEW-1212 findings 2-4, 6-9, 11): scripts that no longer crash or miss what readers
+checked by hand, the shared responsive script, one value per rule, tests that check behaviour. No file renamed, no
+command or option removed.
+
+- **self_check.py (F11):** new rows for a Next.js app's own source: no page-level `'use client'`, no `console.log`,
+  no raw `<img>` in components, no Google Fonts link, no hard-coded tracking ID (GTM, GA4, Google Ads, a Meta
+  pixel); the headers row also wants `Permissions-Policy` and a `Content-Security-Policy` (Report-Only counts) and
+  names what is missing.
+- **UTF-8 output (F3):** `self_check.py`, `live_check.py` and `add_php_mail.py` print UTF-8 on a Windows pipe
+  (cp1252 crashed on page text and paths). `baseline.mjs` and `form-check.mjs` find Playwright in the project, then
+  the global one (`npm root -g`), and print a FIX line on exit 2; Playwright is no longer added to the client's
+  package.json (`references/nextjs.md` > Phase 1: setup). The look check's text follows figma-to-wordpress 0.12.0's
+  check.mjs (a missing render or spec is an issue with its reason; `srcset` images are measured right).
+- **Responsive QA (F4):** one run of figma-to-wordpress's `scripts/responsive.mjs` (0.12.0 or later) at 390, 768 and
+  1440 replaces the pasted snippet (`references/qa.md` > Responsive QA keeps a pointer line).
+- **QA scope (F2) and rule lists (F9):** the fresh reader's brief opens with the shared scope-of-findings line; the
+  plan turns a task's rule list (banned words, compliance phrases, PII patterns) into one grep check, and the
+  attribution and PII cleaner comes from the starter (`references/start.md`).
+- **Attribution (F6):** the standard is the starter's code and its lead test; convert-to-wordpress's
+  `references/forms-email.md` only for what they leave open (SKILL.md, `references/nextjs.md`).
+- **One value per rule (F7):** at 80% the work goes on in the same tab after a clear (was "Open a new tab"); QA
+  budget about 15/40/80 tool calls (S/M/L); a cheaper model only for the read-only reader, never for an L task.
+- **Tests (F8):** the wording tests (`test_guard.py`, `test_guard_022.py`, `test_qa_030.py`, `test_faster_qa_060.py`,
+  `test_lean_release.py` and the wording parts of two others) are replaced by `tests/test_skill.py` (size caps in
+  `tests/caps.py`, every pointer resolves with figma-to-wordpress's `tests/pointers.py`, shared blocks identical, no
+  old value back, must-keep hard-rule phrases), `tests/test_encoding.py` (a cp1252 run of every Python script) and
+  `tests/test_playwright.py`. Two stale pointers fixed (`baseline.mjs` named "nextjs.md > Setup").
+
 ## [0.7.0] - 2026-12-12
 
 The lean release: slim text, stay inside the task, right the first time. Documentation and tests only; no script
