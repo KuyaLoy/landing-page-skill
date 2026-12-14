@@ -24,10 +24,33 @@ RULE_LISTS = (
     'writes the full list into checks.md as one grep check over the whole scope, run after each section. The '
     'attribution and PII cleaner comes from the landing-page starter (its attribution code and lead-test cases), never '
     'rewritten per project.')
+# Shared with zoho-command-center, convert-to-wordpress and figma-to-wordpress, word for word (SKILLS-RELEASE-7-1214).
+CONNECTED = (
+    'Connected work: work connected to the task that we can do ourselves (no client, SEO team or CXM needed) is done '
+    'inside the task, even when it is not badly needed (fewer edit rounds). Seen at the plan: list it under its own '
+    'plan heading "Connected work", so the go covers it. Seen after the go, small and reversible: do it, log it in '
+    'notes.md and in the report under "Connected fixes". Big, live-risky or needing a new decision: RE-PLAN first. '
+    'Not connected: "Findings (not touched)", as before. Needs the client, SEO team or CXM: the comment or reply '
+    'draft. A hacked site or malware: unchanged.')
+READERS_LOCK = (
+    'QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item from a '
+    'reader\'s "Findings (not touched)" into its fix pass when it is small and reversible; the next pass re-checks it '
+    'like any fix.')
+CONTEXT_LONG = (
+    'Read the context % also after each helper or subagent returns and about every 10 tool calls inside one long '
+    'step, not only between plan steps; at 80% stop at the next safe point, even mid-step (helpers first reach a safe '
+    'point).')
+TAP_RULE = 'under 44 px is a look note only, never a fail'
 # Blocks that must read the same wherever they stand: (text, files).
 SHARED = [
     (SCOPE_LINE, ['references/qa.md']),
     (RULE_LISTS, ['references/start.md']),
+    (CONNECTED, ['references/qa.md']),
+    (READERS_LOCK, ['references/qa.md']),
+    (CONTEXT_LONG, ['SKILL.md']),
+    (TAP_RULE, ['references/qa.md']),
+    ('"Connected work"', ['references/start.md', 'references/nextjs.md']),
+    ('"Connected fixes"', ['SKILL.md']),
 ]
 # Hard rules: the operative phrase of each must stay (rules can move, not vanish).
 MUST_KEEP = [
@@ -56,6 +79,7 @@ OLD_VALUES = [
     re.compile(r'applies at the next phase boundary'),      # a running task keeps its rules
     re.compile(r'on a cheaper model such as Sonnet'),       # allowed for the read-only reader, never for an L task
     re.compile(r'review of the five areas, one line each'), # Recommended additions: one line
+    re.compile(r'tap targets? about 44', re.I),             # 24 px is the fail, 44 px a look note (release 7)
 ]
 DATED = re.compile(r'learned \d|\b\d{1,2} (Nov|Dec) 2026|2026-1\d-\d\d(?!T)', re.I)  # an ISO time is sample data
 

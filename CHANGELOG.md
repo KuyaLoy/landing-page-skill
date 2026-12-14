@@ -5,6 +5,26 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-14
+
+Release 7 (SKILLS-RELEASE-7-1214): connected work and the context watch inside long steps, the same rules as
+zoho-command-center, convert-to-wordpress and figma-to-wordpress.
+
+- **Connected work (shared rule):** work connected to the task that we can do ourselves (no client, SEO team or
+  CXM) is done inside the task: at the plan under its own "Connected work" heading (`references/start.md` > The
+  plan, and the plan-ready report), after the go when small and reversible as "Connected fixes" in notes.md and the
+  report (SKILL.md > Live and the report, `references/qa.md` > Live checks), else a re-plan. Not connected stays
+  "Findings (not touched)" (`references/nextjs.md` > Phase 2: sections, cleaned up, the look kept). The fresh
+  reader keeps its scope lock; the task tab may take a small, reversible connected item from its list into the fix
+  pass (`references/qa.md` > QA scope).
+- **Context watch inside long steps (shared rule):** the context % is read also after each helper or subagent
+  returns and about every 10 tool calls inside one long step; at 80% the stop comes at the next safe point, even
+  mid-step (SKILL.md rule 12).
+- **Tap targets (one rule):** under 24x24 px is a hard fail (WCAG 2.2 AA, what responsive.mjs and check.mjs test);
+  under 44 px is a look note only, never a fail (`references/qa.md` > Responsive QA).
+- **Tests:** shared blocks for the connected-work rule, the readers' scope lock, the context watch and the tap
+  rule; size caps raised by the added text (`tests/caps.py`).
+
 ## [0.8.0] - 2026-12-12
 
 The review release (SKILLS-REVIEW-1212 findings 2-4, 6-9, 11): scripts that no longer crash or miss what readers

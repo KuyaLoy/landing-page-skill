@@ -82,8 +82,10 @@ Shared kits, read there and never copied here (not installed: ask the developer 
     it finishes.` (clock time). The chat title carries the state at its front, one change per state:
     `▶ RUNNING | `, `⏸ WAITING on <who> | `, `✋ BLOCKED | `, `✓ DONE | `. In a Command Center project (handoff.md
     `Mode: Command Center`) each stop also goes under `## Stops` in the task's notes.md and on its board row.
-12. **Context watch.** Check the context % (the tool's own meter) before each section. 60%: one heads-up line,
-    work on. 80% (70% after a jump of 10% in one turn): at the next safe point (no half-done edit or deploy, files
+12. **Context watch.** Check the context % (the tool's own meter) before each section. Read the context % also
+    after each helper or subagent returns and about every 10 tool calls inside one long step, not only between plan
+    steps; at 80% stop at the next safe point, even mid-step (helpers first reach a safe point). 60%: one heads-up
+    line, work on. 80% (70% after a jump of 10% in one turn): at the next safe point (no half-done edit or deploy, files
     saved, the page working) write `_landing/checkpoint.md` (the go quoted, done so far, the exact next step),
     report CHECKPOINT, give the continue line and end the turn; work goes on in the SAME tab, never a new tab or
     a chat under a chat. Never work past 85%. The line: in a Command Center project zoho-command-center's
@@ -162,7 +164,7 @@ none is Fail.
 After the developer's go: the deploy (`references/deploy.md`), then `scripts/live_check.py` on the live address,
 one test lead from a UTM address and one from a plain visit (convert-to-wordpress `references/qa-report.md` > Test
 leads, after the developer agrees), PageSpeed Insights, and `_landing/report.md` (DONE first: what changed, the
-checks with output, decisions, what the client must do, Findings (not touched)).
+checks with output, decisions, what the client must do, "Connected fixes", Findings (not touched)).
 
 ## Project files (private)
 

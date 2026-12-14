@@ -56,8 +56,9 @@ check) until it passes, then the next. Typical vibe-code issues, and the fix tha
 | Dead code, demo assets, unused packages, `console.log` | Removed |
 
 A fix the original needed (overflow at 390, a broken layout) changes the look on purpose: log it as a decision and
-note the section's expected diff. Anything the task did not ask for and that is not needed for this page goes under
-"Findings (not touched)".
+note the section's expected diff. Anything the task did not ask for: connected work we can do ourselves goes in the
+plan's "Connected work" (after the go, small and reversible: "Connected fixes"); the rest under "Findings (not
+touched)" (`references/qa.md` > QA scope).
 
 ## Global values
 

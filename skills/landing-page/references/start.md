@@ -56,6 +56,8 @@ A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first
 - **Recommended additions**: one line from what the task already knows, never a review of the five areas (form
   attribution is built by default). Built only on the developer's OK, except the
   attribution standard.
+- **"Connected work"**, its own plan heading: work connected to the task that we can do ourselves (no client, SEO
+  team or CXM needed), even when not badly needed, so the go covers it (`references/qa.md` > QA scope).
 - Backup and rollback (a new repo: none needed; a live site: the previous release), and the risks.
 - `Design skill: none (1:1 guard: the design is the spec)` (SKILL.md rule 14 wins; a part with no design at all is
   built from the design's own parts, rule 8).
@@ -63,7 +65,8 @@ A Figma source: figma-to-wordpress's `references/figma.md` (`get_metadata` first
 
 ## The plan-ready report (in the chat)
 
-At most 8 lines: what, where, type and deploy mode, the checks, rollback, Recommended additions, blockers. Then the
+At most 8 lines: what, where, type and deploy mode, the checks, rollback, Recommended additions, Connected work,
+blockers. Then the
 options as a numbered list (1 go as planned, then one or two real alternatives, last "change something") and the
 plan's path. Ask for the go and end the turn. An answer that is not a go (a question, a change) gets a re-plan, not
 a build.

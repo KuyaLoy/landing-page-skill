@@ -58,7 +58,8 @@ mobile frame's width, often 375). Per page in the QA scope and per width, in thi
    --route / --widths 390,768,1440 --out _landing/qa` (overflow with the selectors past the edge, clipped text, text
    over images under 4.5:1, tap targets under 24x24 px; one FAIL line each, the full JSON in
    `_landing/qa/responsive.json`; exit 2: its FIX line), plus check.mjs's page rows (console errors; the menu opens
-   and closes). Each FAIL line is a candidate: the screenshot confirms it.
+   and closes). Each FAIL line is a candidate: the screenshot confirms it. Tap targets, one rule: under 24x24 px is
+   a hard fail (WCAG 2.2 AA, what responsive.mjs and check.mjs test); under 44 px is a look note only, never a fail.
 2. **One screenshot per page per width**, scaled down (about half size), read once for "does it look right":
    layout, spacing, order. Never a screenshot per section or per breakpoint.
 3. **Re-check passes** look again only at the pages that changed.
@@ -81,11 +82,20 @@ files the task changed or named, plus the shared parts those changes touch (head
 A full build's scope is the page (and its thank-you page): the whole task.
 
 - Every QA pass, re-check and fresh reader checks only that list.
-- Anything found outside it goes under "Findings (not touched)" in the stop report and `_landing/report.md`: never
-  into a fix pass, never into an option that grows the task.
+- Connected work: work connected to the task that we can do ourselves (no client, SEO team or CXM needed) is done
+  inside the task, even when it is not badly needed (fewer edit rounds). Seen at the plan: list it under its own plan
+  heading "Connected work", so the go covers it. Seen after the go, small and reversible: do it, log it in notes.md and
+  in the report under "Connected fixes". Big, live-risky or needing a new decision: RE-PLAN first. Not connected:
+  "Findings (not touched)", as before. Needs the client, SEO team or CXM: the comment or reply draft. A hacked site or
+  malware: unchanged.
+- Anything else found outside it goes under "Findings (not touched)" in the stop report and `_landing/report.md`:
+  never into a fix pass, never into an option that grows the task.
 - "Findings (not touched)" holds only what was seen while doing the task, never searched for. The fresh reader
   reports nothing outside its locked scope except at most 3 one-line items it happened to see; they go there (or
-  on its "Seen after pass 1" list), never into a fix pass.
+  on its "Seen after pass 1" list).
+- QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item from a
+  reader's "Findings (not touched)" into its fix pass when it is small and reversible; the next pass re-checks it like
+  any fix.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
 - A fix pass never adds pages to the scope. The loop still runs until a fresh reader finds 0, inside the scope:
   pass 1, a pass 2 only for its fixes, a pass 3 only for client-facing errors (> The fresh reader).
@@ -188,5 +198,5 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
    the scores and the LCP element in the report.
 4. **The report** (`_landing/report.md`) by its `references/qa-report.md` > The report: DONE first, what changed,
    the checks list with output, what is not checked (with any assumption the result rests on; no list of the files
-   read), rollback, decisions, what the client must do (DNS for mail, reCAPTCHA domains, tracking access), Findings
-   (not touched).
+   read), rollback, decisions, what the client must do (DNS for mail, reCAPTCHA domains, tracking access), Connected
+   fixes (connected work done after the go, > QA scope), Findings (not touched).
