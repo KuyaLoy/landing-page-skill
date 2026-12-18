@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1] / 'skills' / 'landing-page' / 'SKILL.md'
-LEAN_SHA = '6de0a37e946ac6c76f5cea32a5d8a8bcaa1a8f403de9eb813bfd6160305b7e17'
+LEAN_SHA = '75462f200e96a32124497f32ac70d96a5ca14825f7c62eb6ddb2279e3ab49786'
 
 
 class LeanRules(unittest.TestCase):

@@ -56,8 +56,9 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 6. **One go** covers building and publishing an S or M change once its checks pass; the Zoho draft OK stays.
 7. **Backups scoped to the change**: a post export and revision ID, a file copy; a database dump only for global
    or bulk work.
-8. **Context**: heads-up at 150k tokens; past 200k, checkpoint and clear at the next safe point (any window size).
-   Long output goes to a log file; no subagent works past 250k.
+8. **Context**: the window is 400k, the max and the default; heads-up at 60% (240k); past 80% (320k), checkpoint
+   and clear at the next safe point (60% and 80% of a smaller window). Long output goes to a log file; no subagent
+   works past 250k.
 9. **Never end a turn on your own shell job.** Long commands run in the foreground with a time limit and stdin
    closed (`< /dev/null`); a backgrounded command is read in the same turn and stopped when it shows no new output
    for 2 minutes. "Waiting on" always names a person; RUNNING is only for your own subagents.
@@ -104,12 +105,12 @@ Shared kits, read there and never copied here (not installed: ask the developer 
     board row.
 12. **Context watch** (lean rule 8). Check the context (the tool's own meter) before each section. Read the context
     also after each helper or subagent returns and about every 10 tool calls inside one long step, not only between
-    plan steps; past 200k stop at the next safe point, even mid-step (helpers first reach a safe point). 150k: one
-    heads-up line, work on. 200k: at that point (no half-done edit or deploy, files saved, the
+    plan steps; past 320k stop at the next safe point, even mid-step (helpers first reach a safe point). 240k: one
+    heads-up line, work on. 320k: at that point (no half-done edit or deploy, files saved, the
     page working) write `_landing/checkpoint.md` (the go quoted, done so far, the exact next step), report
     CHECKPOINT, give the continue line and end the turn; work goes on in the SAME tab. Never past 250k. The line: in
     a Command Center project zoho-command-center's `references/context-watch.md` (`Continue task <ID>: read
-    tasks/<ID>/checkpoint.md, then carry on.`, after the clear); otherwise `⚠ Context 200k: checkpoint saved. Clear
+    tasks/<ID>/checkpoint.md, then carry on.`, after the clear); otherwise `⚠ Context 320k: checkpoint saved. Clear
     this chat (/clear), then paste: Continue the landing page: read _landing/checkpoint.md, then carry on.`
 13. **Clean code.** Tokens, not one-offs (no `text-[19px]`, no hex outside the theme); copy in typed content files
     (Next.js) or the data file (PHP); comments say why; no dead code, demo files, unused packages or `console.log`.

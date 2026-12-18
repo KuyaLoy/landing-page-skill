@@ -13,7 +13,7 @@ LEAD_STD = '`references/forms-email.md` > The lead-email standard'
 CHECKER = 'lead_email_check.py'
 CODE_RULES = '`references/code-quality.md` > DRY, KISS and SOLID (S)'
 DUP = 'dup_check.py'
-SKILL_TARGET = 16620  # 0.11.0: + the lean rules block (was 14220); bytes: the plan's limit, 5% under 0.9.0's 14,969, after this release's additions
+SKILL_TARGET = 16690  # 0.12.0: + 69 bytes, lean rule 8 (400k/240k/320k); 0.11.0: + the lean rules block (was 14220); bytes: the plan's limit, 5% under 0.9.0's 14,969, after this release's additions
 
 
 def flat(rel):

@@ -38,7 +38,7 @@ READERS_LOCK = (
     'named into its fix pass when it is small and reversible; its script re-checks it like any fix.')
 CONTEXT_LONG = (
     'Read the context also after each helper or subagent returns and about every 10 tool calls inside one long '
-    'step, not only between plan steps; past 200k stop at the next safe point, even mid-step (helpers first reach a '
+    'step, not only between plan steps; past 320k stop at the next safe point, even mid-step (helpers first reach a '
     'safe point).')  # 0.11.0: was 80%
 TAP_RULE = 'under 44 px is a look note only, never a fail'
 # Blocks that must read the same wherever they stand: (text, files).

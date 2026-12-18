@@ -39,7 +39,7 @@ class SkillShape(unittest.TestCase):
             self.assertIn(f'scripts/{script.name}', TEXT, f'{script.name} is never named in SKILL.md')
 
     def test_lean_flow_lines(self):
-        for needle in ('150k', '200k', 'Continue task', '_landing/logs/', 'RUNNING, not stopped', '## Stops',
+        for needle in ('240k', '320k', 'Continue task', '_landing/logs/', 'RUNNING, not stopped', '## Stops',
                        'Recommended additions', 'Next: <step>'):
             self.assertIn(needle, TEXT, needle)
 
