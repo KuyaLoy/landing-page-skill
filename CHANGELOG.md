@@ -16,7 +16,9 @@ pointed to by name, never copied; SKILL.md trimmed.
   test:lead` and `lead_email_check.py` on the dry-run email, PHP the dry-run mail in `storage/mail/` checked with
   cwp's `scripts/report/lead_email_check.py`, and each live test lead saved and checked the same way
   (`references/qa.md` > Live checks). A PHP lead email that ignores the site's branding or the lead's source now
-  fails at phase 3.
+  fails at phase 3. `scripts/form-check.mjs` and the live test lead open the page with the standard's paid address
+  (`utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST`; was qa / test / launch), so `--expect paid`
+  passes on a correct lead.
 - **DRY, KISS, SOLID's S (item 31):** SKILL.md rule 13 gains DRY (no copied block over about 10 lines), KISS (no
   option, wrapper or abstraction nobody asked for) and one job per function, component or file, with a pointer to
   zoho-command-center's `references/code-quality.md` > DRY, KISS and SOLID (S); the fresh reader checks them every
@@ -24,7 +26,7 @@ pointed to by name, never copied; SKILL.md trimmed.
 - **SKILL.md trimmed** from 14,969 to 14,201 bytes after the additions, same rules (each cut sentence points to
   where its rule lives); `tests/caps.py` SKILL_CAP lowered to 14,360; qa.md, php.md and nextjs.md caps raised by
   the pointers.
-- **Tests:** `tests/test_release_0100.py` (6 tests, all failing on 0.9.0): the pointers, the checker per proof,
+- **Tests:** `tests/test_release_0100.py` (7 tests, all failing on 0.9.0): the pointers, the checker per proof,
   the three code rules, the trim.
 
 ## [0.9.0] - 2026-12-14
