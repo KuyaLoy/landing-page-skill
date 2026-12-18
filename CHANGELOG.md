@@ -5,6 +5,27 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-18
+
+SKILLS-OVERHAUL-51 wave 1: landing pages took 269 min / 189 M cache-read (median); the budget is 150 / 110 for M.
+
+### Changed
+- One fresh reader after the build (phase 4), never one per phase: each phase end runs the look check, the code gates
+  and `self_check.py` and fixes a failure on the spot. One reader pass; its fixes re-checked by the scripts; a second
+  reader only for a blocker or major. The 1440/390 look pair goes to the lead before QA.
+- QA scope = the task's change; unrelated minor findings are not reported (no "Findings (not touched)" list); a
+  serious or major one is one line; paperwork is never a finding.
+- Context watch: heads-up at 150k, checkpoint and clear past 200k (was 60% / 80%).
+
+### Added
+- The lean rules block (SKILL.md), the same 9 rules as zoho-command-center, convert-to-wordpress and
+  figma-to-wordpress.
+
+### Fixed (QA pass 1 of the release)
+- Rule 9: a landing page's deploy is a go-live and keeps its own go; lean rule 6 (one go) does not cover it.
+- Rule 11: RUNNING only while the chat's own subagent works, never a shell job (lean rule 9, item 49).
+- README: a context checkpoint past 200k, not at 80%.
+
 ## [0.10.0] - 2026-12-18
 
 Release 8B (SKILLS-RELEASE-8B-1218): convert-to-wordpress 0.22.0's lead-email standard and the three code rules,

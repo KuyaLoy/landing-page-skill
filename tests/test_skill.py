@@ -15,9 +15,10 @@ SKILL = ROOT / 'skills' / 'landing-page'
 
 # Shared with figma-to-wordpress and convert-to-wordpress, word for word (SKILLS-RELEASE-6-1212, F2 and F9).
 SCOPE_LINE = (
-    'Scope of findings: report only what breaks a check, the plan, the source or a hard rule. Task-file wording, '
-    'code comments, style and Info-level items go in one Notes line, not as findings. Pass 2 and later re-check only '
-    'the fixed items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a one-off script '
+    # 0.11.0 (SKILLS-OVERHAUL-51): the task's change only, no unrelated minor findings, a pass 2 for a blocker or major.
+    'Scope of findings: the task\'s change only; report only what breaks a check, the plan, the source or a hard rule. '
+    'Unrelated minor findings are not reported; paperwork (task-file wording, code comments, style, Info-level items) '
+    'is never a finding. A pass 2 (a blocker or major only) re-checks only those items plus `scripts/checks.py` (zoho-command-center) where the task has a task folder; a one-off script '
     'that already ran gets no QA pass.')
 RULE_LISTS = (
     'Rule lists at plan time: when the task has a rule list (banned words, compliance phrases, PII patterns), the plan '
@@ -30,16 +31,15 @@ CONNECTED = (
     'inside the task, even when it is not badly needed (fewer edit rounds). Seen at the plan: list it under its own '
     'plan heading "Connected work", so the go covers it. Seen after the go, small and reversible: do it, log it in '
     'notes.md and in the report under "Connected fixes". Big, live-risky or needing a new decision: RE-PLAN first. '
-    'Not connected: "Findings (not touched)", as before. Needs the client, SEO team or CXM: the comment or reply '
+    'Not connected: not reported (lean rule 1), unless serious or major (one line). Needs the client, SEO team or CXM: the comment or reply '
     'draft. A hacked site or malware: unchanged.')
 READERS_LOCK = (
-    'QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item from a '
-    'reader\'s "Findings (not touched)" into its fix pass when it is small and reversible; the next pass re-checks it '
-    'like any fix.')
+    'QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item a reader '
+    'named into its fix pass when it is small and reversible; its script re-checks it like any fix.')
 CONTEXT_LONG = (
-    'Read the context % also after each helper or subagent returns and about every 10 tool calls inside one long '
-    'step, not only between plan steps; at 80% stop at the next safe point, even mid-step (helpers first reach a safe '
-    'point).')
+    'Read the context also after each helper or subagent returns and about every 10 tool calls inside one long '
+    'step, not only between plan steps; past 200k stop at the next safe point, even mid-step (helpers first reach a '
+    'safe point).')  # 0.11.0: was 80%
 TAP_RULE = 'under 44 px is a look note only, never a fail'
 # Blocks that must read the same wherever they stand: (text, files).
 SHARED = [
@@ -65,11 +65,11 @@ MUST_KEEP = [
     ("SKILL.md", "**Live only after the developer's go.**"),
     ('SKILL.md', '**Spend less.**'),
     ('SKILL.md', '**Never stop silently.**'),
-    ('SKILL.md', '**Context watch.**'),
+    ('SKILL.md', '**Context watch**'),
     ('SKILL.md', '**Clean code.**'),
     ('SKILL.md', '**1:1 build:** never load or follow impeccable, unslop-anything or hallmark; the source design is '
                  'the spec.'),
-    ('SKILL.md', "nothing is fixed now except a blocker (the page breaks, or the next phase can't start)"),
+    ('SKILL.md', "each failure fixed on the spot; no reader per phase"),  # 0.11.0: one reader after the build
 ]
 # Values that conflicted with zoho-command-center (SKILLS-RELEASE-6-1212 F7): none may come back.
 OLD_VALUES = [

@@ -23,7 +23,7 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
 - **A small Next.js starter** inside the skill (`skills/landing-page/assets/nextjs-starter/`) with all of the above,
   tested end to end.
 - **Lean flow:** one chat per page, a plan in the chat and your go first, QA after each phase by a fresh reader,
-  the loop until 0, a context checkpoint at 80%, long output to logs.
+  the loop until 0, a context checkpoint past 200k, long output to logs.
 
 ## Requirements
 

@@ -39,10 +39,34 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 - **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.3.0 or later): type PHP and
   the static export's mail handler.
 
+<!-- lean-rules:start (SKILLS-OVERHAUL-51, the same block in every skill; tests keep the copies equal) -->
+## Lean rules (every task type; they win over this skill's older, longer steps)
+1. **QA scope = the task's change.** Fix only findings connected to the task. Never report unrelated minor
+   findings to the lead (no "Findings (not touched)" list); a serious or major one (hacked site, broken page,
+   security hole) still goes to the lead in one line. Paperwork (wording, file layout, log style) is never a finding.
+2. **Check while building.** The task's script checks run after each section or page and are fixed on the spot;
+   checks.md holds the scripts' pass/fail lines (`checks.py run`), 30 lines or fewer for S and M.
+3. **A fresh reader only for risk**: a layout, CSS or design change, more than one template, forms, tracking or
+   payments, a go-live, a conversion (once, at the end). None for text, image, embed or verbatim copy on an existing
+   template, a follow-on page from a proven kit, or an S task. One pass; its fixes are re-checked by scripts; a
+   second reader only for a blocker or major. A batch or series of pages gets one reader for the batch.
+4. **Show the look before QA**: when the look changes, the lead gets the 1440/390 screenshot pair (and the brief's
+   reference page) before QA, not with the Zoho draft.
+5. **Ask once, at the start**: access (cPanel, WP admin), the end target (staging or live), the design reference.
+6. **One go** covers building and publishing an S or M change once its checks pass; the Zoho draft OK stays.
+7. **Backups scoped to the change**: a post export and revision ID, a file copy; a database dump only for global
+   or bulk work.
+8. **Context**: heads-up at 150k tokens; past 200k, checkpoint and clear at the next safe point (any window size).
+   Long output goes to a log file; no subagent works past 250k.
+9. **Never end a turn on your own shell job.** Long commands run in the foreground with a time limit and stdin
+   closed (`< /dev/null`); a backgrounded command is read in the same turn and stopped when it shows no new output
+   for 2 minutes. "Waiting on" always names a person; RUNNING is only for your own subagents.
+<!-- lean-rules:end -->
+
 ## Rules (always)
 
-1. **One chat builds the page.** No builder or QA chats; the only other agent is the read-only reader at each phase
-   end.
+1. **One chat builds the page.** No builder or QA chats; the only other agent is the one read-only reader after the
+   build (lean rule 3), never one per phase.
 2. **The task first.** The task's instructions win over this skill's defaults. Read all of it and save it verbatim
    to `_landing/brief.md`. Copy, icons and words stay verbatim; no rewording.
 3. **The same look, by numbers.** Before any change, `scripts/baseline.mjs` renders the designer's original sections
@@ -68,24 +92,24 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 8. **Straightforward.** Decide what has a sensible default and log it as a decision; ask the developer only about
    blockers. Missing states (hover, focus, form errors, thank-you, 404) come from the design's own parts, never a
    new look.
-9. **Live only after the developer's go.** The previous release or a backup named before any live change; one change
-   at a time.
+9. **Live only after the developer's go.** A deploy is a go-live (not lean rule 6). The previous release or a
+   backup named before any live change; one change at a time.
 10. **Spend less.** Never read `node_modules`, lock, build or minified files; open an image only for a failing
     check, and QA's scaled shot per page and width.
 11. **Never stop silently.** Every turn that ends without the work going on ends with a short stop report: what was
-    done, the state, decisions taken, and last `Next: <step> — waiting on <who>`. A turn that ends while its own
-    work runs starts its last message with `RUNNING, not stopped: <what>, started HH:MM; I continue by myself when
-    it finishes.` The chat title carries the state at its front, one change per state: `▶ RUNNING | `, `⏸ WAITING on
-    <who> | `, `✋ BLOCKED | `, `✓ DONE | `. In a Command Center project each stop also goes under `## Stops` in the
-    task's notes.md and on its board row.
-12. **Context watch.** Check the context % (the tool's own meter) before each section. Read the context % also after
-    each helper or subagent returns and about every 10 tool calls inside one long step, not only between plan steps;
-    at 80% stop at the next safe point, even mid-step (helpers first reach a safe point). 60%: one heads-up line,
-    work on. 80% (70% after a jump of 10% in one turn): at that point (no half-done edit or deploy, files saved, the
+    done, the state, decisions taken, and last `Next: <step> — waiting on <who>`. A turn that ends while its
+    subagent works starts with `RUNNING, not stopped: <what>, started HH:MM` (never a shell job). The chat title
+    carries the state at its front, one change per state: `▶ RUNNING | `, `⏸ WAITING on <who> | `, `✋ BLOCKED | `,
+    `✓ DONE | `. In a Command Center project each stop also goes under `## Stops` in the task's notes.md and on its
+    board row.
+12. **Context watch** (lean rule 8). Check the context (the tool's own meter) before each section. Read the context
+    also after each helper or subagent returns and about every 10 tool calls inside one long step, not only between
+    plan steps; past 200k stop at the next safe point, even mid-step (helpers first reach a safe point). 150k: one
+    heads-up line, work on. 200k: at that point (no half-done edit or deploy, files saved, the
     page working) write `_landing/checkpoint.md` (the go quoted, done so far, the exact next step), report
-    CHECKPOINT, give the continue line and end the turn; work goes on in the SAME tab. Never past 85%. The line: in
+    CHECKPOINT, give the continue line and end the turn; work goes on in the SAME tab. Never past 250k. The line: in
     a Command Center project zoho-command-center's `references/context-watch.md` (`Continue task <ID>: read
-    tasks/<ID>/checkpoint.md, then carry on.`, after the clear); otherwise `⚠ Context 80%: checkpoint saved. Clear
+    tasks/<ID>/checkpoint.md, then carry on.`, after the clear); otherwise `⚠ Context 200k: checkpoint saved. Clear
     this chat (/clear), then paste: Continue the landing page: read _landing/checkpoint.md, then carry on.`
 13. **Clean code.** Tokens, not one-offs (no `text-[19px]`, no hex outside the theme); copy in typed content files
     (Next.js) or the data file (PHP); comments say why; no dead code, demo files, unused packages or `console.log`.
@@ -137,27 +161,28 @@ when picked). Type PHP: **the boilerplate's workflow**. cPanel: FTPS, never plai
 | 2 Sections | Cleaned up section by section, the look kept (`check.mjs` per section) | One partial per section, the look kept (`check.mjs` per section) |
 | 3 Form, mail, attribution | The starter's form and API route, styled to the design; `npm run test:lead`, `scripts/form-check.mjs` | The boilerplate's form and handler; `scripts/form-check.mjs` |
 | 4 SEO, speed, security | Metadata, JSON-LD, sitemap, robots, headers, images, fonts | The boilerplate's SEO pack and headers, filled in |
-| Fix | One full QA run, then every finding fixed | Same |
-| QA until 0 | Each fix pass re-checked until a fresh reader finds 0, 1 to 3 passes | Same |
+| QA | The look pair to the lead, then one fresh reader's full run; every finding fixed, re-checked by scripts | Same |
+| QA 0 | A second reader only for a blocker or major | Same |
 | Gate: go-live | The developer's go | Same |
 | 6 Deploy | Vercel, or cPanel over FTPS (`references/deploy.md`) | cPanel over FTPS, the boilerplate's workflow |
 | 7 Live | `scripts/live_check.py`, test leads, PageSpeed, the report | Same |
 
-## QA (after each phase, and the loop at the end)
+## QA (scripts at each phase end, one reader after the build)
 
-`references/qa.md` (QA scope fixed before pass 1, three widths). Every phase ends the same way: the look check, the
-code gates (`references/qa.md` > Code gates), `scripts/self_check.py`, then one read-only reader with no history (a
-background subagent) whose findings go to `_landing/qa/findings.md`; nothing is fixed now except a blocker (the page
-breaks, or the next phase can't start); then the phase's stop report, and straight on. After phase 4: the Fix and QA
-until 0 rows (after pass 3 the lead decides the rest). Each phase's stop report carries its proof items as
-`Pass|Fail | item | evidence` (`references/qa.md` > What each phase must prove); none is Fail.
+`references/qa.md` (QA scope = the task's change, fixed before pass 1, three widths). Every phase ends with the look
+check, the code gates (`references/qa.md` > Code gates) and `scripts/self_check.py`, each failure fixed on the spot;
+no reader per phase. After phase 4: the 1440/390 pair to the lead (lean rule 4), then one read-only reader with no
+history (a background subagent) runs the full QA once; its findings go to `_landing/qa/findings.md`, all fixed in one
+pass and re-checked by the scripts; a second reader only for a blocker or major, then the lead decides the rest.
+Each phase's stop report carries its proof items as `Pass|Fail | item | evidence` (`references/qa.md` > What each
+phase must prove); none is Fail.
 
 ## Live and the report
 
 After the developer's go: the deploy (`references/deploy.md`), then `references/qa.md` > Live checks:
 `scripts/live_check.py`, a UTM and a plain test lead (after the developer agrees, each checked with
-`lead_email_check.py`), PageSpeed Insights, and `_landing/report.md` (DONE first, "Connected fixes", Findings (not
-touched)).
+`lead_email_check.py`), PageSpeed Insights, and `_landing/report.md` (DONE first, "Connected fixes"; no list of
+unrelated minor findings, a serious or major one in one line).
 
 ## Project files (private)
 
@@ -167,10 +192,10 @@ touched)).
 
 ## Done means
 
-Every section within the look check's pass marks; the code gates and `scripts/self_check.py` pass; a fresh
-reader's last run found 0; on live a UTM and a plain test lead pass the lead-email standard, the auto-reply
-arrives and `generate_lead` fires once; `scripts/live_check.py` passes on
-live; the Recommended additions raised at the plan and decided; the report written and the stop report sent.
+Every section within the look check's pass marks; the code gates and `scripts/self_check.py` pass; the reader's
+findings fixed and re-checked (QA 0); on live a UTM and a plain test lead pass the lead-email standard, the
+auto-reply arrives and `generate_lead` fires once; `scripts/live_check.py` passes on live; the Recommended additions
+raised at the plan and decided; the report written and the stop report sent.
 
 ## In other tools (Codex, Antigravity, T3 Code and others)
 
