@@ -122,11 +122,15 @@ rests on). No list of the files read.
   starter's files present as shipped (or each change listed).
 - Phase 2: the look check per section; no page-level `'use client'`; images, fonts, tokens and content as
   `references/nextjs.md` (or `references/php.md`) says; nothing left from the old form.
-- Phase 3: the form contract (rule 4), inline errors, honeypot, reCAPTCHA, the lead test's PASS lines, the lead
-  email with the intent line and both attribution sections, the auto-reply, both with the badge, the thank-you
-  event once.
+- Phase 3: the form contract (rule 4), inline errors, honeypot, reCAPTCHA, the lead test's PASS lines, the
+  auto-reply, the thank-you event once; every lead form's lines of convert-to-wordpress's
+  `references/forms-email.md` > The lead-email standard: pass/fail lines in checks.md pass, with their proof (Next.js
+  `npm run test:lead`; PHP its `lead_email_check.py` on the dry-run mail in `storage/mail/`).
 - Phase 4: metadata, JSON-LD, sitemap, robots, noindex pages, headers, no server value in client code, the build
   without warnings, `self_check.py` with no FAIL.
+- Every phase, the code (SKILL.md rule 13): no copied block over about 10 lines (zoho-command-center's
+  `scripts/dup_check.py <changed files>` when installed, else read); one job per function or component; no option,
+  wrapper or abstraction nobody asked for.
 
 - **Proves, not repeats**. First it proves the evidence it is given is real: the script summaries and JSON in `_landing/qa/`
   (check.mjs, `self-check.json`, `form-check.mjs`, the lead test) and the phase's `Pass|Fail` lines: the output
@@ -189,11 +193,11 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
    `--json _landing/qa/live-check.json`. 0 failed. reCAPTCHA is required on live: both endpoints refuse every lead
    without the secret, and the check fails a page without the site key.
 2. **Test leads**, after the developer agrees, by convert-to-wordpress's `references/qa-report.md` > Test leads: one
-   from the page opened with `?utm_source=qa&utm_medium=test&utm_campaign=launch&gclid=TEST&gad_campaignid=123`
-   (the email: Source "Paid Search (Google Ads)", Campaign "launch", the landing page with its tags) and one from a
-   plain visit (Source "Direct"). The lead email arrives, the auto-reply too, both with the badge; `generate_lead`
-   (with `lead_channel` and `intent_score`) shows once in the dataLayer (GTM preview or the browser console) and
-   not on a refresh.
+   from the page opened with `?utm_source=qa&utm_medium=test&utm_campaign=launch&gclid=TEST&gad_campaignid=123` and one
+   from a plain visit. Each lead email is saved and checked with its `scripts/report/lead_email_check.py <saved email>
+   --expect paid|direct` (the lead-email standard's lines in checks.md); the auto-reply arrives too; `generate_lead`
+   (with `lead_channel` and `intent_score`) shows once in the dataLayer (GTM preview or the browser console) and not on
+   a refresh.
 3. **Speed:** PageSpeed Insights on the live address, mobile and desktop, by its `references/qa-report.md` > Speed;
    the scores and the LCP element in the report.
 4. **The report** (`_landing/report.md`) by its `references/qa-report.md` > The report: DONE first, what changed,

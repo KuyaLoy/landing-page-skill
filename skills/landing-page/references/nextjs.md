@@ -93,8 +93,10 @@ shows everywhere. The text renders through `applyTokens()` (`src/lib/tokens.ts`;
 - Prove it: `npm run build && npm run test:lead > _landing/logs/lead-test.log 2>&1` (the server side: its result
   line and any FAIL in the report); then, with the site running locally and `MAIL_DRY_RUN=1`,
   `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the
-  `attribution` field, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then one look at
-  the lead email and the auto-reply in `.mail-dry-run/`.
+  `attribution` field, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then
+  convert-to-wordpress's `lead_email_check.py <the lead email in .mail-dry-run/> --expect paid` for every lead
+  form's lines of its `references/forms-email.md` > The lead-email standard: pass/fail lines in checks.md, and one
+  look at the auto-reply.
 - The attribution is the starter's code: `src/lib/attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`
   and `lead-email.ts`, proved by `npm run test:lead` (the standard's text, convert-to-wordpress's
   `references/forms-email.md` > Where the lead came from, only for a question they don't answer). Never rename its

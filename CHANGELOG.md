@@ -5,6 +5,28 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-18
+
+Release 8B (SKILLS-RELEASE-8B-1218): convert-to-wordpress 0.22.0's lead-email standard and the three code rules,
+pointed to by name, never copied; SKILL.md trimmed.
+
+- **The lead-email standard (item 37):** every lead form's lines of convert-to-wordpress's
+  `references/forms-email.md` > The lead-email standard: pass/fail lines go in checks.md (`references/qa.md` > The
+  fresh reader, `references/php.md` > Phase 3, `references/nextjs.md` > Phase 3); proof: Next.js `npm run
+  test:lead` and `lead_email_check.py` on the dry-run email, PHP the dry-run mail in `storage/mail/` checked with
+  cwp's `scripts/report/lead_email_check.py`, and each live test lead saved and checked the same way
+  (`references/qa.md` > Live checks). A PHP lead email that ignores the site's branding or the lead's source now
+  fails at phase 3.
+- **DRY, KISS, SOLID's S (item 31):** SKILL.md rule 13 gains DRY (no copied block over about 10 lines), KISS (no
+  option, wrapper or abstraction nobody asked for) and one job per function, component or file, with a pointer to
+  zoho-command-center's `references/code-quality.md` > DRY, KISS and SOLID (S); the fresh reader checks them every
+  phase (zoho's `scripts/dup_check.py` when installed, else read).
+- **SKILL.md trimmed** from 14,969 to 14,201 bytes after the additions, same rules (each cut sentence points to
+  where its rule lives); `tests/caps.py` SKILL_CAP lowered to 14,360; qa.md, php.md and nextjs.md caps raised by
+  the pointers.
+- **Tests:** `tests/test_release_0100.py` (6 tests, all failing on 0.9.0): the pointers, the checker per proof,
+  the three code rules, the trim.
+
 ## [0.9.0] - 2026-12-14
 
 Release 7 (SKILLS-RELEASE-7-1214): connected work and the context watch inside long steps, the same rules as

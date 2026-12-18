@@ -43,9 +43,11 @@ PHP echoes. `check.mjs` on each section before the next.
 field and the error elements), the handler as shipped (README > Contact Form Setup). An extra field goes into the
 form partial, the handler's checks and the lead email. Proof, with `MAIL_DRY_RUN=1` in the local `.env`:
 `node <skill>/scripts/form-check.mjs --base http://<site>.test --thankyou /thankyou` (campaign tags in, the
-thank-you page, one `generate_lead`), then the dry-run mail in `storage/mail/` shows the intent line, both
-attribution sections and the auto-reply. Its browser keys are `lp_*` (the Next.js starter's are `kitwp_*`, as
-figma-to-wordpress's Next.js spec): each site uses its own.
+thank-you page, one `generate_lead`), then the dry-run mail in `storage/mail/` passes convert-to-wordpress's
+`scripts/report/lead_email_check.py <file> --expect paid` (every lead form's lines of its
+`references/forms-email.md` > The lead-email standard: pass/fail lines in checks.md), and the auto-reply is there.
+This catches a PHP lead email that ignores the site's branding or the lead's source. Its browser keys are `lp_*`
+(the Next.js starter's are `kitwp_*`, as figma-to-wordpress's Next.js spec): each site uses its own.
 
 ## Phase 4: SEO, speed, security
 
