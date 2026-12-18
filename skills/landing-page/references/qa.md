@@ -193,11 +193,11 @@ The phase's stop report lists each item as `Pass|Fail | item | evidence` (the ev
    `--json _landing/qa/live-check.json`. 0 failed. reCAPTCHA is required on live: both endpoints refuse every lead
    without the secret, and the check fails a page without the site key.
 2. **Test leads**, after the developer agrees, by convert-to-wordpress's `references/qa-report.md` > Test leads: one
-   from the page opened with `?utm_source=qa&utm_medium=test&utm_campaign=launch&gclid=TEST&gad_campaignid=123` and one
-   from a plain visit. Each lead email is saved and checked with its `scripts/report/lead_email_check.py <saved email>
-   --expect paid|direct` (the lead-email standard's lines in checks.md); the auto-reply arrives too; `generate_lead`
-   (with `lead_channel` and `intent_score`) shows once in the dataLayer (GTM preview or the browser console) and not on
-   a refresh.
+   from the page opened with `?utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST` (the standard's paid
+   address) and one from a plain visit. Each lead email is saved and checked with its
+   `scripts/report/lead_email_check.py <saved email> --expect paid|direct` (the lead-email standard's lines in
+   checks.md); the auto-reply arrives too; `generate_lead` (with `lead_channel` and `intent_score`) shows once in the
+   dataLayer (GTM preview or the browser console) and not on a refresh.
 3. **Speed:** PageSpeed Insights on the live address, mobile and desktop, by its `references/qa-report.md` > Speed;
    the scores and the LCP element in the report.
 4. **The report** (`_landing/report.md`) by its `references/qa-report.md` > The report: DONE first, what changed,

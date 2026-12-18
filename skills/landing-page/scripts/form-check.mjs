@@ -16,10 +16,11 @@ import { pathToFileURL } from 'node:url';
 
 const TOUCH = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id', 'gclid', 'gbraid',
   'wbraid', 'msclkid', 'fbclid', 'ttclid', 'li_fat_id', 'gad_campaignid'];
-// What the page is opened with; the attribution field must carry each value back.
-const VALUES = { utm_source: 'qa', utm_medium: 'test', utm_campaign: 'launch', utm_term: 'term', utm_content: 'content',
-  utm_id: '456', gclid: 'TEST', gbraid: 'GB', wbraid: 'WB', msclkid: 'MS', fbclid: 'FB', ttclid: 'TT', li_fat_id: 'LI',
-  gad_campaignid: '123' };
+// What the page is opened with (the lead-email standard's paid address: google / cpc / Test / gclid TEST, so
+// lead_email_check.py --expect paid passes on the lead it sends); the attribution field must carry each value back.
+const VALUES = { utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'Test', utm_term: 'term',
+  utm_content: 'content', utm_id: '456', gclid: 'TEST', gbraid: 'GB', wbraid: 'WB', msclkid: 'MS', fbclid: 'FB',
+  ttclid: 'TT', li_fat_id: 'LI', gad_campaignid: '123' };
 // Every name in the field except referrer and first_referrer (they need a visit from another site), clicks and
 // previous_enquiries (only with click data or an earlier enquiry).
 const EXPECTED = [...TOUCH, 'landing_page', 'last_seen', ...TOUCH.map((k) => `first_${k.replace('utm_', '')}`),
@@ -126,9 +127,9 @@ try {
       if (check(onThankYou(page.url()), 'the thank-you page is reached', page.url())) {
         await page.waitForTimeout(1000);
         const events = await leadEvents(page);
-        check(events.length === 1 && events[0].lead_source === 'qa' && events[0].lead_medium === 'test' &&
+        check(events.length === 1 && events[0].lead_source === 'google' && events[0].lead_medium === 'cpc' &&
           events[0].lead_channel === 'Paid Search' && Number.isInteger(events[0].intent_score),
-        'one generate_lead with source qa / test, lead_channel and intent_score', JSON.stringify(events));
+        'one generate_lead with source google / cpc, lead_channel and intent_score', JSON.stringify(events));
         await page.reload({ waitUntil: 'networkidle' });
         await page.waitForTimeout(1000);
         const again = await leadEvents(page);

@@ -45,6 +45,16 @@ class LeadEmailStandard(unittest.TestCase):  # item 37
         self.assertIn(CHECKER, nextjs)
         self.assertIn(CHECKER, part('references/qa.md', '## Live checks', '\0'))
 
+    def test_test_leads_use_the_standards_paid_address(self):
+        # cwp's lead_email_check.py --expect paid wants Source "Paid Search (Google Ads)" and Campaign "Test".
+        paid = 'utm_source=google&utm_medium=cpc&utm_campaign=Test&gclid=TEST'
+        self.assertIn(paid, part('references/qa.md', '## Live checks', '\0'))
+        js = (SKILL / 'scripts' / 'form-check.mjs').read_text(encoding='utf-8')
+        self.assertIn("utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'Test'", js)
+        self.assertIn("gclid: 'TEST'", js)
+        for old in ("utm_campaign: 'launch'", "utm_source: 'qa'"):
+            self.assertNotIn(old, js)
+
 
 class CodeRules(unittest.TestCase):  # item 31
     def test_rule_13_has_the_three(self):

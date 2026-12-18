@@ -94,7 +94,7 @@ shows everywhere. The text renders through `applyTokens()` (`src/lib/tokens.ts`;
   line and any FAIL in the report); then, with the site running locally and `MAIL_DRY_RUN=1`,
   `node <skill>/scripts/form-check.mjs --base http://localhost:3000` (the browser side: campaign tags in the
   `attribution` field, a test lead, the thank-you page, one `generate_lead`, none after a refresh); then
-  convert-to-wordpress's `lead_email_check.py <the lead email in .mail-dry-run/> --expect paid` for every lead
+  convert-to-wordpress's `lead_email_check.py <form-check's lead email in .mail-dry-run/> --expect paid` for every lead
   form's lines of its `references/forms-email.md` > The lead-email standard: pass/fail lines in checks.md, and one
   look at the auto-reply.
 - The attribution is the starter's code: `src/lib/attribution.ts`, `attribution-fields.ts`, `attribution-server.ts`
