@@ -5,6 +5,22 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-20
+
+SKILLS-RELEASE-53 (finding 10, later part): one shared source for the QA texts copied across convert-to-wordpress,
+figma-to-wordpress and landing-page.
+
+### Changed
+- **Three shared QA blocks**, word for word in all three skills between `<!-- qa-<name>:start ... -->` and
+  `<!-- qa-<name>:end -->` markers, each pinned by its sha256 in the tests (like the lean rules block): `qa-scope`
+  (the QA scope bullets), `qa-loop` (one reader pass, then scripts; QA in the background) and `qa-widths` (three
+  widths, the DOM run's candidates, the tap-target rule, one screenshot per page per width, re-checks). A change to
+  one copy fails its tests until all three change. Each skill's own lines (commands, paths, cross-references) stay
+  outside the blocks.
+- `references/qa.md`: the three blocks. The reader's "Seen after pass 1" list is gone, as in convert-to-wordpress
+  0.24.0 and figma-to-wordpress 0.16.0 (lean rule 1): pass 2 checks only pass 1's blockers and majors by ID, and
+  anything else it notices is not reported unless serious or major (one line).
+
 ## [0.12.0] - 2026-12-19
 
 SKILLS-RELEASE-52 (item 52): room for complex tasks.

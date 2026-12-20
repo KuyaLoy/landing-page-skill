@@ -51,18 +51,23 @@ Long output to `_landing/logs/`; each gate's result line goes in the phase repor
 
 ## Responsive QA: three widths (every phase end)
 
+<!-- qa-widths:start (SKILLS-RELEASE-53, the same block in cwp, figma, landing; tests keep the copies equal) -->
 Three widths, no other breakpoint sweep: **1440** (desktop), **768** (tablet), **390** (phone; a Figma source: its
-mobile frame's width, often 375). Per page in the QA scope and per width, in this order:
+mobile frame's width, often 375), for the pages in the QA scope, in this order:
 
-1. **One DOM run** for every page and width at once: `node <figma-kit>/scripts/responsive.mjs --base <local url>
-   --route / --widths 390,768,1440 --out _landing/qa` (overflow with the selectors past the edge, clipped text, text
-   over images under 4.5:1, tap targets under 24x24 px; one FAIL line each, the full JSON in
-   `_landing/qa/responsive.json`; exit 2: its FIX line), plus check.mjs's page rows (console errors; the menu opens
-   and closes). Each FAIL line is a candidate: the screenshot confirms it. Tap targets, one rule: under 24x24 px is
-   a hard fail (WCAG 2.2 AA, what responsive.mjs and check.mjs test); under 44 px is a look note only, never a fail.
+1. **One DOM run** for every page and width at once (its command below). Each FAIL line is a candidate: the
+   screenshot confirms it. Tap targets, one rule: under 24x24 px is a hard fail (WCAG 2.2 AA, what responsive.mjs
+   and check.mjs test); under 44 px is a look note only, never a fail.
 2. **One screenshot per page per width**, scaled down (about half size), read once for "does it look right":
-   layout, spacing, order. Never a screenshot per section or per breakpoint.
+   layout, spacing, order, anything overlapping, text too small on the phone, stretched images. Never a screenshot
+   per section or per breakpoint.
 3. **Re-check passes** look again only at the pages that changed.
+<!-- qa-widths:end -->
+
+The DOM run: `node <figma-kit>/scripts/responsive.mjs --base <local url> --route / --widths 390,768,1440 --out
+_landing/qa` (overflow with the selectors past the edge, clipped text, text over images under 4.5:1, tap targets
+under 24x24 px; one FAIL line each, the full JSON in `_landing/qa/responsive.json`; exit 2: its FIX line), plus
+check.mjs's page rows (console errors; the menu opens and closes).
 
 The responsive snippet that was pasted here: figma-to-wordpress's `scripts/responsive.mjs` runs it (step 1).
 
@@ -81,21 +86,23 @@ Before the first QA pass, write the QA scope as the `QA scope:` line in `_landin
 files the task changed or named, plus the shared parts those changes touch (header, footer, the layout, global CSS).
 A full build's scope is the page (and its thank-you page): the whole task.
 
-- Every QA pass, re-check and fresh reader checks only that list.
+<!-- qa-scope:start (SKILLS-RELEASE-53, the same block in cwp, figma, landing; tests keep the copies equal) -->
+- Every QA pass, re-check and read-only reader checks only that list.
 - Connected work: work connected to the task that we can do ourselves (no client, SEO team or CXM needed) is done
   inside the task, even when it is not badly needed (fewer edit rounds). Seen at the plan: list it under its own plan
   heading "Connected work", so the go covers it. Seen after the go, small and reversible: do it, log it in notes.md and
   in the report under "Connected fixes". Big, live-risky or needing a new decision: RE-PLAN first. Not connected:
-  not reported (lean rule 1), unless serious or major (one line). Needs the client, SEO team or CXM: the comment or reply draft. A hacked site or
-  malware: unchanged.
+  not reported (lean rule 1), unless serious or major (one line). Needs the client, SEO team or CXM: the comment or
+  reply draft. A hacked site or malware: unchanged.
 - Anything else found outside it is not reported (lean rule 1): never into a fix pass, never into an option that
   grows the task; a serious or major one (a hacked site, a broken page, a security hole) is one line to the lead.
   Paperwork (task-file wording, file layout, log style) is never a finding.
 - QA readers keep their scope lock (they report; they never fix). The task tab may take a connected item a reader
   named into its fix pass when it is small and reversible; its script re-checks it like any fix.
 - No "A or B" option that adds scope: take the in-scope path yourself and list the rest as a follow-up.
-- A fix pass never adds pages to the scope. One reader pass; a second only for a blocker or major, inside the scope
-  (> The fresh reader).
+- A fix pass never adds pages to the scope (a connected item above is logged as a connected fix): one reader pass;
+  a second only for a blocker or major, on those items only.
+<!-- qa-scope:end -->
 
 ## The fresh reader (once, after the build)
 
@@ -111,7 +118,7 @@ the full run after phase 4; 2: a re-check of pass 1's blockers and majors, by ID
 checklist. It runs the checks
 itself (the ones that can be wrong: Proves, not repeats, below), reads only what they point to, changes nothing,
 and returns one consolidated list (each finding: where, what, the evidence, blocker or major or minor), then one
-line each: Decisions for the lead; Seen after pass 1 (passes 2 and 3); Not checked (with any assumption the result
+line each: Decisions for the lead; Not checked (with any assumption the result
 rests on). No list of the files read.
 
 - Phase 1: the original committed untouched; markers only; baseline renders for every section at both widths; the
@@ -135,8 +142,8 @@ rests on). No list of the files read.
   payments, tracking, SEO tags, the live status), every weak line, the visual check and speed, and one or two strong
   lines of its own choosing as a sample. A sample that does not reproduce is a finding, and then it re-runs
   everything. Never a claim taken on trust.
-- **Pass 2 (a blocker or major only) checks only those findings** and what their fixes touched. Anything new it notices goes on one "Seen after pass 1" list for the lead, one line each
-  (at most 3), never a finding or a new pass; something serious (a broken page, a security hole) is named first on that list.
+- **Pass 2 only for a blocker or major**: it checks only those findings (by ID) and what their fixes touched.
+  Anything else it notices is not reported, unless serious or major (a broken page, a security hole): one line.
 - **Decisions for the lead, not findings**. A decision in `_landing/plan.md` or the
   task's notes logged before the QA pass started (an expected diff with its decision, a default), and a wording,
   tone or other judgment item that breaks no rule, check or source line, go under "Decisions for the lead", one
@@ -150,17 +157,21 @@ Findings go once into `_landing/qa/findings.md` (`F<n> | phase | where | what | 
 The fix pass fixes all open findings in the QA scope, blockers and majors first; each fix is re-checked by its
 script (the look check, the code gates, `self_check.py`, `form-check.mjs`), with its output in findings.md.
 
-**One pass**. Pass 1 is the full run and the only reader sweep. It finds 0: QA 0. Otherwise one fix pass, re-checked
-by the scripts. A pass 2 (a new fresh reader) only when pass 1 found a blocker or major: it re-checks those items
-and what their fixes touched, nothing else; what it notices outside them goes on its "Seen after pass 1" list for
-the lead. A finding you mark decided in the fix pass was logged after pass 1 started: it stays on the list, with your
-reason. Then stop: what is left goes to the lead in one list, each with the fix you propose, and the lead's word
-decides: fix them and check them yourself, or accept them (status `decided`, the lead's word its reason).
+<!-- qa-loop:start (SKILLS-RELEASE-53, the same block in cwp, figma, landing; tests keep the copies equal) -->
+**One reader pass, then scripts.** Pass 1 is the full run and the only reader sweep; it finds 0: QA 0. Otherwise one
+fix pass, its fixes re-checked by the scripts. A pass 2 (a new read-only reader) only when pass 1 found a blocker or
+major: it reads only those items (by ID) and what their fixes touched, nothing else; minors get no reader. A finding
+marked `decided` in the fix pass was logged after pass 1 started: it stays on the list, with its reason. Then stop:
+what pass 2 still finds goes to the lead in one list, each with the fix you propose, and the lead's word decides: fix
+them and prove each with its check (no further reader), or accept them (each becomes `decided`, the lead's word its
+reason).
 
-**QA in the background**: while the reader runs, draft the stop report (after go-live,
-`_landing/report.md` too); show nothing as done before the loop ends (QA 0, or the lead's word on the last list).
-A finding updates the drafts. The stop report carries the reader's "Decisions for the lead" and "Seen after pass
-1" lines under its decisions, one line each.
+**QA in the background**: while the reader runs, draft the stop report (after go-live, the report too); show nothing
+as done before the loop ends (QA 0, or the lead's word on the last list). A finding updates the drafts.
+<!-- qa-loop:end -->
+
+The stop report (after go-live also `_landing/report.md`) carries the reader's "Decisions for the lead" line
+under its decisions, one line each.
 
 ## What each phase must prove
 
