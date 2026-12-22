@@ -9,5 +9,5 @@ REF_CAPS = {  # references/<file>: bytes
     'other-tools.md': 1360,
     'php.md': 7490,  # 0.10.0: 7,272 + the dry-run mail checked by lead_email_check.py
     'qa.md': 17170,  # 0.9.0: + connected work, the tap rule; 0.10.0: 16,673 + the lead-email standard, code checks
-    'start.md': 5300,  # 0.8.0: + the shared rule-lists line (F9); 0.9.0: + the Connected work heading
+    'start.md': 5420,  # 0.8.0: + the shared rule-lists line (F9); 0.9.0: + the Connected work heading; 0.12.2: + the badge rule
 }

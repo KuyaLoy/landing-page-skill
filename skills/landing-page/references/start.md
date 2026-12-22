@@ -22,7 +22,8 @@ numbered list), the default in brackets so "defaults" is a full answer.
 7. **Tracking:** a GTM container, GA4 or Meta Pixel ID? [GTM only, when the task gives one; nothing loads without]
 8. **Consent banner:** is there one, and does it set Google Consent Mode? [none: attribution consent "auto"]
 9. **Agency badge:** from the developer's profile `branding`, shown in the footer and in both emails. [shown;
-   hidden only with the client's recorded request]
+   hidden only with the client's recorded request] No "Website by", "Site by", "Powered by"
+   or "Built by" text beside it (a design's own goes; say so in the plan).
 10. **Keep:** anything of the designer's build that must stay (an animation library, an embed, a chat widget).
 
 A blocker (no access to the source, no domain decision for the deploy) stops the plan; everything else gets its

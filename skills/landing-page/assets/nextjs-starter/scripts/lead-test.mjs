@@ -152,8 +152,8 @@ await withServer({ MAIL_DRY_RUN: '1' }, PORT, async () => {
     row(lead, 'Lead Channel') === 'Paid Search' && row(lead, 'Intent Score') === '0',
   'A the lead record: the eleven names, "none" when empty, then the columns');
   check(lead?.replyTo === 'jane@example.com', 'A business address gets Reply-To');
-  check(/Where this lead came from/.test(html) && /Website by Example Agency/.test(html), 'A HTML sections and badge');
-  check(/Website by Example Agency/.test(auto?.html || '') && auto?.replyTo === 'leads@example.com', 'A auto-reply branded');
+  check(/Where this lead came from/.test(html) && /Empowered by Example Agency/.test(html), 'A HTML sections and badge');
+  check(/Empowered by Example Agency/.test(auto?.html || '') && auto?.replyTo === 'leads@example.com', 'A auto-reply branded');
   check(!/Jane|Example/.test(auto?.subject || '') && /Hi Jane,/.test(auto?.text || ''), 'A no visitor name in the auto-reply subject');
   check(!/Read our reviews|Our services|Next steps/.test(`${auto?.text}${auto?.html}`) && !/\n\n\n/.test(auto?.text || '') &&
     !/<p[^>]*><\/p>/.test(auto?.html || ''), 'A empty value blocks leave no line in the auto-reply');

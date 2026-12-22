@@ -5,6 +5,15 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-22
+
+SKILLS-FIX-57 (item 57): the agency badge stands alone.
+
+### Changed
+- `references/start.md` > Agency badge: no "Website by", "Site by", "Powered by" or "Built by" text beside the badge; a
+  design that has such text loses it, named in the plan.
+- The Next.js starter's sample badge (image, alt text, lead test) no longer reads "Website by".
+
 ## [0.12.1] - 2026-12-20
 
 SKILLS-RELEASE-53 (finding 10, later part): one shared source for the QA texts copied across convert-to-wordpress,

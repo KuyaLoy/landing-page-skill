@@ -27,7 +27,7 @@ export const site = {
     image: '/images/agency-badge.svg',
     emailImage: '/images/agency-badge@2x.png',
     href: 'https://www.example.com/',
-    alt: 'Website by Example Agency',
+    alt: 'Empowered by Example Agency',
     hide: false, // true only with the task's recorded note that the client asked for it
   },
   thankYouPath: '/thankyou/',
