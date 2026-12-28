@@ -35,7 +35,7 @@ class Cp1252Pipe(unittest.TestCase):
             self.ok(run('add_php_mail.py', os.path.join(tmp, 'boilerplate'), os.path.join(tmp, MARK)))
 
     def test_live_check(self):
-        page = f'<html><head><meta name="description" content="{MARK}"></head><body></body></html>'.encode('utf-8')
+        page = f'<html><head><meta name="robots" content="noindex {MARK}"></head><body></body></html>'.encode('utf-8')
 
         class Page(http.server.BaseHTTPRequestHandler):
             def do_GET(self):  # noqa: N802 - http.server's name

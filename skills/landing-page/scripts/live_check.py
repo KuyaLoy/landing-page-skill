@@ -119,8 +119,9 @@ def main() -> int:
         loc = h2.get('location', '')
         r.check(s2 in (301, 308) and loc.startswith('https://'), 'HTTP redirects to HTTPS in one hop',
                 f'{s2} {loc}')
-    r.check(bool(re.search(r'<title>[^<]{5,}</title>', html, re.I)), 'title', 'missing or empty')
-    r.check(len(meta(html, 'description')) >= 50, 'meta description (50+ characters)', meta(html, 'description'))
+    r.check(bool(re.search(r'<title>\s*[^<\s][^<]*</title>', html, re.I)), 'title', 'missing or empty')
+    # Present, never measured: a supplied description is final, whatever its length.
+    r.check(bool(meta(html, 'description').strip()), 'meta description', 'missing or empty')
     r.check(bool(re.search(r'<link[^>]+rel=["\']canonical["\']', html, re.I)), 'canonical link', 'missing')
     r.check('application/ld+json' in html, 'JSON-LD', 'no application/ld+json')
     robots_meta = meta(html, 'robots') + ' ' + headers.get('x-robots-tag', '')

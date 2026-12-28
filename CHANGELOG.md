@@ -5,6 +5,15 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-12-28
+
+SKILLS-RELEASE-64 (item 65): supplied content is final.
+
+### Changed
+- `references/nextjs.md` > Phase 4: the title and description lengths are only for text we write ourselves; a supplied
+  one goes in exactly as given.
+- `scripts/live_check.py`: the title and the meta description must be there; their length is no longer checked.
+
 ## [0.12.3] - 2026-12-28
 
 SKILLS-RELEASE-59 (item 60): the clear comes with an answer the lead gives anyway.

@@ -110,7 +110,8 @@ shows everywhere. The text renders through `applyTokens()` (`src/lib/tokens.ts`;
 - **SEO:** `metadata` per route (title about 50 to 60 characters, description about 150, canonical, Open Graph with
   a 1200x630 image, Twitter), `metadataBase` from `NEXT_PUBLIC_SITE_URL`, one JSON-LD block (LocalBusiness or
   Organization from `site.ts`; FAQPage only with real answers), `sitemap.ts` and `robots.ts`, the thank-you and
-  form-error pages noindex and out of the sitemap.
+  form-error pages noindex and out of the sitemap. The two lengths are only for text we write ourselves: a title or
+  description from the SEO team or the task goes in exactly as given, with no remark on its length.
 - **Speed:** the build with no warnings; the LCP element known and never lazy; images sized; fonts self-hosted with
   swap; third-party scripts `afterInteractive` or later; heavy packages only where used.
 - **Security:** the starter's headers in `next.config.ts` (a static export: `php/.htaccess`), `poweredByHeader:

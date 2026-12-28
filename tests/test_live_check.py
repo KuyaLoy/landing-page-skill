@@ -16,7 +16,8 @@ HEADERS = {
 }
 
 
-def make_handler(leaky, env_redirect=None):
+def make_handler(leaky, env_redirect=None, title='Example service in Example City',
+                 description='An example landing page description long enough to pass.'):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
             pass
@@ -34,8 +35,8 @@ def make_handler(leaky, env_redirect=None):
             if self.path == '/':
                 # A made-up site key in the v3 shape (6L and 38 more characters); without it the check fails.
                 key = '' if leaky else '"siteKey":"6L' + 'x' * 38 + '"'
-                page = ('<html><head><title>Example service in Example City</title>'
-                        '<meta name="description" content="An example landing page description long enough to pass.">'
+                page = (f'<html><head><title>{title}</title>'
+                        f'<meta name="description" content="{description}">'
                         f'<link rel="canonical" href="http://{host}/">'
                         '<script type="application/ld+json">{}</script></head><body><h1>Hi</h1>'
                         f'<script>{key}</script></body></html>')
@@ -65,8 +66,8 @@ def make_handler(leaky, env_redirect=None):
 
 
 class LiveCheck(unittest.TestCase):
-    def serve(self, leaky, env_redirect=None):
-        server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(leaky, env_redirect))
+    def serve(self, leaky, env_redirect=None, **page):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(leaky, env_redirect, **page))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -80,6 +81,15 @@ class LiveCheck(unittest.TestCase):
     def test_good_page_passes(self):
         code, out = self.run_check(self.serve(leaky=False))
         self.assertEqual(code, 0, out)
+
+    def test_supplied_title_and_description_are_never_measured(self):
+        # Supplied content is final (0.12.4): short passes, only an empty one fails.
+        code, out = self.run_check(self.serve(leaky=False, title='Repairs', description='Short.'))
+        self.assertEqual(code, 0, out)
+        code, out = self.run_check(self.serve(leaky=False, title=' ', description=''))
+        self.assertEqual(code, 1)
+        self.assertIn('FAIL title', out)
+        self.assertIn('FAIL meta description', out)
 
     def test_leaky_page_fails(self):
         code, out = self.run_check(self.serve(leaky=True))
