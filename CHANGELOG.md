@@ -5,6 +5,14 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-12-28
+
+SKILLS-RELEASE-59 (item 60): the clear comes with an answer the lead gives anyway.
+
+### Changed
+- `SKILL.md` > Lean rules (the shared block): rule 8 offers the clear from 240k with the lead's next answer, 320k stays
+  firm; doubled words cut, so the block is shorter.
+
 ## [0.12.2] - 2026-12-22
 
 SKILLS-FIX-57 (item 57): the agency badge stands alone.
