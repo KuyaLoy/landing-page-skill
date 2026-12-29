@@ -161,7 +161,7 @@ when picked). Type PHP: **the boilerplate's workflow**. cPanel: FTPS, never plai
 | 1 Setup | The designer's app in git as received; `data-section` markers; baseline renders; the starter's pieces in | The boilerplate at its tag; `.env` names; tokens; Tailwind on or off; baseline renders of an HTML source |
 | 2 Sections | Cleaned up section by section, the look kept (`check.mjs` per section) | One partial per section, the look kept (`check.mjs` per section) |
 | 3 Form, mail, attribution | The starter's form and API route, styled to the design; `npm run test:lead`, `scripts/form-check.mjs` | The boilerplate's form and handler; `scripts/form-check.mjs` |
-| 4 SEO, speed, security | Metadata, JSON-LD, sitemap, robots, headers, images, fonts | The boilerplate's SEO pack and headers, filled in |
+| 4 SEO, speed, security; `seo-ready` before go-live | Metadata, JSON-LD, sitemap, headers, images, fonts | The boilerplate's SEO pack and headers |
 | QA | The look pair to the lead, then one fresh reader's full run; every finding fixed, re-checked by scripts | Same |
 | QA 0 | A second reader only for a blocker or major | Same |
 | Gate: go-live | The developer's go | Same |

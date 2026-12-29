@@ -5,6 +5,14 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.12.5] - 2026-12-29
+
+SEO is right from the first template: the `seo-ready` skill.
+
+### Changed
+- `SKILL.md`, phase 4: `seo-ready` (github.com/KuyaLoy/seo-ready-skill) runs once before go-live, in place of the SEO
+  checks it covers. Not installed: this phase's own checks, as before.
+
 ## [0.12.4] - 2026-12-28
 
 SKILLS-RELEASE-64 (item 65): supplied content is final.
