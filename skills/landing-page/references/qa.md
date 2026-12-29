@@ -22,7 +22,9 @@ node <figma-kit>/scripts/check.mjs --base <local url> --route / --page home --se
 
 It measures each `data-section` at 1440 and 390 against its render (the numbers and their pass marks: its
 `references/qa.md` sections 1 to 4), plus the page checks (status, console errors, overflow, clipped text, one H1,
-alt text, lazy images above the fold, title, description, canonical, `lang`) and overflow at 768; no other sweep.
+alt text, lazy images above the fold, title, description, canonical, `lang`) and overflow at 768; no other sweep in QA.
+While building a section (lean rule 10): `--sweep 768,1024` (1024 only then) checks overflow and clipped text at the
+widths between, an image opened only for a failure; then click and Tab through it.
 This is a before and after check of the designer's own page in numbers (no image opened unless a row fails), not a
 pixel-perfect pass against a design. A Figma source has no original page: its spec lines are the numbers (at 1440
 and its mobile frame: `--widths 1440,<frame> --tol 1440:1,<frame>:2`), and Figma's renders with their pixel diff are

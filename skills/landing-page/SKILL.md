@@ -1,12 +1,10 @@
 ---
 name: landing-page
-description: Turns a designer's landing page into a production page with the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HTML or a Figma design. There are two types, Next.js (the designer's app cleaned up, a lead form that sends with nodemailer over SMTP) or the PHP landing boilerplate (sections moved into its partials, its mail handler). Every page gets a lead form that really sends, the company's lead attribution and tracking, a noindex thank-you page with the conversion event, SEO, speed and security best practice, QA until 0, and a deploy to Vercel or cPanel with live checks. Use for requests like "make this landing page work", "finish this Next.js landing page", "the designer's landing page needs a working form", "landing page from the PHP boilerplate", "vibe-coded landing page to production" or "deploy this landing page to cPanel". Not for multi-page sites (figma-to-wordpress or convert-to-wordpress).
+description: Turns a designer's landing page (a vibe-coded Next.js app, plain HTML or a Figma design) into a production page with the same look, on Next.js or the PHP landing boilerplate, with a lead form that really sends, attribution, tracking, SEO and a deploy to Vercel or cPanel. Use for requests like "make this landing page work", "finish this Next.js landing page", "the designer's landing page needs a working form", "landing page from the PHP boilerplate", "vibe-coded landing page to production" or "deploy this landing page to cPanel". Not for multi-page sites (figma-to-wordpress or convert-to-wordpress).
 license: MIT
 ---
 
 # Landing page: designer code to a production page
-
-A designer's landing page leaves this skill as a production page with the same look, deployed and checked live.
 
 **The yardstick:** the designer's look, kept by numbers; the engineering a senior developer would sign off.
 
@@ -62,6 +60,13 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 9. **Never end a turn on your own shell job.** Long commands run in the foreground with a time limit and stdin
    closed (`< /dev/null`); a backgrounded command is read in the same turn and stopped when it shows no new output
    for 2 minutes. "Waiting on" always names a person; RUNNING is only for your own subagents.
+10. **Solid from the start**, so QA only confirms. While building:
+    - Before the first edit, search the whole site for every place and wording the change touches; that list is the
+      work list, 0 left before QA.
+    - Finish one part before the next: look at it at 390, 768, 1024 and 1440.
+    - Use it like a visitor: click and Tab through what changed, also as a returning visitor.
+    - An apply script runs twice on a copy: the second run changes nothing, the undo works. Then the
+      live files match the local ones.
 <!-- lean-rules:end -->
 
 ## Rules (always)
@@ -101,17 +106,16 @@ Shared kits, read there and never copied here (not installed: ask the developer 
     done, the state, decisions taken, and last `Next: <step> — waiting on <who>`. A turn that ends while its
     subagent works starts with `RUNNING, not stopped: <what>, started HH:MM` (never a shell job). The chat title
     carries the state at its front, one change per state: `▶ RUNNING | `, `⏸ WAITING on <who> | `, `✋ BLOCKED | `,
-    `✓ DONE | `. In a Command Center project each stop also goes under `## Stops` in the task's notes.md and on its
-    board row.
+    `✓ DONE | `. In a Command Center project each stop also goes under `## Stops` (zoho-command-center).
 12. **Context watch** (lean rule 8). Check the context (the tool's own meter) before each section. Read the context
     also after each helper or subagent returns and about every 10 tool calls inside one long step, not only between
-    plan steps; past 320k stop at the next safe point, even mid-step (helpers first reach a safe point). 240k: one
-    heads-up line, work on. 320k: at that point (no half-done edit or deploy, files saved, the
-    page working) write `_landing/checkpoint.md` (the go quoted, done so far, the exact next step), report
-    CHECKPOINT, give the continue line and end the turn; work goes on in the SAME tab. Never past 250k. The line: in
-    a Command Center project zoho-command-center's `references/context-watch.md` (`Continue task <ID>: read
-    tasks/<ID>/checkpoint.md, then carry on.`, after the clear); otherwise `⚠ Context 320k: checkpoint saved. Clear
-    this chat (/clear), then paste: Continue the landing page: read _landing/checkpoint.md, then carry on.`
+    plan steps; past 320k stop at the next safe point, even mid-step (helpers first reach a safe point). There (no
+    half-done edit or deploy, files saved, the page working) write `_landing/checkpoint.md` (the go quoted, done so
+    far, the exact next step), report CHECKPOINT, give the continue line and end the turn; work goes on in the SAME
+    tab. The line: in a Command Center project zoho-command-center's `references/context-watch.md` (`Continue task
+    <ID>: read tasks/<ID>/checkpoint.md, then carry on.`, after the clear); otherwise `⚠ Context 320k: checkpoint
+    saved. Clear this chat (/clear), then paste: Continue the landing page: read _landing/checkpoint.md, then carry
+    on.`
 13. **Clean code.** Tokens, not one-offs (no `text-[19px]`, no hex outside the theme); copy in typed content files
     (Next.js) or the data file (PHP); comments say why; no dead code, demo files, unused packages or `console.log`.
     DRY: one source per value or block, no copied block over about 10 lines; KISS: no option, wrapper or abstraction
@@ -163,20 +167,19 @@ when picked). Type PHP: **the boilerplate's workflow**. cPanel: FTPS, never plai
 | 3 Form, mail, attribution | The starter's form and API route, styled to the design; `npm run test:lead`, `scripts/form-check.mjs` | The boilerplate's form and handler; `scripts/form-check.mjs` |
 | 4 SEO, speed, security; `seo-ready` before go-live | Metadata, JSON-LD, sitemap, headers, images, fonts | The boilerplate's SEO pack and headers |
 | QA | The look pair to the lead, then one fresh reader's full run; every finding fixed, re-checked by scripts | Same |
-| QA 0 | A second reader only for a blocker or major | Same |
 | Gate: go-live | The developer's go | Same |
 | 6 Deploy | Vercel, or cPanel over FTPS (`references/deploy.md`) | cPanel over FTPS, the boilerplate's workflow |
 | 7 Live | `scripts/live_check.py`, test leads, PageSpeed, the report | Same |
 
 ## QA (scripts at each phase end, one reader after the build)
 
-`references/qa.md` (QA scope = the task's change, fixed before pass 1, three widths). Every phase ends with the look
-check, the code gates (`references/qa.md` > Code gates) and `scripts/self_check.py`, each failure fixed on the spot;
-no reader per phase. After phase 4: the 1440/390 pair to the lead (lean rule 4), then one read-only reader with no
-history (a background subagent) runs the full QA once; its findings go to `_landing/qa/findings.md`, all fixed in one
-pass and re-checked by the scripts; a second reader only for a blocker or major, then the lead decides the rest.
-Each phase's stop report carries its proof items as `Pass|Fail | item | evidence` (`references/qa.md` > What each
-phase must prove); none is Fail.
+`references/qa.md` (QA scope fixed before pass 1, three widths). Every phase ends with the look check, the code
+gates (`references/qa.md` > Code gates) and `scripts/self_check.py`, each failure fixed on the spot; no reader per
+phase. After phase 4: the 1440/390 pair to the lead (lean rule 4), then one read-only reader with no history (a
+background subagent) runs the full QA once; its findings go to `_landing/qa/findings.md`, all fixed in one pass and
+re-checked by the scripts; a second reader only for a blocker or major, then the lead decides the rest. Each phase's
+stop report carries its proof items as `Pass|Fail | item | evidence` (`references/qa.md` > What each phase must
+prove); none is Fail.
 
 ## Live and the report
 
@@ -200,4 +203,4 @@ raised at the plan and decided; the report written and the stop report sent.
 
 ## In other tools (Codex, Antigravity, T3 Code and others)
 
-The steps are plain words. Where one names a Claude tool, `references/other-tools.md` says what to do instead.
+Where a step names a Claude tool: `references/other-tools.md`.

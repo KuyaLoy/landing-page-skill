@@ -5,6 +5,18 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-29
+
+### Added
+- Lean rules (the shared block), rule 10 "Solid from the start": before the first edit, search every place and wording
+  the change touches; finish one part at 390, 768, 1024 and 1440; click and Tab through it like a visitor; an apply
+  script runs twice and its undo works, then live files match the local ones. The final QA only confirms.
+- `references/qa.md` > The look check: `check.mjs --sweep 768,1024` while building a section; QA keeps its three widths.
+
+### Changed
+- `SKILL.md`: a shorter description; repeats of the lean rules out, with the old "Never past 250k" line for the chat
+  itself (lean rule 8: 320k; 250k is for subagents).
+
 ## [0.12.5] - 2026-12-29
 
 SEO is right from the first template: the `seo-ready` skill.

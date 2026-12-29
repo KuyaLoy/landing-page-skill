@@ -2,7 +2,7 @@
 the reference caps are the 0.7.0 sizes plus about 3% (lowered to the 0.8.0 sizes plus about 3% where a file got
 smaller), so text can only grow by a deliberate change here."""
 
-SKILL_CAP = 16860  # 0.11.0: + the lean rules block (SKILLS-OVERHAUL-51, 2.6 KB); 0.10.0 was 14,360
+SKILL_CAP = 16610  # 0.13.0: 16,549 with lean rule 10; 0.11.0: + the lean rules block (SKILLS-OVERHAUL-51, 2.6 KB); 0.10.0 was 14,360
 REF_CAPS = {  # references/<file>: bytes
     'deploy.md': 9150,
     'nextjs.md': 11810,  # 0.10.0: 11,469 + the lead-email standard and its checker
