@@ -136,5 +136,5 @@ eleven rows) is brought up to the standard's format as its own task: copy over t
 `attribution` block and the `leadForm.autoReply` keys (`rating`, `reviewsLink`, `services`, `nextSteps`) to its
 `site.ts`; then the code gates, `npm run test:lead`, and one test lead with the Prove-it address of
 convert-to-wordpress's forms-email.md. Stored visits carry over (`kitwp_attr_first`, `kitwp_attr_last` are read
-once). A static export also needs the boilerplate's handler at v2.3.0 (`add_php_mail.py --ref v2.3.0 --force`, then
+once). A static export also needs the boilerplate's handler at v2.4.1 (`add_php_mail.py --ref v2.4.1 --force`, then
 the site's values set again).

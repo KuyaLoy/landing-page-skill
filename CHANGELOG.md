@@ -5,6 +5,18 @@ follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-31
+
+### Fixed
+- The lead form refused an Australian phone number typed with its country code (`+61 412 345 678`, `0061 ...`,
+  `+61 (0)412 ...`), so that visitor could not send the form. It is taken now and reaches the team as `0412345678`.
+  Numbers of other countries and wrong lengths are refused as before. `npm run test:lead` checks both.
+- Type PHP and the static export start from the PHP landing boilerplate v2.4.1, which has the same fix.
+
+### In a page that is already built
+- Next.js: in `src/lib/lead-schema.ts`, the second `.transform` line of `contact_number`. PHP: in `partials/form.php`,
+  the second `$contact_number` line. A page whose phone rule was changed for another country does not need it.
+
 ## [0.13.0] - 2026-12-29
 
 ### Added

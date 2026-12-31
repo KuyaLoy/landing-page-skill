@@ -2,7 +2,7 @@
 """add_php_mail.py: copies the PHP landing boilerplate's form handler into a Next.js app's php/ folder, for a
 static export whose lead form posts to it (references/php.md > The mail handler behind a static export).
 
-    python3 add_php_mail.py <boilerplate clone> <next app> [--ref v2.3.0] [--force]
+    python3 add_php_mail.py <boilerplate clone> <next app> [--ref v2.4.1] [--force]
 
 With --ref the files are read at that tag (or commit) with `git archive`: the clone's working tree and branch are
 never touched. Without it, the clone's files as they are. Copies the handler and the files it includes, keeping

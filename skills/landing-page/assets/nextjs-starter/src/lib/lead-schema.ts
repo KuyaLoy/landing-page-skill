@@ -9,6 +9,8 @@ export const leadSchema = z.object({
   contact_number: z
     .string()
     .transform((v) => v.replace(/\D+/g, ''))
+    // +61 412 345 678, 0061 ... and +61 (0)412 ... are 0412 345 678.
+    .transform((v) => v.replace(/^(?:0011|00)?610?(?=[23478]\d{8}$)/, '0'))
     .refine((v) => leadForm.phonePattern.test(v), leadForm.phoneError),
   email: z
     .string()

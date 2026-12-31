@@ -224,6 +224,17 @@ await withServer({ MAIL_DRY_RUN: '1' }, PORT, async () => {
   check(res.status === 422 && body.code === 'invalid' && !!body.errors?.email && !!body.errors?.contact_number,
     'D field errors with code invalid', res.body);
   check(mails().length === 0, 'D nothing sent');
+  // An Australian number typed with its country code reaches the team as the local one; anything else is still refused.
+  const typed = ['+61 412 345 678', '61412345678', '0061 412 345 678', '0011 61 412 345 678', '+61 (0)412 345 678', '0412 345 678'];
+  for (const [i, contact_number] of typed.entries()) {
+    rmSync(DRY, { recursive: true, force: true });
+    res = await post({ ...valid, contact_number }, { ip: `10.0.2.${i}` });
+    check(res.status === 200 && (leadTo()?.text || '').includes('Phone: 0412345678'), `D ${contact_number} is taken as 0412345678`, res.body);
+  }
+  const refused = ['+61 512 345 678', '+61 412 345 67', '+61 412 345 6789', '+1 412 345 6789', '+64 21 234 5678'];
+  const answers = [];
+  for (const [i, contact_number] of refused.entries()) answers.push((await post({ ...valid, contact_number }, { ip: `10.0.3.${i}` })).status);
+  check(answers.every((s) => s === 422), 'D other countries and wrong lengths are refused', String(answers));
 
   // E: only POST.
   res = await request('GET', '/api/lead/');

@@ -1,7 +1,7 @@
 """0.4.0: the company attribution standard as convert-to-wordpress 0.16.0 has it. The form posts one "attribution"
 field (JSON); the lead email opens with the intent line, then "Where this lead came from" and "What they did"; the
 lead record keeps the eleven names; the auto-reply gets its value blocks; generate_lead carries lead_channel and
-intent_score; self_check.py and form-check.mjs check the new contract; the PHP boilerplate is pinned at v2.3.0.
+intent_score; self_check.py and form-check.mjs check the new contract; the PHP boilerplate is pinned at v2.4.1.
 The behaviour itself is proved by the starter's `npm run test:lead` (needs npm, so CI runs it). The 0.4.0 wording
 checks of the skill text were dropped in 0.8.0 (tests/test_skill.py checks behaviour)."""
 import re
@@ -139,8 +139,8 @@ class Scripts(unittest.TestCase):
         self.assertIn("events[0].lead_channel === 'Paid Search'", form)
         self.assertIn("ttclid: 'TT', li_fat_id: 'LI'", form)
 
-    def test_boilerplate_pinned_at_v2_3_0(self):
-        self.assertIn('[--ref v2.3.0]', read('scripts/add_php_mail.py', SKILL))
+    def test_boilerplate_pinned_at_v2_4_1(self):
+        self.assertIn('[--ref v2.4.1]', read('scripts/add_php_mail.py', SKILL))
 
 
 if __name__ == '__main__':

@@ -32,7 +32,7 @@ the same look. The source is mostly a vibe-coded Next.js app, sometimes plain HT
   `npx playwright install chromium`.
 - The [figma-to-wordpress](https://github.com/KuyaLoy/figma-to-wordpress-skill) skill (its check script) and the
   [convert-to-wordpress](https://github.com/KuyaLoy/convert-wordpress-skill) skill (the attribution standard, test
-  leads, the report). Type PHP: the PHP landing boilerplate, v2.3.0 or later.
+  leads, the report). Type PHP: the PHP landing boilerplate, v2.4.1 or later.
 
 ## Install
 

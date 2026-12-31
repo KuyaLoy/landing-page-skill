@@ -34,7 +34,7 @@ Shared kits, read there and never copied here (not installed: ask the developer 
 - **figma-to-wordpress** (`~/.claude/skills/figma-to-wordpress/`): `scripts/check.mjs` and `scripts/responsive.mjs`,
   its `references/qa.md` sections 1 to 4 (the check, its pass marks), `references/figma.md` (small Figma calls),
   `references/nextjs.md` > Phase 3 (the attribution the starter follows).
-- **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.3.0 or later): type PHP and
+- **The PHP landing boilerplate** (github.com/KuyaLoy/tw-landing-boirlerplate, tag v2.4.1 or later): type PHP and
   the static export's mail handler.
 
 <!-- lean-rules:start (same block in every skill; tests keep the copies equal) -->

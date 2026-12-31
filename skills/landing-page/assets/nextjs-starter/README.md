@@ -45,7 +45,7 @@ lead came from", "What they did") and the auto-reply with its value blocks (`src
 `/thankyou/` or `/form-error/` (no JavaScript). `/thankyou/` is noindex and pushes one `generate_lead`.
 
 Static export (`BUILD_MODE=export`): the API route is left out (`pageExtensions`), and the form posts to
-`/partials/form.php`, the PHP landing boilerplate's handler (v2.3.0 or later), which the skill's
+`/partials/form.php`, the PHP landing boilerplate's handler (v2.4.1 or later), which the skill's
 `scripts/add_php_mail.py` copies into `php/`. Both endpoints answer the same JSON (`ok`, `code`, `message`,
 `errors`) and the same limits (`FORM_RATE_LIMIT` sent leads, `FORM_RATE_ATTEMPTS` posts, per `FORM_RATE_WINDOW`).
 

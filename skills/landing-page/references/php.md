@@ -1,6 +1,6 @@
 # Type PHP: the landing boilerplate
 
-The PHP landing boilerplate (github.com/KuyaLoy/tw-landing-boirlerplate, **v2.3.0 or later**) is the base: PHP
+The PHP landing boilerplate (github.com/KuyaLoy/tw-landing-boirlerplate, **v2.4.1 or later**) is the base: PHP
 partials, a data file for the copy, Tailwind optional (`npm run build -- --no-tailwind` keeps custom CSS as it is),
 its form partial `partials/lead-form.php` and handler `partials/form.php` (`mail()` by default, PHPMailer over SMTP
 when `SMTP_HOST` is set, `MAIL_DRY_RUN` locally), the attribution standard, GTM, GA4 and Meta from `.env` with
@@ -12,14 +12,14 @@ frames, merging mobile and desktop) stays in the boilerplate for now: read the o
 
 **Its handler sends both emails from v2.3.0:** the lead email in the attribution standard's format and the
 visitor's auto-reply, both with the agency badge, from one `attribution` field (the Next.js starter's contract).
-An older tag has the 11-field email and no auto-reply: start from v2.3.0 or later.
+An older tag has the 11-field email and no auto-reply: start from v2.4.1 or later (from there +61 numbers are taken).
 
 ## Phase 1: setup
 
-1. **The boilerplate at its tag:** `git clone --depth 1 --branch v2.3.0 https://github.com/KuyaLoy/tw-landing-boirlerplate <folder>`
+1. **The boilerplate at its tag:** `git clone --depth 1 --branch v2.4.1 https://github.com/KuyaLoy/tw-landing-boirlerplate <folder>`
    (the latest tag: `git ls-remote --tags` on the repo), remove its `.git`, `git init`, add `_landing/` to its
    `.gitignore` and an `.htaccess` with `Require all denied` inside `_landing/`, and commit it as "boilerplate
-   v2.3.0". The project is the client's own repo; the boilerplate repo is never pushed to.
+   v2.4.1". The project is the client's own repo; the boilerplate repo is never pushed to.
 2. **Its setup, by its README** > Getting Started and > What to Edit for Each New Project: site info in
    `config/config.php`, `.env` from `.env.example` (names only in git; the developer types the values), colours,
    fonts, images, `data/global-content.php`; `npm ci`, then its build.
@@ -66,7 +66,7 @@ thank-you, robots, JSON-LD, the dot-file rule), the build, the look check.
 A Next.js static export (`references/deploy.md`) posts its form to this same handler. From the app's folder:
 
 ```
-python3 <skill>/scripts/add_php_mail.py <boilerplate clone> . --ref v2.3.0
+python3 <skill>/scripts/add_php_mail.py <boilerplate clone> . --ref v2.4.1
 ```
 
 It copies `partials/form.php` and the files it includes (`config/config.php`, `env.php`, `security.php`,
